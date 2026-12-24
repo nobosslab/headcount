@@ -68,7 +68,7 @@ $("start").onclick = async () => {
     good = false;
     forget();
     row("Stopped", false, e?.message ?? e);
-    $("say").innerHTML = `The mixnet did not answer, and the page did not go around it. Try again in a minute, or see the test in <a href="film.mp4#t=79">the film</a>.`;
+    $("say").innerHTML = `The mixnet did not answer, and the page did not go around it. Try again in a minute, or see both exits in <a href="film.mp4#t=98">the film</a>.`;
   }
   document.body.dataset.found = JSON.stringify(found);
   document.body.dataset.done = good ? "good" : "bad";
