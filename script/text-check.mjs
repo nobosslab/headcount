@@ -1,0 +1,69 @@
+// Opens every built page (dist/ or $OUT) on a phone and a desktop, light and dark, and checks what it says and whether it fits:
+//   script/site.sh && node script/text-check.mjs [PORT]     CHROMIUM and SHOTS as in visit.mjs. Nothing is pressed or sent.
+import { createServer } from "node:http";
+import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { extname, join } from "node:path";
+const { chromium } = await import("playwright");
+const root = new URL("../", import.meta.url).pathname, dir = join(root, process.env.OUT ?? "dist"), port = Number(process.argv[2] ?? 8795), shots = process.env.SHOTS ?? "/tmp/text-shots";
+mkdirSync(shots, { recursive: true });
+let failed = 0, count = 0;
+const must = (ok, what, more = "") => { count++; if (!ok) failed++; console.log(`${ok ? "ok " : "NOT"} ${what}${ok ? "" : ` ${more}`}`); };
+
+// Claims that are not true of the demo, because its tap pays the fees of both wallets. And two that were too large.
+const FALSE = /chain (itself )?does not (say|show)|unnamed|only that person knows|nobody can (say|name)|we hold no key to either|six small tokens|on Flap's own site<\/a>|See (it|this launch) on Flap/i;
+const docs = existsSync(join(root, "public")) ? ["public/README.md", "public/docs"] : ["README.md", "docs"];
+const files = ["script/card.mjs", ...docs.flatMap((d) => (d.endsWith(".md") ? [d] : readdirSync(join(root, d)).map((f) => join(d, f)))), ...readdirSync(join(root, "site")).filter((f) => /\.(html|ts)$/.test(f)).map((f) => `site/${f}`)];
+for (const f of files) { const hit = readFileSync(join(root, f), "utf8").split("\n").findIndex((l) => FALSE.test(l)); must(hit < 0, `${f} claims nothing the demo breaks`, `line ${hit + 1}`); }
+
+const NEEDS = {
+  "index.html": ["zero-knowledge proof", "It gives you away. To be quick, one test wallet pays the fees of both your wallets", "our own copy of OpenFour's contracts, so that owner is us", "The token trades from the first purchase", "pay from a wallet of their own yet"],
+  "flap.html": ["one test wallet of ours pays the fees of both your wallets", "leave a day between", "Flap has not approved the launcher yet, and nobody outside has audited it"],
+  "live.html": ["How it sits on OpenFour", "our own copy of OpenFour", "Their owner is the account that deployed them, which is ours", "OpenFour has not approved the preset, and nobody outside has audited it", "one test wallet of ours pays the fees of both your wallets", "leave a day between"],
+  "seat.html": ["One test wallet of ours pays the fees of both your wallets", "The proof does not say that both are yours".slice(4)],
+  "create.html": ["nobody outside has audited it"],
+  "routing.html": ["one test wallet pays the fees of both"],
+};
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".png": "image/png" };
+const server = createServer((q, r) => { try { const p = join(dir, new URL(q.url, "http://x").pathname); r.writeHead(200, { "content-type": TYPES[extname(p)] ?? "application/octet-stream" }).end(readFileSync(p)); } catch { r.writeHead(404).end(); } }).listen(port, "127.0.0.1");
+const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
+const VIEWS = { phone: { viewport: { width: 402, height: 687 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, desk: { viewport: { width: 1280, height: 800 } } };
+try {
+  for (const [view, options] of Object.entries(VIEWS)) for (const colorScheme of ["light", "dark"]) {
+    const context = await browser.newContext({ ...options, colorScheme }), page = await context.newPage(), bad = [];
+    page.on("pageerror", (e) => bad.push(String(e))); page.on("console", (m) => m.type() === "error" && bad.push(m.text()));
+    for (const [name, needs] of Object.entries(NEEDS)) {
+      await page.goto(`http://127.0.0.1:${port}/${name}`, { waitUntil: "networkidle" });
+      const at = `${name}, ${view}, ${colorScheme}`, file = `${shots}/${name.replace(".html", "")}-${view}-${colorScheme}`;
+      await page.screenshot({ path: `${file}-top.png` }); await page.screenshot({ path: `${file}.png`, fullPage: true });
+      const seen = await page.evaluate(() => {
+        const wrong = [], rgb = (c) => (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number), light = (c) => { const [r, g, b] = rgb(c).map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        if (document.documentElement.scrollWidth > innerWidth) wrong.push("wider than the screen");
+        for (const e of document.querySelectorAll("main *")) {
+          if (!e.checkVisibility() || e.closest("svg")) continue;
+          const r = e.getBoundingClientRect(), own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+          if (r.right > innerWidth + 1 || r.left < -1) wrong.push(`${e.tagName} leaves the screen: ${e.textContent.slice(0, 30)}`);
+          if (!own || e.disabled) continue;
+          let b = e; while (b && /, 0\)$|transparent/.test(getComputedStyle(b).backgroundColor)) b = b.parentElement;
+          const [x, y] = [light(getComputedStyle(e).color), light(b ? getComputedStyle(b).backgroundColor : "rgb(255, 255, 255)")].sort((p, q) => q - p);
+          if ((x + 0.05) / (y + 0.05) < 4.5) wrong.push(`hard to read, ${((x + 0.05) / (y + 0.05)).toFixed(1)}: ${e.textContent.slice(0, 30)}`);
+        }
+        return { wrong, text: document.querySelector("main").textContent.replace(/\s+/g, " ") };
+      });
+      must(!seen.wrong.length, `${at}: fits, and every text can be read`, seen.wrong.slice(0, 5).join("; "));
+      const missing = needs.filter((n) => !seen.text.includes(n)); must(!missing.length, `${at}: says what it has to`, missing.join(" | "));
+      if (name !== "index.html") continue;
+      const first = await page.evaluate(() => {
+        const inside = (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.width > 0; }, lead = document.querySelector(".lead");
+        return { lead: inside(lead) && /privacy/.test(lead.innerText) && /zero-knowledge/.test(lead.innerText), start: inside(document.getElementById("start")), real: [...document.querySelectorAll("#real a")].map((a) => [a.getAttribute("href"), inside(a), Math.round(a.getBoundingClientRect().height)]),
+          start_red: getComputedStyle(document.getElementById("start")).backgroundColor !== getComputedStyle(document.querySelector("#real a")).backgroundColor, stools: [...document.querySelectorAll(".seat span")].map((s) => s.innerText) };
+      });
+      must(first.lead, `${at}: privacy and zero-knowledge stand on the first screen`); must(first.start && first.start_red, `${at}: so does the practice launch, and it is the main button`);
+      must(first.real.length === 2 && first.real.every(([href, there, high]) => /^(flap|live)\.html$/.test(href) && there && high >= 40), `${at}: and both real launches, as buttons`, JSON.stringify(first.real));
+      must(first.stools.length === 5 && first.stools.every((s) => s === "empty"), `${at}: no stool looks like a price`, first.stools.join());
+    }
+    must(!bad.length, `${view}, ${colorScheme}: no errors in the console`, bad.join(" | ").slice(0, 400));
+    await context.close();
+  }
+} finally { await browser.close(); server.close(); }
+console.log(`\n${count - failed} of ${count} hold`);
+process.exit(failed ? 1 : 0);

@@ -8,6 +8,8 @@ const s = load("site/testnet.json"), place = load("site/place.json"), copy = loa
 const scan = "https://testnet.bscscan.com", at = (a: string) => `[\`${getAddress(a)}\`](${scan}/address/${a})`, tx = (name: string) => `[${s[name].hash.slice(0, 10)}…](${scan}/tx/${s[name].hash})`;
 const rows = (r: string[][]) => r.map((x) => `| ${x.join(" | ")} |`).join("\n");
 const hash = (h: string) => `[${h.slice(0, 10)}…](${scan}/tx/${h})`;
+/** Sourcify has compared the source with the code on chain. */
+const source = (a: string) => `, [source](https://repo.sourcify.dev/97/${getAddress(a)}), exact match`;
 /** The launch that script/create-visit.mjs opened and two runs of script/seat-visit.mjs backed. */
 const OWN = {
   launcher: "0x36Df8A82da5dcB3B99d499300ab7639923323D6f", token: "0xf4bB725D398101002382b38F23CD1A0a961E7777",
@@ -15,6 +17,11 @@ const OWN = {
   tickets: ["0x575eeb8d6bcbc79b24efc4180245ba1740da604b5019b7b69eccc7a3843909c2", "0xa19ba28c0e37242e69f0bbc71f704545980b1a828b213fd3487a2eadea31c211", "0x0b9d6e2eda592ea72cb858ac772cb45e05ee0000b73e6997cf29b91157b91e23"],
   shares: ["0x70c5a2d5e1e60d25bc8c2178618467dcbedb3efe6d920c361d89bbbe9ed89264", "0xb35118599c464a11b1e39287acd2650a2359e0f98e39247a72c8895a1bccb69c", "0xd3c4b4ca9afb78c7fbeda441a49921a22bc2adc5fc3eec87d46ad8ee41e59c73"],
 } as const;
+/** The tap's two payments in one visit of each page, as script/visit.mjs found them. */
+const TRACES = [
+  ["flap.html", "0xe7d39d34e5889626eb6ff0841696c5982ad5cd8d2b56f6f4cb9b41c542c3e20d", "0x84f9787ab72533e4bcc1373c8b425a27ba2ce90122c3a4bf33365221d7c3438f", "about 55 seconds"],
+  ["live.html", "0x96a83310910afb693f6387a10617d729ab5540967fd8036aaaf8291d2b799f09", "0xb1e7f910e9d5f7f067f45b6b82779ff3375d8c1feb151f9c3a3f4fd3d19b5c4a", "about 49 seconds"],
+];
 const buys = (p: string, n = 5) => Array.from({ length: n }, (_, i) => tx(`${p} ${i}`)).join(" ");
 const file = existsSync(new URL("../public/docs", import.meta.url)) ? "public/docs/evidence.md" : "docs/evidence.md";
 writeFileSync(new URL(`../${file}`, import.meta.url), `# Evidence on BNB Chain's public test network
@@ -30,12 +37,12 @@ Everybody in these launches was played by us, with separate wallets and separate
 Do it yourself in two to three minutes, without a wallet: SITE_URL/flap.html. With your own wallet: SITE_URL/create.html
 
 ## Shared
-${rows([["What", "Where"], ["---", "---"], ["List of people", at(s.registry.address)], ["Semaphore verifier", at(s.verifier.address)], ["Stand-in for the BABT", at(s.card.address)], ["Twelve people joined", `first ${tx("join 0")}, last ${tx("join 11")}`]])}
+${rows([["What", "Where"], ["---", "---"], ["List of people", at(s.registry.address) + source(s.registry.address)], ["Semaphore verifier", at(s.verifier.address)], ["Stand-in for the BABT", at(s.card.address)], ["Twelve people joined", `first ${tx("join 0")}, last ${tx("join 11")}`]])}
 
 Newcomers wait 15 seconds here and leave 0.00001 test BNB. In earnest: an hour and about 0.002 BNB.
 
 ## Flap Pool Launch, December 22, 2026
-${rows([["Step", "Where"], ["---", "---"], ["Factory", at(s.factory.address)], ["Launch created through Flap's Portal", tx("create")], ["Launcher", at(s.create.address)], ["List frozen", tx("open")], ["Creator, then four people, one ticket each", buys("back")], ["The fifth ticket launched the token", at(s["back 4"].address)], ["Five equal shares paid", buys("claim")]])}
+${rows([["Step", "Where"], ["---", "---"], ["Factory", at(s.factory.address) + source(s.factory.address)], ["Launch created through Flap's Portal", tx("create")], ["Launcher", at(s.create.address)], ["List frozen", tx("open")], ["Creator, then four people, one ticket each", buys("back")], ["The fifth ticket launched the token", at(s["back 4"].address)], ["Five equal shares paid", buys("claim")]])}
 
 ### A visit of the page, ${new Date(visit.time * 1000).toLocaleString("en", { dateStyle: "long", timeZone: "UTC" })}
 A script pressed the buttons of \`flap.html\`, every request went through Nym's mixnet. It took 110 seconds and 0.0062 test BNB, 0.005 of it Flap's fee.
@@ -48,7 +55,7 @@ Three clean browsers, scripts pressed the buttons. The creator used \`create.htm
 ${rows([["Step", "Where"], ["---", "---"], ["Launch created through Flap's Portal", hash(OWN.create)], ["Launcher", at(OWN.launcher)], ["List frozen, 32 people", hash(OWN.freeze)], ["Creator, then two people, one ticket each", OWN.tickets.map(hash).join(" ")], ["The third ticket launched the token", at(OWN.token)], ["Three equal shares paid", OWN.shares.map(hash).join(" ")]])}
 
 ## OpenFour, December 22, 2026
-On our own copy of OpenFour's contracts, made with their fork kit, because only OpenFour can add a preset to theirs. OpenFour has not reviewed or listed the preset.
+On our own copy of OpenFour's contracts, made with their fork kit, because only OpenFour can add a preset to theirs. OpenFour has not reviewed or listed the preset. The owner of the copy's Core and Registry is our account ${at(copy.deployer)}. OpenFour's own parts are the code that OpenFour put on the test network.
 
 Our tests go further. They copy the state of a public network into the test and run inside OpenFour's own contracts:
 - **Test network, 41 tests:** OpenFour's Core ${at("0xd6DAC7815A3B007822E0829bcDB3f193041285Db")} and Registry ${at("0xE5014c0616e528B0ABF7CC120A58032c1FbE7060")}, the addresses of their developer kit.
@@ -56,9 +63,15 @@ Our tests go further. They copy the state of a public network into the test and 
 
 In both the test acts in place of OpenFour's owner to add our preset and to replace the key that signs launches. Nothing of this is sent.
 
-${rows([["Step", "Where"], ["---", "---"], ["Core of our copy", at(place.core)], ["Registry of our copy", at(copy.addresses.registry)], ["PeopleDataModule", at(s["of data"].address)], ["PeopleTradeModule", at(s["of trade"].address)], ["PeoplePresetValidator", at(s["of validator"].address)], ["Preset " + place.presetId, tx("of preset")], ["Token created", `${tx("of create")}, ${at(s["of create"].address)}`], ["List frozen", tx("of freeze")], ["Creator, then four people", buys("of buy")], ["The fifth purchase sold it out and moved it to PancakeSwap", tx("of buy 4")]])}
+${rows([["Step", "Where"], ["---", "---"], ["Core of our copy", at(place.core)], ["Registry of our copy", at(copy.addresses.registry)], ["PeopleDataModule", at(s["of data"].address) + source(s["of data"].address)], ["PeopleTradeModule", at(s["of trade"].address) + source(s["of trade"].address)], ["PeoplePresetValidator", at(s["of validator"].address) + source(s["of validator"].address)], ["Preset " + place.presetId, tx("of preset")], ["Token created", `${tx("of create")}, ${at(s["of create"].address)}`], ["List frozen", tx("of freeze")], ["Creator, then four people", buys("of buy")], ["The fifth purchase sold it out and moved it to PancakeSwap", tx("of buy 4")]])}
 
 ## The page's gas tap
 ${at(TAP.address)}. Its key is in the page on purpose. It holds test BNB only. A visit costs 0.0062 on Flap and 0.0017 on OpenFour. When it is nearly empty, \`flap.html\` shows the last finished launch instead.
+
+**It gives visitors away.** It pays the fees of both wallets of a visitor, so on the chain anybody can connect the two, although the proof does not. Two visits of ours on December 24, 2026:
+
+${rows([["Page", "To the wallet that joined", "To the wallet that bought", "Apart"], ["---", "---", "---", "---"], ...TRACES.map(([page, joined, bought, apart]) => [`\`${page}\``, hash(joined!), hash(bought!), apart!])])}
+
+What that means and what to do in earnest: [privacy.md](privacy.md#what-our-demo-gives-away).
 `);
 console.log(file);

@@ -6,14 +6,14 @@ import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { getAddress, type PrivateKeyAccount } from "viem";
 import { amount, creator, type State } from "./create.ts";
 import { flap, flapPage } from "./flap.ts";
-import { CHANGE, frozenList, TAP, USD } from "./live.ts";
+import { CHANGE, frozenList, TAP, USD, type Fee } from "./live.ts";
 import { ask, mixnet } from "./net.ts";
 import { $, chairs, choose, everybody, only, say } from "./ui.ts";
-import { again, files, getPlace, link, places, run, way, type Hex, type Kept } from "./visit.ts";
+import { again, files, getPlace, leak, link, places, run, way, type Hex, type Kept } from "./visit.ts";
 
 const KEY = "headcount-seat", JOIN = "headcount-seat-join", GO = "headcount-seat-go";
 /** Kept in this browser: joining and paying can be days apart. Never sent anywhere. */
-type Mine = { me?: Kept; paid: Record<Hex, { key: Hex; hash?: Hex }> };
+type Mine = { me?: Kept; paid: Record<Hex, { key: Hex; hash?: Hex; fee?: Fee }> };
 const stored = (): Mine => JSON.parse(localStorage.getItem(KEY) ?? `{"paid":{}}`), mine = stored();
 /** Another tab may have joined or paid since this one was opened. What it kept stays: a lost key is a lost ticket. */
 const save = () => { const now = stored(); mine.me = now.me ?? mine.me; mine.paid = { ...now.paid, ...mine.paid }; localStorage.setItem(KEY, JSON.stringify(mine)); };
@@ -37,7 +37,7 @@ async function start(): Promise<unknown> {
     const exit = await way("Opening a new way through the mixnet, for joining only…", avoid);
     say("Your first wallet gets its test card, then asks for a place on the list. That part is public, and newcomers wait 15 seconds…");
     const me = new Identity(), verified = game.wallet(), r = await game.join(verified, me);
-    mine.me = { secret: me.export(), verified: verified.address, txs: [r.asked, r.admitted], exit }; save();
+    mine.me = { secret: me.export(), verified: verified.address, txs: [r.asked, r.admitted], exit, fee: game.fees.get(verified.address) }; save();
     sessionStorage.removeItem(JOIN);
     listed(mine.me);
     say("You are on the list. For looking at the launch again, and for paying later, the page loads again and takes another way.");
@@ -55,7 +55,7 @@ async function start(): Promise<unknown> {
   if (!(await app.ours(launcher))) { say(`There is no launch of ours at the address in this link. ${DEMO}`); return $("buttons").replaceChildren(); }
   for (let first = true, last = ""; ; first = false) {
     const s = await app.state(launcher);
-    if (first) everybody(`Launch ${link("address", launcher)} by ${link("address", s.creator)}, <a href="${flapPage(launcher)}" target="_blank" rel="noreferrer noopener">on Flap's own site</a>`);
+    if (first) everybody(`Launch ${link("address", launcher)} by ${link("address", s.creator)}. <a href="${flapPage(launcher)}" target="_blank" rel="noreferrer noopener">Flap's own page of it</a>`);
     if (first && paid && s.mine) told(wallet.address, paid.hash);
     chairs(Number(s.peopleNeeded), Number(s.backers));
     const now = where(s, !!s.mine), text = `<strong><bdi>${safe(s.name)}</bdi></strong> (<bdi>${safe(s.symbol)}</bdi>). ${now.text}`;
@@ -92,7 +92,8 @@ async function start(): Promise<unknown> {
   }
   function told(at: Hex, hash?: Hex) {
     everybody(`Wallet ${link("address", at)} paid for somebody on the list${hash ? `: ${link("tx", hash)}` : ""}`);
-    only(`The somebody is you. ${link("address", at)} and ${link("address", mine.me!.verified)} are the same person.`);
+    everybody(leak(mine.me!.fee, mine.paid[launcher]?.fee));
+    only(`The somebody is you. ${link("address", at)} and ${link("address", mine.me!.verified)} are the same person. The proof does not say it, but the fees can.`);
   }
   /** After a reload the paying wallet has sent something already, so its next number is asked for. */
   async function numbers(from: PrivateKeyAccount) { const n = await game.pub.getTransactionCount({ address: from.address, blockTag: "pending" }); game.nonces.set(from.address, n); return n; }
@@ -109,6 +110,7 @@ async function start(): Promise<unknown> {
     if (holds < CHANGE[role] / 2n) {
       if ((await game.pub.getBalance({ address: TAP.address })) < CHANGE[role]) throw Error("The tap that pays the fees is empty.");
       await game.change([from.address, role]);
+      mine.paid[launcher]!.fee = game.fees.get(from.address); save();
     }
     if (sent < 2) await game.dollars(from, launcher, s.ticket);
     say("Your browser makes the proof, then the new wallet pays one ticket…");

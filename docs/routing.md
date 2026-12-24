@@ -127,7 +127,7 @@ Whole visits in a browser through the mixnet, with both exits as the page showed
 
 ## What the mixnet does not hide
 - **Time.** Joining and buying within minutes can be matched by the clock. The test page does that for the sake of the test. In earnest, leave a day between them.
-- **Money.** Coins sent from the verified wallet to the buying wallet connect the two on the chain.
+- **Money.** Coins sent from the verified wallet to the buying wallet connect the two on the chain. So does one payer for both: the demo's test wallet pays the fees of both wallets of a visitor, so there the chain gives them away, mixnet or not. See [privacy.md](privacy.md#what-our-demo-gives-away).
 - **Wallet programs.** A browser wallet sends its transactions itself, past the page. The launch pages sign with throwaway keys. `create.html` uses the creator's wallet and hides nothing.
 - **That you use Nym.** The gateway, the list of nodes and your internet provider see your address and that you use Nym.
 

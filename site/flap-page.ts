@@ -2,11 +2,13 @@
 import { Identity } from "@semaphore-protocol/identity";
 import { mixnet } from "./net.ts";
 import { flap, flapPage, mineSalt, type Finished } from "./flap.ts";
-import { playedPerson } from "./live.ts";
+import { playedPerson, TAP } from "./live.ts";
 import { $, choose, everybody, only, say, SEATS, seat, turnAway, YOU } from "./ui.ts";
-import { again, calls, files, getPlace, join, joined, kept, link, places, run, way, WAYS, type Hex, type Kept } from "./visit.ts";
+import { again, files, getPlace, join, joined, kept, leak, lesson, link, places, run, travelled, way, WAYS, type Hex, type Kept } from "./visit.ts";
 const KEY = "headcount-flap";
 const onFlap = (launcher: Hex, text: string) => `<a href="${flapPage(launcher)}" target="_blank" rel="noreferrer noopener">${text}</a>`;
+/** Flap's page of a launch has no word about the tickets or the start, so the link does not promise that. */
+const flapShows = (launcher: Hex) => `<strong>${onFlap(launcher, "Flap's own page of this launch")}</strong> shows its target and who opened it, not the tickets.`;
 type Game = ReturnType<typeof flap>;
 let game: Game;
 /** A finished launch that comes with the page, for visitors without a way to the chain. */
@@ -34,9 +36,10 @@ function show(f: Finished) {
     everybody(i ? `Wallet ${link("address", wallet)} paid for somebody on the list: ${link("tx", hash)}` : `The creator paid the first ticket: ${link("tx", hash)}`);
   });
   everybody(`<span class="yes">Launched</span> by the fifth ticket. Token ${link("address", f.token)}`);
-  only("Which person on the list is behind a wallet. Only that person knows. The people here were played by us or by a visitor of this page.");
+  everybody(`One test wallet of ours pays the fees on the pages where people take a seat: ${link("address", TAP.address)}. <span class="no">Its payments can show who is who.</span>`);
+  only("Which person on the list is behind a wallet. No proof says it, but here the fees can. The people were played by us or by a visitor of this page.");
   const when = new Date(f.time * 1000).toLocaleString("en", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" });
-  return `Here is a whole launch, finished on ${when} UTC: five tickets, each with its transaction below, and the last one made the token. <strong>${onFlap(f.launcher, "See it on Flap's own site")}</strong>.`;
+  return `Here is a whole launch, finished on ${when} UTC: five tickets, each with its transaction below, and the last one made the token. ${flapShows(f.launcher)}`;
 }
 async function nearlyEmpty() {
   say("The tap that pays the fees is nearly empty. Looking for the last finished launch…");
@@ -68,7 +71,8 @@ async function tickets(kept: Kept) {
   const paid = await game.back(launch, me, mine);
   seat(YOU, "mask", "somebody");
   everybody(`Wallet ${link("address", mine.address)} paid for somebody on the list: ${link("tx", paid.hash)}`);
-  only(`The somebody is you. ${link("address", mine.address)} and ${link("address", kept.verified)} are the same person.`);
+  everybody(leak(kept.fee, game.fees.get(mine.address)));
+  only(`The somebody is you. ${link("address", mine.address)} and ${link("address", kept.verified)} are the same person. The proof does not say it, but the fees can.`);
   say("Now try to cheat: come back with a third wallet.");
   if ((await choose("Take a second seat", "Skip the cheating")) === 0) {
     say("Asking the contract with a new proof for the new wallet…");
@@ -93,7 +97,7 @@ async function tickets(kept: Kept) {
   say("Launched. Your paying wallet collects its share…");
   const share = await game.claim(launch, mine);
   only(`${(share / 10n ** 18n).toLocaleString("en")} tokens in your paying wallet. Every ticket gets the same.`);
-  say(`Done, on the public test network. <strong>${onFlap(launch.launcher, "See this launch on Flap's own site")}</strong>. Since the page loaded again, ${calls.length} requests went to BNB Chain, every one through the mixnet. ${places(kept, exit).replace("buy", "bought")} Everybody can count the five people. Apart from the creator, the chain does not say who they were.`);
+  say(`Done, on the public test network. Five people paid, and the fifth ticket ${link("tx", end.hash, "made the token")}. ${flapShows(launch.launcher)} ${lesson(launch.onList, kept.fee, game.fees.get(mine.address))} ${travelled(kept, exit)}`);
   await choose("Play again");
   location.reload();
 }
@@ -101,5 +105,5 @@ async function tickets(kept: Kept) {
 run(start, KEY, async (e) => {
   if (e.tap) return `${show(await game.last(record).catch(() => record))} ${WAYS}`;
   if (e.tunnel) return `${show(record)} ${WAYS}`;
-  return `${WAYS} Or see ${onFlap(record.launcher, "a finished launch on Flap's own site")}.`;
+  return `${WAYS} Or look at ${onFlap(record.launcher, "Flap's own page of an earlier launch")}.`;
 });

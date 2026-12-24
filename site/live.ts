@@ -16,6 +16,8 @@ export type Place = { card: Hex; registry: Hex; core: Hex; presetId: string; fac
 /** A key everybody can read in these pages. It signs new launches on our own test copy of OpenFour and hands out small
  *  change for gas. It must never hold anything but test BNB. */
 export const TAP = privateKeyToAccount(keccak256(toHex("headcount: public key of the test network tap")));
+/** A payment of the tap to one wallet, and when the page sent it. */
+export type Fee = { hash: Hex; at: number };
 /** Test BNB for each role, the gas limits below times the price, and the deposit. */
 export const CHANGE = { join: parseEther("0.000085"), seat: parseEther("0.00015"), last: parseEther("0.00047"), creator: parseEther("0.0006"),
   // Flap's door, see flap.ts. 0.005 of the creator's part is Flap's fee.
@@ -82,6 +84,8 @@ export function live(place: Place, transport: Transport, poll = 1500, files?: st
   const read = (address: Hex, abi: any, functionName: string, args: unknown[] = []) => pub.readContract({ address, abi, functionName, args } as any) as Promise<any>;
   const nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
   const nonces = new Map<string, number>();
+  /** What the tap paid to each wallet here. The page shows it: one payer for two wallets connects them. */
+  const fees = new Map<string, Fee>();
   /** Only the receipt is asked for. Over the mixnet every question costs a second or more. */
   async function settled(hash: Hex, what: string) {
     for (const end = Date.now() + 120_000; Date.now() < end;) {
@@ -107,6 +111,7 @@ export function live(place: Place, transport: Transport, poll = 1500, files?: st
       const signed = await Promise.all(who.map(([to, what], n) => TAP.signTransaction({ chainId: 97, type: "legacy", to, value: CHANGE[what], gas: 21_000n, gasPrice: GAS_PRICE, nonce: nonce + n })));
       const sent = await Promise.allSettled(signed.map((serializedTransaction) => pub.sendRawTransaction({ serializedTransaction })));
       const paid = sent.flatMap((x) => (x.status === "fulfilled" ? [x.value] : []));
+      sent.forEach((x, n) => { if (x.status === "fulfilled") fees.set(who[n]![0], { hash: x.value, at: Date.now() }); });
       const errors = sent.flatMap((x) => (x.status === "rejected" ? [x.reason as Error] : []));
       if (paid.length) await Promise.all(paid.map((hash) => settled(hash, "small change")));
       who = who.filter((_, n) => sent[n]!.status === "rejected");
@@ -129,7 +134,7 @@ export function live(place: Place, transport: Transport, poll = 1500, files?: st
   const wallet = () => privateKeyToAccount(generatePrivateKey());
 
   return {
-    pub, read, send, post, settled, change, dollars, nap, wallet, place, nonces,
+    pub, read, send, post, settled, change, dollars, nap, wallet, place, nonces, fees,
     /** Step 1, public: Binance's part is played, then the verified wallet asks for a place on the list. */
     async join(verified: PrivateKeyAccount, id: Identity) {
       await change([verified.address, "join"]);

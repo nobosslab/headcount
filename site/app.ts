@@ -63,15 +63,20 @@ async function play() {
   everybody(`<span class="yes">Launched:</span> five people, token <code>${short(token)}</code>. 3 test BNB went into its pool.`);
   const share = await round.claim(people[YOU]!.wallet);
   only(`${(share / 10n ** 18n).toLocaleString("en")} tokens in your wallet, the same as everybody's.`);
-  say("Launched. Five seats, five people, five equal shares. Everybody can check the number of people. Apart from the creator, nobody can say which of the twelve were here.");
+  say("Launched. Five seats, five people, five equal shares. Everybody can check the number of people. Apart from the creator's, no proof says which of the twelve were here.");
+  $("real").hidden = false;
   await choose("Play again");
   location.reload();
 }
 $("start").onclick = () => {
   ($("start") as HTMLButtonElement).disabled = true;
+  // The real launches come back at the end. While it plays, the text needs its full height, so that nothing jumps.
+  $("real").hidden = true;
+  $("seats").parentElement!.classList.add("playing");
   play().catch((e) => {
     console.error(e);
     say(`Something broke: ${String(e.message).replace(/[<>&]/g, "").slice(0, 160)}. The page reads BNB's public test network, which is sometimes busy.`);
+    $("real").hidden = false;
     choose("Try again").then(() => location.reload());
   });
 };

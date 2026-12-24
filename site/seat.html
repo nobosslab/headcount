@@ -5,11 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' data: blob: wss://*:9001 https://validator.nymtech.net">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Headcount: take a seat in somebody's launch</title>
-<meta name="description" content="Somebody opened a launch that counts people. Join the list and pay one ticket on BNB's test network, without a wallet. The chain does not say who you are.">
+<meta name="description" content="Somebody opened a launch that counts people. Join the list and pay one ticket on BNB's test network, without a wallet. The proof does not say who you are.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Headcount">
-<meta property="og:title" content="Take a seat in this launch. The chain does not say who you are">
-<meta property="og:description" content="Somebody opened a launch that counts people. Join the list and pay one ticket on BNB's test network, without a wallet. The chain does not say who you are.">
+<meta property="og:title" content="Take a seat in this launch. The proof does not say who you are">
+<meta property="og:description" content="Somebody opened a launch that counts people. Join the list and pay one ticket on BNB's test network, without a wallet. The proof does not say who you are.">
 <meta property="og:url" content="https://nobosslab.com/headcount/seat.html">
 <meta property="og:image" content="https://nobosslab.com/headcount/card.png">
 <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
 <body>
 <main>
 <h1>Take a seat in this launch.</h1>
-<p class="lead">Somebody opened a launch that counts people. It starts when enough different people have paid one equal ticket each. You join the list with one wallet and pay with another, and the chain does not show that both are yours. This is BNB Chain's public test network, so nothing costs real money.</p>
+<p class="lead">Somebody opened a launch that counts people. It starts when enough different people have paid one equal ticket each. You join the list with one wallet and pay with another, and the proof does not say that both are yours. This is BNB Chain's public test network, so nothing costs real money.</p>
 <section class="game">
   <div class="seats" id="seats"></div>
   <p class="say" id="say" aria-live="polite">No wallet and no money needed: the page makes throwaway wallets and pays the fees in test coins.</p>
@@ -34,10 +34,11 @@
     <div><h3>What only you know</h3><ul id="secret"><li>Nothing yet.</li></ul></div>
   </div>
 </section>
-<h2>How your two halves stay apart</h2>
+<h2>What keeps your two wallets apart, and what does not</h2>
 <table>
 <tr><th>Look, join, pay</th><td>Each step loads the page again and takes a new way through Nym's mixnet. The way for joining is never the one for looking or paying, so no internet address tells the network node that they belong together. The time still can: whoever joins right after somebody looked at a launch may be the same person.</td></tr>
 <tr><th>Time</th><td>You can join only before the list is frozen and pay only after. If just a few people join between the opening of a launch and its freeze, everybody can guess that they are its buyers. Somebody who stood on the list long before is hidden better.</td></tr>
+<tr><th>Fees</th><td>One test wallet of ours pays the fees of both your wallets, and everybody can see its payments on the chain. It pays for all visitors, so with many of them it is a guess. With few, or when you pay soon after joining, it gives you away. In earnest, fill each wallet from a different place. This page cannot do that yet, because it makes both wallets itself.</td></tr>
 <tr><th>Links</th><td>The links to BscScan and Flap open directly, past the mixnet. Those sites then see your internet address and which wallets you look at.</td></tr>
 <tr><th>Your secret</th><td>It stays in this browser, with the key of the wallet that paid. Clear the browser's data and both are gone, and with them your ticket and your share.</td></tr>
 </table>

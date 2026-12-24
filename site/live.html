@@ -5,11 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' data: blob: wss://*:9001 https://validator.nymtech.net">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Headcount: an OpenFour launch on the test network</title>
-<meta name="description" content="A real launch on BNB's test network, on OpenFour's contracts. Two to three minutes, no wallet. Everybody can count the buyers, and they stay unnamed.">
+<meta name="description" content="A real launch on BNB's test network, on our own copy of OpenFour's contracts. Two to three minutes, no wallet. Everybody can count the buyers, and no proof says who they are.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Headcount">
 <meta property="og:title" content="Try to take two seats: a token launch that counts people">
-<meta property="og:description" content="A real launch on BNB's test network, on OpenFour's contracts. Two to three minutes, no wallet. Everybody can count the buyers, and they stay unnamed.">
+<meta property="og:description" content="A real launch on BNB's test network, on our own copy of OpenFour's contracts. Two to three minutes, no wallet. Everybody can count the buyers, and no proof says who they are.">
 <meta property="og:url" content="https://nobosslab.com/headcount/live.html">
 <meta property="og:image" content="https://nobosslab.com/headcount/card.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <body>
 <main>
 <h1>Take a real seat.</h1>
-<p class="lead">This is a launch on BNB Chain's public test network, with OpenFour's contracts and ours. You join the list of people with one wallet and buy with another. Everything travels through Nym's mixnet, so the network node does not see that both requests come from the same place. The same on Flap: <a href="flap.html">one ticket for each person</a>.</p>
+<p class="lead">A real launch on BNB Chain's public test network, on our own copy of OpenFour, Four.meme's launch kit. It sells out only when five different people have bought. You join the list of people with one wallet and buy with another, both through Nym's mixnet, so the network node does not see that they come from one place. The same on Flap: <a href="flap.html">one ticket for each person</a>.</p>
 <section class="game">
   <div class="seats" id="seats"></div>
   <p class="say" id="say" aria-live="polite">No wallet and no money needed: the page makes throwaway wallets and pays the fees in test coins. It takes two to three minutes, because the mixnet is slow on purpose.</p>
@@ -35,9 +35,18 @@
 </section>
 <h2>What is real here, and what is played</h2>
 <table>
-<tr><td class="yes">Real</td><td>The contracts, the proofs, the transactions on the public test network, and the way through the mixnet.</td></tr>
+<tr><td class="yes">Real</td><td>The proofs, the transactions on the public test network, OpenFour's code and our contracts, and the way through the mixnet.</td></tr>
 <tr><td class="no">Played</td><td>Binance, which hands you a test card here without checking who you are. The creator and three other buyers, whose secrets are public. The dollars are test dollars.</td></tr>
-<tr><td class="no">Shorter</td><td>Newcomers wait 15 seconds, not an hour. You join and buy within minutes. In earnest, leave hours between the two, because the time can give you away.</td></tr>
+<tr><td class="no">Shorter</td><td>Newcomers wait 15 seconds, not an hour. You join and buy within minutes, and one test wallet of ours pays the fees of both your wallets. The proof does not connect the two, but that does, for everybody. In earnest, leave a day between them and fill each wallet from a different place. Our pages cannot do that yet, because none lets a buyer use a wallet of their own.</td></tr>
+</table>
+<h2>How it sits on OpenFour</h2>
+<table>
+<tr><th>OpenFour's</th><td>The token, the price curve, the vault and the move to PancakeSwap, all unchanged. OpenFour builds a launch from such parts and calls a set of them a preset.</td></tr>
+<tr><th>Ours</th><td>Three contracts in that preset, with public sources: <a href="https://repo.sourcify.dev/97/0x8bc625927eD37953ACa928030E0CAE233c285a11" target="_blank" rel="noreferrer noopener">the seats</a>, <a href="https://repo.sourcify.dev/97/0xCe6C48298Cf62134bae0b41c22A2AC9bF0993DB7" target="_blank" rel="noreferrer noopener">the check at every purchase</a> and <a href="https://repo.sourcify.dev/97/0x77Ed39e1D7837ccdDBb7b29266C2Dfde2660a6bE" target="_blank" rel="noreferrer noopener">the check of a new launch</a>. One person can buy at most a fifth here, so the curve cannot sell out before five people have bought.</td></tr>
+<tr><th>The proof</th><td>Every purchase on OpenFour has a free field named <code>proof</code>. Ours travels there. A wallet needs it for its first purchase, and never for selling.</td></tr>
+<tr><th>Our copy</th><td>OpenFour alone can add a preset to its own contracts. So this launch runs on a copy we made with their kit: <a href="https://testnet.bscscan.com/address/0xD403B49Db27648C33d10DD3C8B36644b30A41672" target="_blank" rel="noreferrer noopener">Core</a> and <a href="https://testnet.bscscan.com/address/0xfcdeae6D52491A8b5FfF846C235cB1b4bbBa08Ae" target="_blank" rel="noreferrer noopener">Registry</a>. Their owner is the account that deployed them, which is ours, and it could change the rules here.</td></tr>
+<tr><th>Tests</th><td><a href="https://github.com/nobosslab/headcount/blob/main/docs/tests.md" target="_blank" rel="noreferrer noopener">43 tests</a> run inside OpenFour's own Core, on copies of the test network and the main network. There the test acts as OpenFour's owner, to add the preset and to sign launches.</td></tr>
+<tr><th>Not done</th><td>OpenFour has not approved the preset, and nobody outside has audited it.</td></tr>
 </table>
 <footer><a href="./">How Headcount works</a> · <a href="flap.html">The launch on Flap</a> · <a href="routing.html">Routing report</a> · <span id="traffic">0 requests so far</span></footer>
 </main>

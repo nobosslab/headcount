@@ -14,7 +14,7 @@ const head = (i: number, look: "empty" | "face" | "mask") => {
 export const seat = (i: number, look: "empty" | "face" | "mask", label = "") => {
   const el = $("seats").children[i]!;
   el.className = look === "empty" ? "seat" : "seat in";
-  el.innerHTML = head(i, look) + `<span>${label || "free"}</span>`;
+  el.innerHTML = head(i, look) + `<span>${label || "empty"}</span>`;
 };
 export const turnAway = (i: number) => {
   const el = $("seats").children[i]!;

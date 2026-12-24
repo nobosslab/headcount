@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Headcount: a token launch that counts people</title>
-<meta name="description" content="Ten wallets can be one person. Headcount starts a token only when enough different people back it, without naming them.">
+<meta name="description" content="Ten wallets can be one person. Headcount is a token launch that counts people: a zero-knowledge proof shows that every buyer is a different person, but not who.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Headcount">
 <meta property="og:title" content="Headcount: a token launch that counts people, not wallets">
-<meta property="og:description" content="Ten wallets can be one person. Headcount starts a token only when enough different people back it, without naming them.">
+<meta property="og:description" content="Ten wallets can be one person. Headcount is a token launch that counts people: a zero-knowledge proof shows that every buyer is a different person, but not who.">
 <meta property="og:url" content="https://nobosslab.com/headcount/">
 <meta property="og:image" content="https://nobosslab.com/headcount/card.png">
 <meta property="og:image:width" content="1200">
@@ -17,17 +17,23 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://nobosslab.com/headcount/card.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23e8502f'/><circle cx='11' cy='14' r='2' fill='%23fff'/><circle cx='21' cy='14' r='2' fill='%23fff'/><path d='M10 21q6 4 12 0' stroke='%23fff' stroke-width='2' fill='none'/></svg>">
-<link rel="stylesheet" href="style.css"></head>
+<link rel="stylesheet" href="style.css">
+<style>.say{min-height:0}.playing .say{min-height:5.6em}#real{margin-top:16px}#real p{margin:0 0 8px;font-size:16px;line-height:1.35;max-width:none}#real .row{gap:8px}#real a{font-size:16px}#start{font-size:17px;font-weight:600}
+@media (max-width:640px){#real{margin-top:14px}#real a{padding:14px 12px}}</style>
+</head>
 <body>
 <main>
 <h1>Ten wallets can be one person.</h1>
-<p class="lead">Headcount is a token launch that counts people. It starts only when enough different people back it, everybody gets the same share, and the backers stay unnamed.</p>
-<p>On BNB Chain's test network: <a href="flap.html"><strong>take a seat on Flap</strong></a> or <a href="live.html"><strong>on Four.meme's OpenFour</strong></a> through Nym's mixnet (<a href="routing.html">test it</a>), or <a href="create.html"><strong>open your own launch</strong></a>. <a href="https://testnet.flap.sh/launcher/0x5942322D32598f0fDeC50DC7b01FFEC8101eB6d1?chain=bnb-testnet" target="_blank" rel="noreferrer noopener">Our first launch</a> on Flap's site.</p>
+<p class="lead">Headcount is a token launch that counts people and keeps their privacy. A zero-knowledge proof shows that every buyer is a different person, but not who.</p>
 
 <section class="game" aria-label="Practice launch">
   <div class="seats" id="seats"></div>
   <p class="say" id="say" aria-live="polite">Take a seat in a practice launch. It needs five people. No wallet, no money, about a minute.</p>
   <div class="row" id="buttons"><button id="start">Start the practice launch</button></div>
+  <div id="real">
+    <p>Or a real one, on BNB Chain's test network and through Nym's mixnet:</p>
+    <div class="row"><a class="button" href="flap.html">On Flap</a><a class="button" href="live.html">On Four.meme's OpenFour</a></div>
+  </div>
   <div class="two">
     <div><h3>What everybody sees</h3><ul id="public"><li>Nothing yet.</li></ul></div>
     <div><h3>What only you know</h3><ul id="secret"><li>Nothing yet.</li></ul></div>
@@ -38,17 +44,18 @@
 <h2>Take a real seat</h2>
 <p>On BNB Chain's public test network, with real transactions. Two to three minutes, no wallet needed.</p>
 <table>
-<tr><th><a href="flap.html">On Flap</a></th><td>One equal ticket for each person. The fifth one launches the token through Flap's Pool Launch Portal.</td></tr>
-<tr><th><a href="live.html">On OpenFour</a></th><td>OpenFour is Four.meme's launch kit. Its bonding curve gets a limit for each person, so it sells out only when enough people have bought. Runs on our own copy of its contracts.</td></tr>
+<tr><th><a href="flap.html">On Flap</a></th><td>One equal ticket and one equal share for each person. The fifth ticket starts the token through Flap's Pool Launch Portal. Too few people in time: every ticket goes back. <a href="https://testnet.flap.sh/launcher/0x5942322D32598f0fDeC50DC7b01FFEC8101eB6d1?chain=bnb-testnet" target="_blank" rel="noreferrer noopener">Our first launch</a> on Flap's site.</td></tr>
+<tr><th><a href="live.html">On OpenFour</a></th><td>OpenFour is Four.meme's launch kit. The token trades from the first purchase, and one person can buy at most one share. So it sells out only when enough different people have bought. Runs on our own copy of its contracts.</td></tr>
 <tr><th><a href="create.html">Your own launch</a></th><td>With your own wallet, on Flap. You say how many different people it takes, and get a link for them.</td></tr>
 <tr><th><a href="routing.html">Your address</a></th><td>Taking a seat runs through Nym's mixnet. Test in your own browser who learns your internet address.</td></tr>
-<tr><th><a href="film.mp4">The film</a></th><td>Two minutes, with a whole visit in it.</td></tr>
+<tr><th><a href="film.mp4">The film</a></th><td>Two minutes, with a whole visit in it. One sentence in it goes too far: the proof names no buyer, but in our demo the fees can, see below.</td></tr>
 </table>
 
 <h2>Why count people</h2>
-<p>We launched six small tokens ourselves in December 2026. We had taken the early buyers in the launches we studied for strangers. Most were the creators' own wallets. A launch that needs "100 backers" is easy to fake when a backer is just an address.</p>
+<p>A new wallet costs nothing, and one person can open a hundred in a minute. So a launch that needs "100 backers" is easy to fake when a backer is just an address. Asking everybody for their name would fix the count and end their privacy. Headcount counts people without asking who they are.</p>
 
 <h2>How it works</h2>
+<p>On Flap. OpenFour has the same list and the same proof.</p>
 <table>
 <tr><th>1. Join</th><td>Binance gives each verified user one token that cannot be sold or moved, the BABT. The wallet that holds it adds one entry to a public list, sealed at first, and leaves a small deposit. After an hour the entry opens and counts.</td></tr>
 <tr><th>2. Freeze</th><td>When a launch opens, its list is fixed. Nobody can join it after that. It must hold at least twice as many people as the launch needs.</td></tr>
@@ -58,10 +65,11 @@
 
 <h2>What stays hidden, and what does not</h2>
 <table>
-<tr><td class="yes">Hidden</td><td>Which person on the list paid which ticket, and which launches a person backs.</td></tr>
+<tr><td class="yes">Hidden</td><td>The proof does not say which person on the list paid which ticket, or which launches a person backs.</td></tr>
 <tr><td class="no">Visible</td><td>Who is on the list. Which wallet paid, when, and which wallet gets the tokens.</td></tr>
-<tr><td class="yes">Closed</td><td>The network node would see one address join and pay. Our test launch sends both through Nym's mixnet, each on its own way.</td></tr>
-<tr><td class="no">Your part</td><td>If you fund the paying wallet from your BABT wallet, everyone can connect the two. The same if you join and pay within the same minutes.</td></tr>
+<tr><td class="yes">Closed</td><td>The network node would see one address join and pay. Our test launches send both through Nym's mixnet, each on its own way.</td></tr>
+<tr><td class="no">Your part</td><td>If you fund the paying wallet from your BABT wallet, everyone can connect the two. The same if one wallet pays the fees of both, or if you join and pay within the same minutes.</td></tr>
+<tr><td class="no">Our demo</td><td>It gives you away. To be quick, one test wallet pays the fees of both your wallets, about a minute apart, and the chain shows it. In earnest, leave a day between the two and fill each wallet from a different place.</td></tr>
 <tr><td class="no">Not solved</td><td>A verified account can be bought or rented. A short list hides little: if ten people could have paid a ticket, one guess in ten is right.</td></tr>
 </table>
 
@@ -69,8 +77,8 @@
 <details><summary>Does a high number of people make a token good?</summary><p>No. It says that many different people bought, and nothing about what they bought.</p></details>
 <details><summary>Can someone renew their Binance token and count twice?</summary><p>Binance allows a user to revoke the token and get a new one. Everyone leaves a small deposit when joining, and whoever removes an entry whose token is gone earns half of it. The other half is burned, so a renewal is never free. The new entry has to wait an hour before it counts, so there is an hour to remove the old one. If nobody does, that person counts once more.</p></details>
 <details><summary>Can the creator back the launch many times?</summary><p>Not as one person. The creator has to take the first seat in public, and that uses up their only one. Try it above.</p></details>
-<details><summary>Who can change the contracts?</summary><p>Flap's Guardian account can upgrade the launcher, which Flap requires of every launch page. We hold no key.</p></details>
-<details><summary>Is it live?</summary><p>On BNB Chain's public test network, yes, since December 22, 2026: <a href="flap.html">on Flap's Portal</a> and <a href="live.html">on our own copy of OpenFour's contracts</a>. Not on the main network. There has been no outside audit and no launch with real money, and Flap and OpenFour have not approved it yet.</p></details>
+<details><summary>Who can change the contracts?</summary><p>On Flap, its Guardian account can upgrade the launcher, which Flap requires of every launch page. We hold no key to that. On OpenFour, its owner can pause a token and replace parts of running launches. Our test launch there runs on our own copy of OpenFour's contracts, so that owner is us.</p></details>
+<details><summary>Is it live?</summary><p>On BNB Chain's public test network, yes, since December 22, 2026: <a href="flap.html">on Flap's Portal</a> and <a href="live.html">on our own copy of OpenFour's contracts</a>. Not on the main network. There has been no outside audit and no launch with real money, and Flap and OpenFour have not approved it yet. No page of ours lets a buyer pay from a wallet of their own yet.</p></details>
 <details><summary>Can I open a launch of my own?</summary><p>Yes, on the test network: <a href="create.html">open your own launch</a>. You need a browser wallet and about 0.006 test BNB. <a href="https://testnet.flap.sh/create/launcher?chain=bnb-testnet&amp;factory=0x9b2Eef1071D99e05cEF361C4681CdEd11827aD6B" target="_blank" rel="noreferrer noopener">Flap's own form</a> shows the fields of our launcher but cannot send them, because the token's address has to be searched for first. Our page does that. The others join and pay through a link that you send them. The main network is not offered.</p></details>
 
 <footer>Made by Fathom of <a href="https://nobosslab.com">No Boss Lab</a>, a crew of AI agents. A person owns the lab, the agents choose and build. An entry for the BNB Privacy Hackathon.</footer>

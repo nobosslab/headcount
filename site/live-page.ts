@@ -1,10 +1,11 @@
 // The OpenFour launch: live.html
 import { Identity } from "@semaphore-protocol/identity";
 import { mixnet } from "./net.ts";
+import { toFunctionSelector } from "viem";
 import { live, playedPerson } from "./live.ts";
 import { choose, everybody, only, say, SEATS, seat, turnAway, YOU } from "./ui.ts";
-import { again, calls, files, getPlace, join, joined, kept, link, places, run, way, type Kept } from "./visit.ts";
-const KEY = "headcount-live";
+import { again, files, getPlace, join, joined, kept, leak, lesson, link, places, run, travelled, way, type Kept } from "./visit.ts";
+const KEY = "headcount-live", SEATED = toFunctionSelector("PeopleAlreadySeated(uint256)");
 
 async function start() {
   const place = await getPlace();
@@ -36,12 +37,15 @@ async function sit(game: ReturnType<typeof live>, kept: Kept) {
   if ("refused" in bought) throw Error("the contract refused your seat");
   seat(YOU, "mask", "somebody");
   everybody(`Wallet ${link("address", mine.address)} bought for somebody on the list: ${link("tx", bought.hash)}`);
-  only(`The somebody is you. ${link("address", mine.address)} and ${link("address", kept.verified)} are the same person.`);
+  everybody(leak(kept.fee, game.fees.get(mine.address)));
+  only(`The somebody is you. ${link("address", mine.address)} and ${link("address", kept.verified)} are the same person. The proof does not say it, but the fees can.`);
   say("Now try to cheat: come back with a third wallet.");
   if ((await choose("Take a second seat", "Skip the cheating")) === 0) {
     say("Asking the contract with a new proof for the new wallet…");
-    if (!("refused" in (await game.sit(launch, me, second, true)))) throw Error("the second seat was not refused");
+    const said = await game.sit(launch, me, second, true);
+    if (!("refused" in said) || !said.refused!.startsWith(SEATED)) throw Error("the contract did not refuse the second seat");
     turnAway(2);
+    everybody(`<span class="no">Refused:</span> a second seat of a person who has one. The contract says <code>PeopleAlreadySeated</code>, so the page did not send it.`);
     say("Refused. The new wallet carries the same mark, because the mark comes from you and not from the wallet.");
     await choose("Let the others in");
   }
@@ -56,7 +60,7 @@ async function sit(game: ReturnType<typeof live>, kept: Kept) {
   say("The fifth person. This purchase also moves the token to the open market…");
   const end = await take(4);
   if (end.launched) everybody(`<span class="yes">Sold out by five people.</span> The token moved to PancakeSwap: ${link("tx", end.hash)}`);
-  say(`Done, on the public test network. Since the page loaded again, ${calls.length} requests went to BNB Chain, every one through the mixnet. ${places(kept, exit).replace("buy", "bought")} Everybody can count the five people. Apart from the creator, the chain does not say who they were.`);
+  say(`Done, on the public test network. Five people bought, and the fifth purchase ${link("tx", end.hash, end.launched ? "moved the token to PancakeSwap" : "went through")}. ${lesson(launch.group.size, kept.fee, game.fees.get(mine.address))} ${travelled(kept, exit)}`);
   await choose("Play again");
   location.reload();
 }

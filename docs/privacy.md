@@ -1,25 +1,34 @@
 # Privacy and threat model
 
 ## What is protected
-**Which person on the list took which seat.** The chain shows a list of verified wallets, and separately a set of buying wallets with proofs. Nothing on the chain connects the two, except the creator, who sits down in public.
+**Which person on the list took which seat.** The chain shows a list of verified wallets, and separately a set of buying wallets with proofs. Neither the proof nor our contracts connect the two, except for the creator, who sits down in public. Payments around them can, and [in our demo they do](#what-our-demo-gives-away).
 
-The proof carries a mark (nullifier) that is the same for one person in one launch and different in every other launch. So nobody can follow a person from launch to launch.
+The proof carries a mark (nullifier) that is the same for one person in one launch and different in every other launch. So the marks do not show that seats in two launches belong to one person. A wallet that buys in both does.
 
 ## Who can see what
 
-| | List: which verified wallet joined | Buying wallet, time, amount | That both are one person |
-| --- | --- | --- | --- |
-| Everybody, on the chain | yes | yes | no |
-| The creator | yes | yes | no |
-| Binance | yes, and the name behind it | yes | no |
-| The network node (RPC) | yes | yes | not from the address, if you use this page. Perhaps from the timing |
-| Nym's entry gateway | no, only that your address uses Nym | no | no |
-| The address service (api.ipify.org) | no | no | no. It is asked once through each tunnel and sees two exits of the mixnet |
-| We | yes | yes | no. There is no server of ours, the secret stays in your browser |
+The last two columns are the same question. In earnest means that each wallet got its money from a different place and a day lies between joining and buying.
+
+| | List: which verified wallet joined | Buying wallet, time, amount | That both are one person, in earnest | The same in our demo |
+| --- | --- | --- | --- | --- |
+| Everybody, on the chain | yes | yes | no | **yes**, one test wallet pays the fees of both |
+| The creator | yes | yes | no | yes, from the chain |
+| Binance | yes, and the name behind it | yes | no, unless the buying wallet was filled from your Binance account | yes, from the chain. But no name, because the demo uses a test card |
+| The network node (RPC) | yes | yes | not from the internet address, if you use our pages. Perhaps from the timing | yes, from the chain |
+| Nym's entry gateway | no, only that your address uses Nym | no | no | not from what passes through it |
+| The address service (api.ipify.org) | no | no | no. It is asked once through each tunnel and sees two exits of the mixnet | not from what it is asked |
+| We | yes | yes | no. There is no server of ours, the secret stays in your browser | yes, from the chain, like everybody |
+
+## What our demo gives away
+On `flap.html` and `live.html` you need no wallet and no money. The price of that: one test wallet, [the tap](evidence.md#the-pages-gas-tap), pays the fees of your first wallet when it joins the list, and about a minute later the fees of your second one, which buys. Everybody can see both payments. The four others in the launch are played by the page and their secrets are public, so the one unknown seat is yours. The proof has said nothing, and still the chain gives you away. The page says so at the end of each visit and links both payments.
+
+On `seat.html`, where people join somebody else's launch, the same test wallet pays. Joining and paying can lie days apart there, with other visitors in between. Then it is a guess, and with few visitors a good one.
+
+**In earnest:** leave a day between joining and buying, fill each wallet from a different place that many people use, and never let one wallet pay for both. Do not fill the buying wallet from Binance, which knows whose BABT it is. What is left then is a guess among the people on the frozen list, and [the points below](#ways-to-give-yourself-away) say what makes it easier. No page of ours lets you do this yet, because none takes a buyer's own wallet. The contracts do.
 
 ## Ways to give yourself away
-1. **Money.** Coins sent from the verified wallet to the buying wallet connect them for good. Fund the buying wallet from somewhere many people do.
-2. **Time.** Join today, buy another day. The test page does both within minutes, which is fine for a test and wrong in earnest.
+1. **Money.** Coins sent from the verified wallet to the buying wallet connect them for good. So does a third wallet that pays the fees of both, as [the tap of our demo](#what-our-demo-gives-away) does. Fund the buying wallet from somewhere many people do. It holds afterwards too: tokens or money sent from the buying wallet to the verified one, or from both to your own deposit address at an exchange, connect them as well.
+2. **Time.** Join today, buy another day. The test pages do both within minutes, which is fine for a test and wrong in earnest.
 3. **Joining for one launch.** Whoever joins between the opening of a launch and its freeze probably came for it. If that is only a few people, they are the likely buyers, however long the list is. Join before you need it.
 4. **A short list.** The proof hides you among the people on the list, no more. With twelve people, a guess is right once in eleven, the creator aside. A launch needs a list at least twice as long as its people, which is a floor and not a comfort.
 5. **Who did not join.** If somebody is known to have bought and only one verified wallet of that circle is on the list, the proof does not help.
@@ -55,7 +64,7 @@ Everybody leaves one when joining. Who leaves the list gets all of it back, also
 
 ## Whom you have to trust
 - **Binance**, that one BABT is one person, and that it does not mint extra ones.
-- **OpenFour or Flap.** OpenFour can pause a token and replace modules of running launches, our list and verifier included. Flap's Guardian can upgrade a launcher. We hold no key to either.
+- **OpenFour or Flap.** OpenFour can pause a token and replace modules of running launches, our list and verifier included. Flap's Guardian can upgrade a launcher. We hold no key to the originals. The copy of OpenFour in the demo is ours: its owner is [our account](https://testnet.bscscan.com/address/0x14B1d3747a36dBBb2fbBF52A719f8Cbf080B6FF8), which could change the rules there, and the key that signs new launches on it is public in the page.
 - **Semaphore's** circuit and its setup ceremony.
 - **Nym**, that not all nodes on your way work together.
 - **The page itself.** It is static, has no server and loads nothing from others, and you can run it from the source.

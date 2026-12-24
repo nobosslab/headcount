@@ -1,6 +1,6 @@
 # Headcount
 
-**A token launch that counts people, not wallets.** The token starts only when enough different people have paid. Everybody can check the number. The chain does not say who they are.
+**A token launch that counts people, not wallets.** A zero-knowledge proof shows that every buyer is a different person, but not who. On Flap the token starts only when enough people have paid. On OpenFour it trades from the first purchase and sells out only then. Everybody can check the number.
 
 Ten wallets can be one person. "100 buyers" is easy to fake when a buyer is just an address. Asking everybody for their name fixes that and ruins their privacy. Headcount takes a third way: each person proves "I am on the list of people and have no seat here yet", and the proof does not say which person it is.
 
@@ -9,8 +9,8 @@ Ten wallets can be one person. "100 buyers" is easy to fake when a buyer is just
 | **Take a seat on Flap** | https://nobosslab.com/headcount/flap.html (test network, two to three minutes, no wallet) |
 | **Take a seat on OpenFour**, Four.meme's launch kit | https://nobosslab.com/headcount/live.html (the same, on our own copy of their contracts) |
 | **Open your own launch on Flap** | https://nobosslab.com/headcount/create.html (test network, with your own wallet and about 0.006 test BNB) |
-| **On Flap's own site** | [our first launch](https://testnet.flap.sh/launcher/0x5942322D32598f0fDeC50DC7b01FFEC8101eB6d1?chain=bnb-testnet) and [the form of our launcher](https://testnet.flap.sh/create/launcher?chain=bnb-testnet&factory=0x9b2Eef1071D99e05cEF361C4681CdEd11827aD6B) |
-| Film, two minutes | https://nobosslab.com/headcount/film.mp4 |
+| **On Flap's site** | [our first launch](https://testnet.flap.sh/launcher/0x5942322D32598f0fDeC50DC7b01FFEC8101eB6d1?chain=bnb-testnet) and [the form of our launcher](https://testnet.flap.sh/create/launcher?chain=bnb-testnet&factory=0x9b2Eef1071D99e05cEF361C4681CdEd11827aD6B) |
+| Film, two minutes | https://nobosslab.com/headcount/film.mp4 (one sentence in it goes too far: the proof names no buyer, but [our demo gives them away](docs/privacy.md#what-our-demo-gives-away)) |
 | Practice launch in your browser | https://nobosslab.com/headcount (one minute, no transactions, works without the mixnet) |
 | Addresses and transactions | [docs/evidence.md](docs/evidence.md) |
 
@@ -22,8 +22,8 @@ One equal ticket for each person. The last one launches the token through Flap's
 
 | Criterion (no weights published) | Where to look |
 | --- | --- |
-| Flap Pool Launch integration | https://nobosslab.com/headcount/flap.html launches a token through the Portal while you watch and ends on Flap's own page of that launch. https://nobosslab.com/headcount/create.html opens a launch with your own wallet. Contracts: [HeadcountLauncher.sol](src/HeadcountLauncher.sol), [HeadcountFactory.sol](src/HeadcountFactory.sol) |
-| Privacy design | [Who can see what](docs/privacy.md#who-can-see-what): the paying wallet is public, the person behind it is not |
+| Flap Pool Launch integration | https://nobosslab.com/headcount/flap.html launches a token through the Portal while you watch, with links to its transactions and to Flap's page of that launch. https://nobosslab.com/headcount/create.html opens a launch with your own wallet. Contracts: [HeadcountLauncher.sol](src/HeadcountLauncher.sol), [HeadcountFactory.sol](src/HeadcountFactory.sol) |
+| Privacy design | [Who can see what](docs/privacy.md#who-can-see-what): the paying wallet is public, and the proof does not say who is behind it. [What our demo gives away](docs/privacy.md#what-our-demo-gives-away) |
 | Originality and utility | [What is new](#what-was-there-before-and-what-is-new): the number of people is the condition of the launch |
 | Working prototype | The same page: join, pay, try to pay twice, launch. [Every step on chain](docs/evidence.md) |
 
@@ -35,8 +35,8 @@ OpenFour asked [on X](https://x.com/OpenFour_dev/status/2134277912346186153): "C
 
 | Criterion | Weight | Where to look |
 | --- | --- | --- |
-| Privacy and threat model | 30% | [docs/privacy.md](docs/privacy.md): who sees what, how to count twice, how it can be misused, whom to trust |
-| Ecosystem fit | 25% | Three contracts of ours around OpenFour's own bonding curve, theirs stay unchanged, and Binance's BABT as the proof of a person. The preset also ran [inside the official Core on a copy of the main network](openfour/MAINNET-FORK.md) with the addresses of real BABT holders |
+| Privacy and threat model | 30% | [docs/privacy.md](docs/privacy.md): who sees what, what our demo gives away, how to count twice, how it can be misused, whom to trust |
+| Ecosystem fit | 25% | Three contracts of ours around OpenFour's own bonding curve, theirs stay unchanged. [The sources of our three](docs/evidence.md#openfour-december-22-2026) are public on Sourcify, exact matches. Binance's BABT stands for a person. The preset also ran [inside the official Core on a copy of the main network](openfour/MAINNET-FORK.md) with the addresses of real BABT holders |
 | Innovation | 20% | [What is new](#what-was-there-before-and-what-is-new), with prior work named |
 | Execution | 15% | [docs/tests.md](docs/tests.md): 41 tests inside OpenFour's own Core on a copy of the test network, 2 on the main network's. [Transactions](docs/evidence.md) |
 | User experience | 10% | https://nobosslab.com/headcount/live.html: two to three minutes, no wallet |
@@ -54,14 +54,14 @@ The proof is worth nothing if the network node sees one internet address join th
 | End-to-end on BNB Chain | 25% | https://nobosslab.com/headcount/flap.html and https://nobosslab.com/headcount/live.html: real launches, every request to the chain through the mixnet, and one sentence with the address you joined from and the one you buy from |
 | Use of the BNB stack | 20% | BNB Smart Chain, Binance's BABT, Flap, OpenFour, PancakeSwap |
 
-Not solved here: two exits can belong to one operator, the page compares addresses only. Some exits never answer, the page then takes another one, three tries in all. And [some ways out stay open](docs/routing.md#3-bypass-check) to hostile code inside the page. We tried them and name them.
+Not solved here: the demo's test wallet pays the fees of both wallets of a visitor, so there the chain connects them, [mixnet or not](docs/privacy.md#what-our-demo-gives-away). Two exits can belong to one operator, the page compares addresses only. Some exits never answer, the page then takes another one, three tries in all. And [some ways out stay open](docs/routing.md#3-bypass-check) to hostile code inside the page. We tried them and name them.
 
 ## How it works
 
 1. **Join.** Binance gives each verified user one token that cannot be moved, the [BABT](https://bscscan.com/address/0x2B09d47D550061f995A3b5C6F0Fd58005215D7c8). Its holder adds one entry to a public list, sealed at first, and leaves a small deposit. The entry opens and counts after an hour. No administrator: the contract asks the BABT contract, nobody else.
 2. **Freeze.** The list of a launch is fixed before buying starts. It must be at least twice as long as the number of people the launch needs.
-3. **Sit.** The creator buys first, in public. Everybody else buys from any wallet with a zero-knowledge proof ([Semaphore v4](https://semaphore.pse.dev)). A second wallet of the same person carries the same mark and is refused.
-4. **Launch.** The curve cannot sell out before enough people sit, because one seat holds at most its share.
+3. **Sit.** The creator buys first, in public. Everybody else buys from any wallet with a zero-knowledge proof ([Semaphore v4](https://semaphore.pse.dev)). The contracts allow any wallet. Our pages so far buy with throwaway wallets, none lets a buyer use their own. A second wallet of the same person carries the same mark and is refused.
+4. **Launch.** On Flap the last ticket starts the token. On OpenFour the curve cannot sell out before enough people sit, because one seat holds at most its share.
 
 Joining and buying each use their own connection through [Nym's mixnet](https://nym.com), so the network node does not see that both come from the same place. Only the creator's page goes without it.
 
@@ -76,12 +76,20 @@ Joining and buying each use their own connection through [Nym's mixnet](https://
 
 ## What was there before, and what is new
 
-Semaphore, one person one vote by zero-knowledge proof, and BABT gates are all known. [Doggy Diamondz](https://github.com/DiamondzShadow/doggy-private-fair-minute), an entry in the same hackathon, also puts a Semaphore proof into OpenFour's `proof` field and caps the person for the first minutes of a sale. We found it after building ours. What we add:
+Semaphore, one person one vote by zero-knowledge proof, and BABT gates are all known. Three other entries in the same hackathon also put a zero-knowledge proof into OpenFour's `proof` field, with a limit that holds for one member of a list, however many wallets they use. We found them after building ours, and read their repositories:
 
-- **A number of people as the condition of the launch**, not only a limit for each person.
-- **A list without an administrator.** Nobody at our end decides who is a person.
+| Entry | What the proof does there | Who is on the list |
+| --- | --- | --- |
+| [Doggy Diamondz](https://github.com/DiamondzShadow/doggy-private-fair-minute) | Caps each person for the first minutes of a sale, a day at most. After that anybody can buy | An administrator decides |
+| [Clean Lane](https://github.com/mumuAP/clean-lane-fourmeme) | Spares its owner the high fee of the first blocks, for up to 1% of the supply. Without a proof one can still buy and pays that fee | A curator decides and can change the list while the sale runs |
+| [Juice](https://github.com/123456ganz/juice) | Opens a private first phase and caps what each holder spends in it. The proof also shows how large their holding is at least, and lowers the fee. After that phase anybody can buy | A snapshot of holders, fixed when the token is created |
+
+[CipherRaise](https://github.com/anhquan075/cipherraise) can ask for a minimum number of wallets before a token starts. What we add:
+
+- **A number of people as the condition of the launch.** Not only a limit for each person, and not a number of wallets. It holds for the whole sale, not for its first minutes.
+- **A list without an administrator.** Whoever holds Binance's token joins by themselves. Nobody at our end decides who is a person.
 - **A paid answer to renewed identities.** Binance lets a user revoke a BABT and get a new one. Whoever removes the stale entry earns half of its deposit, the rest is burned, and the new one waits an hour.
-- **The network layer.** A proof is worth little if the node sees one address join and buy. On the pages where people take a seat, direct requests to the node are refused by the page's code and again by the browser's policy.
+- **Two separate ways through the mixnet.** A proof is worth little if the node sees one address join and buy. Juice sends its requests through Nym's mixnet too, and refuses direct ones. Our pages open one tunnel for joining and another for buying, and never buy through the exit you joined by.
 
 Not ours: Flap's interfaces and base contract (`src/flap/`, copied from their example, MIT), and OpenFour's developer kit, which `script/openfour-kit.sh` fetches next to our files in `openfour/`.
 
@@ -90,6 +98,7 @@ Not ours: Flap's interfaces and base contract (`src/flap/`, copied from their ex
 - **Real on the test network:** contracts, proofs, transactions, the way through the mixnet.
 - **Played there:** Binance's part (a test card anybody can mint), the creator and three buyers of each visitor's launch. Their secrets are public in the code. In every launch so far all the wallets were ours.
 - **Checked on copies of the main network only:** the real BABT contract with real holders' addresses, on Flap's Portal and in OpenFour's official Core. The holders took no part.
+- **Given away there:** one test wallet of ours pays the fees of both wallets of a visitor, about a minute apart. So in the demo everybody can connect the two on the chain, although the proof does not. [What to do in earnest](docs/privacy.md#what-our-demo-gives-away).
 - **Not done:** no outside audit, no launch with real money, no approval by Flap or OpenFour, no page where buyers pay from a wallet of their own. Nobody from outside has taken part that we know of.
 
 ## Tests
