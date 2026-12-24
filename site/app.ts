@@ -1,0 +1,77 @@
+import type { startRound as Start } from "./round.ts";
+import warm from "./warm.json" with { type: "json" };
+
+import { $, choose, everybody, only, say, SEATS, seat, short, turnAway, YOU } from "./ui.ts";
+
+type Round = Awaited<ReturnType<typeof Start>>;
+let round: Round;
+const refusal = async (attempt: Promise<unknown>) => {
+  try { await attempt; } catch (e: any) { if (e.reason === "AlreadyBacked") return true; throw e; }
+  return false;
+};
+
+async function play() {
+  say("Copying the test network into your browser…");
+  const { startRound, ON_LIST } = await import("./round.ts");
+  round = await startRound(warm as any, (text) => say(`Preparing: ${text}…`));
+  const { people } = round;
+  for (let i = 0; i < ON_LIST; i++) if (i !== YOU) await round.join(i);
+  everybody(`${ON_LIST - 1} people are on the list, the creator among them.`);
+  say("You are a verified Binance user, so you hold the token that proves it. Add yourself to the list of people. That part is public.");
+  await choose("Join the list");
+  await round.join(YOU);
+  everybody(`Verified wallet <code>${short(people[YOU]!.verified)}</code> joined the list.`);
+  only("The secret behind your entry. It was made in this page and stays here.");
+
+  say("Newcomers wait an hour before they count, and we skipped it for you. Twelve people are on the list. Now it freezes, and the creator takes the first seat, face showing.");
+  await choose("Freeze the list");
+  await round.open();
+  await round.creatorBacks();
+  seat(0, "face", "creator");
+  everybody(`List frozen with ${ON_LIST} people. The creator paid the first ticket.`);
+
+  say("Your turn. Pay from a different wallet. Your browser now makes a proof that you are one of the twelve, without saying which.");
+  await choose("Take a seat");
+  say("Making your proof…");
+  const mine = await round.back(YOU);
+  seat(1, "mask", "somebody");
+  everybody(`Wallet <code>${short(people[YOU]!.wallet)}</code> paid a ticket for somebody on the list. Their mark for this launch: <code>${short(BigInt(mine.nullifier).toString(16).padStart(64, "0"))}</code>`);
+  only(`The somebody is you. <code>${short(people[YOU]!.wallet)}</code> and <code>${short(people[YOU]!.verified)}</code> are the same person.`);
+
+  say("Three seats are free. Try to cheat: come back with a fresh wallet.");
+  let cheat = await choose("Take a second seat", "Skip the cheating");
+  if (cheat === 0) {
+    say("Making a new proof for the new wallet…");
+    if (!(await refusal(round.back(YOU, people[9]!.wallet)))) throw Error("the second ticket was not refused");
+    turnAway(2);
+    everybody(`<span class="no">Refused:</span> wallet <code>${short(people[9]!.wallet)}</code> came with a mark already used here.`);
+    say("Turned away. A new wallet, but the same mark, because the mark comes from you and not from the wallet. Does the creator do better?");
+    await choose("Let the creator try");
+    if (!(await refusal(round.back(0, people[10]!.wallet)))) throw Error("the creator got a second ticket");
+    turnAway(3);
+    everybody(`<span class="no">Refused:</span> wallet <code>${short(people[10]!.wallet)}</code>, also a used mark.`);
+    say("The creator is turned away too. So the last three seats have to go to three other people.");
+  } else say("Then the last three seats go to three other people.");
+
+  await choose("Let them in");
+  for (let i = 2; i < SEATS; i++) {
+    say(i === SEATS - 1 ? "The fifth person. Their ticket also launches the token…" : `Person ${i + 1} of ${SEATS}…`);
+    await round.back(i);
+    seat(i, "mask", "somebody");
+  }
+  const token = await round.get("token");
+  everybody(`<span class="yes">Launched:</span> five people, token <code>${short(token)}</code>. 3 test BNB went into its pool.`);
+  const share = await round.claim(people[YOU]!.wallet);
+  only(`${(share / 10n ** 18n).toLocaleString("en")} tokens in your wallet, the same as everybody's.`);
+  say("Launched. Five seats, five people, five equal shares. Everybody can check the number of people. Apart from the creator, nobody can say which of the twelve were here.");
+  await choose("Play again");
+  location.reload();
+}
+$("start").onclick = () => {
+  ($("start") as HTMLButtonElement).disabled = true;
+  play().catch((e) => {
+    console.error(e);
+    say(`Something broke: ${String(e.message).replace(/[<>&]/g, "").slice(0, 160)}. The page reads BNB's public test network, which is sometimes busy.`);
+    choose("Try again").then(() => location.reload());
+  });
+};

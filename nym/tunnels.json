@@ -1,0 +1,132 @@
+{
+ "date": "2026-12-24T15:34:26.409Z",
+ "nodes": 891,
+ "exits": 632,
+ "tunnels": [
+  {
+   "exit": "103.97.91.245",
+   "tunnel": 3343,
+   "first": 11658,
+   "listed": {
+    "node": 2409,
+    "name": "ng1.oceanus-nym-vpn-exit.ch",
+    "country": "NG",
+    "exit": true
+   }
+  },
+  {
+   "exit": "45.91.92.83",
+   "tunnel": 3052,
+   "first": 9252,
+   "listed": {
+    "node": 3312,
+    "name": "exit14.nym.works",
+    "country": "CH",
+    "exit": true
+   }
+  },
+  {
+   "tunnel": 5130,
+   "error": "silent"
+  },
+  {
+   "exit": "157.254.54.45",
+   "tunnel": 5192,
+   "first": 16631,
+   "listed": {
+    "node": 2718,
+    "name": "br1.oceanus-nym-vpn-exit.ch",
+    "country": "BR",
+    "exit": true
+   }
+  },
+  {
+   "exit": "176.124.32.187",
+   "tunnel": 2840,
+   "first": 11433,
+   "listed": {
+    "node": 3111,
+    "name": "meeli.onchainaustria.at",
+    "country": "EE",
+    "exit": true
+   }
+  },
+  {
+   "exit": "157.173.25.245",
+   "tunnel": 3101,
+   "first": 9108,
+   "listed": {
+    "node": 3448,
+    "name": "malfrida.onchainaustria.at",
+    "country": "AT",
+    "exit": true
+   }
+  },
+  {
+   "exit": "103.82.101.71",
+   "tunnel": 3216,
+   "first": 9497,
+   "listed": {
+    "node": 3210,
+    "name": "bucharest1.nymgateway.com",
+    "country": "FR",
+    "exit": true
+   }
+  },
+  {
+   "exit": "138.226.252.46",
+   "tunnel": 2671,
+   "first": 11509,
+   "listed": {
+    "node": 3396,
+    "name": "nym-exit.ca00.bhsysmx.st",
+    "country": "CA",
+    "exit": true
+   }
+  },
+  {
+   "exit": "23.95.73.83",
+   "tunnel": 2650,
+   "error": "the chain node refused this exit",
+   "listed": {
+    "node": 2252,
+    "name": "",
+    "country": "",
+    "exit": true
+   }
+  },
+  {
+   "exit": "185.254.197.118",
+   "tunnel": 3432,
+   "first": 11062,
+   "listed": {
+    "node": 3474,
+    "name": "nym-exit.ua08.bhsysmx.st",
+    "country": "UA",
+    "exit": true
+   }
+  },
+  {
+   "exit": "92.223.62.202",
+   "tunnel": 2277,
+   "first": 12399,
+   "listed": {
+    "node": 3045,
+    "name": "nym-exit.node12.supermeia.com",
+    "country": "AZ",
+    "exit": true
+   }
+  },
+  {
+   "exit": "185.46.70.127",
+   "tunnel": 2485,
+   "first": 10571,
+   "listed": {
+    "node": 3301,
+    "name": "node-34.privacymeow.fyi",
+    "country": "NL",
+    "exit": true
+   }
+  }
+ ]
+}

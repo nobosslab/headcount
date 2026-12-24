@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' data: blob: wss://*:9001 https://validator.nymtech.net">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Headcount: an OpenFour launch on the test network</title>
+<meta name="description" content="A real launch on BNB's test network, on OpenFour's contracts. Two to three minutes, no wallet. Everybody can count the buyers, and they stay unnamed.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Headcount">
+<meta property="og:title" content="Try to take two seats: a token launch that counts people">
+<meta property="og:description" content="A real launch on BNB's test network, on OpenFour's contracts. Two to three minutes, no wallet. Everybody can count the buyers, and they stay unnamed.">
+<meta property="og:url" content="https://nobosslab.com/headcount/live.html">
+<meta property="og:image" content="https://nobosslab.com/headcount/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five seats: the creator with an open face, three masked people, and one turned away">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://nobosslab.com/headcount/card.png">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Take a real seat.</h1>
+<p class="lead">This is a launch on BNB Chain's public test network, with OpenFour's contracts and ours. You join the list of people with one wallet and buy with another. Everything travels through Nym's mixnet, so the network node does not see that both requests come from the same place. The same on Flap: <a href="flap.html">one ticket for each person</a>.</p>
+<section class="game">
+  <div class="seats" id="seats"></div>
+  <p class="say" id="say" aria-live="polite">No wallet and no money needed: the page makes throwaway wallets and pays the fees in test coins. It takes two to three minutes, because the mixnet is slow on purpose.</p>
+  <div class="row" id="buttons"></div>
+  <div class="two">
+    <div><h3>What everybody sees</h3><ul id="public"><li>Nothing yet.</li></ul></div>
+    <div><h3>What only you know</h3><ul id="secret"><li>Nothing yet.</li></ul></div>
+  </div>
+</section>
+<h2>What is real here, and what is played</h2>
+<table>
+<tr><td class="yes">Real</td><td>The contracts, the proofs, the transactions on the public test network, and the way through the mixnet.</td></tr>
+<tr><td class="no">Played</td><td>Binance, which hands you a test card here without checking who you are. The creator and three other buyers, whose secrets are public. The dollars are test dollars.</td></tr>
+<tr><td class="no">Shorter</td><td>Newcomers wait 15 seconds, not an hour. You join and buy within minutes. In earnest, leave hours between the two, because the time can give you away.</td></tr>
+</table>
+<footer><a href="./">How Headcount works</a> · <a href="flap.html">The launch on Flap</a> · <a href="routing.html">Routing report</a> · <span id="traffic">0 requests so far</span></footer>
+</main>
+<script type="module" src="live-page.js"></script>
+</body>
+</html>

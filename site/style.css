@@ -1,0 +1,38 @@
+:root{--ink:#1f2330;--paper:#f6f1e7;--card:#fffdf8;--line:#d9cfbd;--red:#c93f20;--green:#256b4a;--soft:#6a6457}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:0 20px 80px}
+h1{font:700 clamp(38px,8vw,76px)/1.02 Georgia,"Times New Roman",serif;letter-spacing:-.02em;margin:64px 0 18px;max-width:12ch}
+h2{font:700 30px/1.15 Georgia,serif;margin:72px 0 14px}
+p{max-width:62ch;margin:0 0 14px}
+.lead{font-size:21px;line-height:1.45}
+a{color:var(--red)}
+button{font:600 17px/1 inherit;font-family:inherit;border:0;border-radius:10px;padding:15px 20px;background:var(--red);color:#fff;cursor:pointer}
+button.quiet{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.game{background:var(--card);border:1.5px solid var(--ink);border-radius:18px;padding:22px;margin-top:22px}
+.seats{display:flex;gap:10px;justify-content:center;align-items:flex-end;min-height:132px;margin:4px 0 6px}
+.seat{flex:1 1 0;min-width:0;max-width:118px;text-align:center;font-size:14px;color:var(--soft)}
+.seat svg{width:100%;max-width:88px;height:auto;display:block;margin:0 auto 4px}
+.seat.in svg{animation:drop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes drop{from{transform:translateY(-34px);opacity:0}}
+.turned svg{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@media (prefers-reduced-motion:reduce){.seat.in svg,.turned svg{animation:none}}
+.say{font-size:20px;line-height:1.4;min-height:5.6em;max-width:none;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.two>div{border-top:1.5px solid var(--line);padding-top:12px}
+.two h3{font-size:16px;margin:0 0 6px}
+.two ul{list-style:none;padding:0;margin:0;font-size:15px;line-height:1.45}
+.two li{padding:5px 0;border-bottom:1px dotted var(--line);overflow-wrap:anywhere}
+.no{color:var(--red);font-weight:600}.yes{color:var(--green);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{text-align:left;vertical-align:top;padding:11px 12px 11px 0;border-bottom:1px solid var(--line)}
+th:first-child{white-space:nowrap}
+code{font:14px/1.4 ui-monospace,Menlo,monospace}
+details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:600}
+details p{margin-top:10px}
+footer{margin-top:72px;color:var(--soft);font-size:15px}
+@media (max-width:640px){.two{grid-template-columns:1fr}.seats{gap:4px;min-height:0}.seat{font-size:12px}h1{margin:24px 0 12px}.lead{font-size:19px;line-height:1.4}.game{padding:14px 18px 20px;margin-top:16px}.say{min-height:5.6em}}

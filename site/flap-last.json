@@ -1,0 +1,28 @@
+{
+ "launcher": "0xF7BCec3119396d2e633Ab6e0a941a7f0dd34318E",
+ "token": "0x4E5B76b34c7aCBc7f8362FB65660FeA48C2E7777",
+ "time": 1798123829,
+ "onList": 25,
+ "tickets": [
+  {
+   "wallet": "0xffEC070Cb6D12b8CC44A816484a4C52e1d799eaA",
+   "hash": "0xd7c31ef1c6dca22fa5f5c9b066eea62d694a86309b99fbc469e693409d7941fe"
+  },
+  {
+   "wallet": "0x9Cfb2A53473B598BbCc0127E1d17008a1b1aE5FA",
+   "hash": "0x81465470f05f3a82245255f5d3cd90ff0aeec19b3305224828adefba1c0be27c"
+  },
+  {
+   "wallet": "0xC88bb3d52591f2C5C9605b6f4e724843B5C1d3AD",
+   "hash": "0xccd3a34855e1e1b767de574eb09f866e8816e0bfbafab65e67087ac21be6b8dd"
+  },
+  {
+   "wallet": "0x85aE535e3FA737a317A3C699Fd23506eC08B10B5",
+   "hash": "0x1b9d267f65f4d4dc023645f10123e2e5b95e8afd780a4e27d7526d130a2f6ea0"
+  },
+  {
+   "wallet": "0x5156351aBda14Cfe419C56102F7E0597EBE2Cf7f",
+   "hash": "0x6f4bff36aa14032eb63aa92076ca0ad99cad3bc14d7a0f8aae4af7254e4cc38d"
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "date": "2026-12-24T15:43:55.461Z",
+ "node": "26.13.0",
+ "given": [],
+ "nymNodes": 890,
+ "nymExits": 631,
+ "gateways": 590,
+ "gatewaysOn9001": 590,
+ "join": {
+  "exit": "85.137.170.131",
+  "tunnel": 2551,
+  "first": 10467,
+  "exitAtTheEnd": "85.137.170.131",
+  "requests": 12,
+  "failed": 0,
+  "own": [
+   "validator.nymtech.net",
+   "nym-exit-ch01.hermes-stakepool.de"
+  ],
+  "bypass": [],
+  "lookups": [
+   {
+    "name": "validator.nymtech.net",
+    "ms": 53,
+    "phase": "setup"
+   },
+   {
+    "name": "nym-exit-ch01.hermes-stakepool.de",
+    "ms": 364,
+    "phase": "setup"
+   },
+   {
+    "name": "validator.nymtech.net",
+    "ms": 753,
+    "phase": "setup"
+   },
+   {
+    "name": "validator.nymtech.net",
+    "ms": 754,
+    "phase": "setup"
+   },
+   {
+    "name": "nym-exit-ch01.hermes-stakepool.de",
+    "ms": 1019,
+    "phase": "setup"
+   }
+  ],
+  "listed": {
+   "node": 2941,
+   "name": "gw-se-02.nym.aethergate.org",
+   "country": "SE",
+   "exit": true
+  }
+ },
+ "buy": {
+  "exit": "128.127.180.169",
+  "tunnel": 7230,
+  "first": 9781,
+  "exitAtTheEnd": "128.127.180.169",
+  "requests": 18,
+  "failed": 0,
+  "own": [
+   "validator.nymtech.net",
+   "nym-exit-amaru.bwnym.xyz"
+  ],
+  "bypass": [],
+  "lookups": [
+   {
+    "name": "snark-artifacts.pse.dev",
+    "ms": 743,
+    "phase": "before"
+   },
+   {
+    "name": "validator.nymtech.net",
+    "ms": 56,
+    "phase": "setup"
+   },
+   {
+    "name": "nym-exit-amaru.bwnym.xyz",
+    "ms": 346,
+    "phase": "setup"
+   },
+   {
+    "name": "validator.nymtech.net",
+    "ms": 850,
+    "phase": "setup"
+   },
+   {
+    "name": "validator.nymtech.net",
+    "ms": 851,
+    "phase": "setup"
+   },
+   {
+    "name": "nym-exit-amaru.bwnym.xyz",
+    "ms": 1106,
+    "phase": "setup"
+   }
+  ],
+  "directFirst": 128,
+  "caught": true,
+  "listed": {
+   "node": 2759,
+   "name": "stake-02.turquoiselab.io",
+   "country": "CA",
+   "exit": true
+  }
+ },
+ "directDiffers": true
+}

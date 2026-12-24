@@ -1,0 +1,37 @@
+# Running the tests
+
+## What they run against
+"Copy" means a fork: the test loads the state of a public network and goes on from there on your computer. Nothing is sent. All proofs are real Semaphore proofs. All 119 passed on December 24, 2026.
+
+| Tests | Against |
+| --- | --- |
+| Flap door, 16 and a review of 19 | A copy of BNB's test network with Flap's own Portal. Binance's card is a stand-in |
+| Flap door, 14 | A copy of the main network with Flap's Portal there, the real BABT contract and addresses of real holders |
+| The list and its deposit, 27 | 23 alone, 2 on a copy of the test network, 2 on a copy of the main network with the real BABT |
+| OpenFour door, 17 and a review of 24 | A copy of the test network, inside OpenFour's own Core `0xd6DAC7815A3B007822E0829bcDB3f193041285Db` and Registry `0xE5014c0616e528B0ABF7CC120A58032c1FbE7060`, not our copy of them |
+| OpenFour door, 2 | A copy of the main network, inside the official Core with the real BABT, see [MAINNET-FORK.md](../openfour/MAINNET-FORK.md) |
+
+What they do not show: the 43 OpenFour tests act in place of OpenFour's owner to add our preset and to replace the key that signs launches. In earnest only OpenFour can do that. The holders on the main network took no part, the copy only acts from their addresses.
+
+## How
+
+You need Node 22.18 or later, which runs TypeScript as it is, Bun and git. The tests fork public nodes, so they need the network and take about a minute a group.
+
+```bash
+bun install
+git clone --depth 1 --branch v1.9.7 https://github.com/foundry-rs/forge-std lib/forge-std
+script/openfour-kit.sh   # OpenFour's own kit, needed for their door only
+export BSC_TESTNET_RPC_URL=https://bsc-testnet-rpc.publicnode.com BSC_RPC_URL=https://bsc-rpc.publicnode.com
+
+npx forge test --match-contract HeadcountTestnet      # Flap door, 16
+npx forge test --match-contract HeadcountMainnet      # Flap door with the real BABT, 14
+npx forge test --match-contract ReviewTestnet --match-test "test_fixed|test_ok"   # its review, 19
+npx forge test --match-contract Deposit               # the list, its deposit and its history, 27. It runs 33 of the Flap door once more, so it counts 60
+FOUNDRY_PROFILE=openfour npx forge test --fuzz-runs 4 # OpenFour door and its review, 41. Two more need BSC_ARCHIVE_RPC_URL
+(cd openfour/startup && npx hardhat test test/People.modules.test.js)   # the three modules alone, 38
+bun test nym/net.test.ts                              # no request past the mixnet, and the choice of the exit, 10
+```
+
+`test_fixed_*` were faults, `test_ok_*` are attacks that failed, `test_finding_*` and `test_deposit_finding_*` show limits that remain, see [privacy.md](privacy.md).
+
+Both launches of the page on a throwaway copy of the test network, with cheating and an empty tap, in about a minute: `script/rehearse.sh page`. From the first contract on: `script/rehearse.sh` (Flap) and `script/rehearse.sh openfour`. The pages for creators and their buyers in clean browsers, with refused inputs, a no in the wallet, a wallet that signs differently each time, the wrong network, reloads in the middle and a buyer with two tabs, in about five minutes: `node script/create-check.mjs`. This and the other scripts that press buttons need Playwright: `bun add --no-save playwright && bunx playwright install chromium`. These `rehearse.sh` runs need a throwaway key: `node -e 'console.log(require("viem/accounts").generatePrivateKey())' > .testnet-key`

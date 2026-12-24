@@ -1,0 +1,18 @@
+#!/bin/sh
+# Builds the page into dist/ (or $OUT). Run forge build first when a contract changed.
+set -e
+cd "$(dirname "$0")/.."
+node script/artifacts.ts
+OUT=${OUT:-dist}
+rm -rf "$OUT" && mkdir "$OUT"
+# Circuit files of the proofs, for lists of 9 to 256 people. The same files the library downloads.
+mkdir -p site/snark
+for d in 4 5 6 7 8; do for e in wasm zkey; do
+  [ -s site/snark/semaphore-$d.$e ] || curl -sf -m 60 -o site/snark/semaphore-$d.$e https://snark-artifacts.pse.dev/semaphore/4.13.0/semaphore-$d.$e
+done; done
+bun build site/app.ts site/routing.ts site/unprotected.ts site/live-page.ts site/flap-page.ts site/create-page.ts site/create-worker.ts site/seat-page.ts --target browser --minify --splitting --outdir "$OUT"
+cp site/index.html site/routing.html site/unprotected.html site/live.html site/flap.html site/create.html site/seat.html site/style.css site/card.png site/flap-last.json "$OUT"/
+cp -R site/snark "$OUT"/
+[ -e site/place.json ] && cp site/place.json "$OUT"/ || true
+# The pages link to the film for visitors whose network does not let the mixnet through.
+[ -e film/cut/headcount.mp4 ] && cp film/cut/headcount.mp4 "$OUT"/film.mp4 || echo "no film, the links to film.mp4 lead nowhere"

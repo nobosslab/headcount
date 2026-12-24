@@ -1,0 +1,172 @@
+{
+ "date": "2026-12-24T15:51:21.369Z",
+ "browser": "Chrome 159.0.8154.6",
+ "page": "routing.html",
+ "loads": 1,
+ "good": true,
+ "said": "Every request to BNB Chain went through the mixnet, and the other ways out we tried are closed.",
+ "tunnelSeconds": 4.9,
+ "firstSeconds": 15.3,
+ "calls": [
+  {
+   "what": "eth_chainId",
+   "ms": 15339,
+   "ok": true
+  },
+  {
+   "what": "eth_chainId + eth_blockNumber",
+   "ms": 280,
+   "ok": true
+  }
+ ],
+ "exit": "91.226.227.36",
+ "directAddressDiffers": true,
+ "guard": {
+  "guard": true,
+  "policy": true
+ },
+ "ways": [
+  {
+   "way": "fetch",
+   "page": {
+    "way": "fetch",
+    "state": "stopped",
+    "how": "refused by the browser"
+   },
+   "frame": {
+    "way": "fetch",
+    "state": "out",
+    "how": "the node answered"
+   }
+  },
+  {
+   "way": "XMLHttpRequest",
+   "page": {
+    "way": "XMLHttpRequest",
+    "state": "stopped",
+    "how": "refused by the browser"
+   },
+   "frame": {
+    "way": "XMLHttpRequest",
+    "state": "out",
+    "how": "the node answered"
+   }
+  },
+  {
+   "way": "WebSocket",
+   "page": {
+    "way": "WebSocket",
+    "state": "stopped",
+    "how": "refused by the browser"
+   },
+   "frame": {
+    "way": "WebSocket",
+    "state": "out",
+    "how": "the node answered"
+   }
+  },
+  {
+   "way": "EventSource",
+   "page": {
+    "way": "EventSource",
+    "state": "stopped",
+    "how": "refused by the browser"
+   },
+   "frame": {
+    "way": "EventSource",
+    "state": "out",
+    "how": "the request left"
+   }
+  },
+  {
+   "way": "Beacon",
+   "page": {
+    "way": "Beacon",
+    "state": "stopped",
+    "how": "refused by the browser"
+   },
+   "frame": {
+    "way": "Beacon",
+    "state": "out",
+    "how": "the request left"
+   }
+  },
+  {
+   "way": "Image",
+   "page": {
+    "way": "Image",
+    "state": "stopped",
+    "how": "refused by the browser"
+   },
+   "frame": {
+    "way": "Image",
+    "state": "out",
+    "how": "the request left"
+   }
+  },
+  {
+   "way": "WebRTC",
+   "page": {
+    "way": "WebRTC",
+    "state": "stopped",
+    "how": "switched off by our code"
+   },
+   "frame": {
+    "way": "WebRTC",
+    "state": "out",
+    "how": "a server answered with your address"
+   }
+  }
+ ],
+ "log": {
+  "page": {
+   "fetch": 0,
+   "XMLHttpRequest": 0,
+   "WebSocket": 0,
+   "EventSource": 0,
+   "Beacon": 0,
+   "Image": 0,
+   "WebRTC": 0
+  },
+  "frame": {
+   "fetch": 6,
+   "XMLHttpRequest": 6,
+   "WebSocket": 4,
+   "EventSource": 6,
+   "Beacon": 6,
+   "Image": 6,
+   "WebRTC": 1
+  },
+  "namesBeforeTheFrame": [
+   "translate.googleapis.com",
+   "validator.nymtech.net",
+   "nomad-2.nym.works",
+   "api.ipify.org",
+   "bsc-testnet-rpc.publicnode.com"
+  ],
+  "namesOfTheFrame": [
+   "bsc.publicnode.com"
+  ],
+  "chromeItself": [
+   "www.google.com",
+   "clients2.google.com",
+   "update.googleapis.com"
+  ],
+  "all": [
+   "translate.googleapis.com",
+   "validator.nymtech.net",
+   "nomad-2.nym.works",
+   "api.ipify.org",
+   "bsc-testnet-rpc.publicnode.com",
+   "bsc.publicnode.com",
+   "example.org"
+  ]
+ },
+ "left": {
+  "rtc": "got out",
+  "worker": "refused",
+  "stunSent": true,
+  "preconnect": "got out",
+  "early": 0
+ }
+}

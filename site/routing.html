@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; frame-src 'self'; connect-src 'self' data: blob: wss://*:9001 https://validator.nymtech.net">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Headcount: routing report</title>
+<meta name="description" content="Run the test in your own browser: every request to BNB Chain goes through Nym's mixnet, and seven other ways out are closed.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Headcount">
+<meta property="og:title" content="Who sees your address when you buy a token?">
+<meta property="og:description" content="Run the test in your own browser: every request to BNB Chain goes through Nym's mixnet, and seven other ways out are closed.">
+<meta property="og:url" content="https://nobosslab.com/headcount/routing.html">
+<meta property="og:image" content="https://nobosslab.com/headcount/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five seats: the creator with an open face, three masked people, and one turned away">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://nobosslab.com/headcount/card.png">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Who sees your address?</h1>
+<p class="lead">A proof hides which person backed a launch. It does not hide the internet address the request came from. If you join the list and back a launch from the same address, the server in between can put the two together. So Headcount sends both through Nym's mixnet.</p>
+<section class="game">
+  <p class="say" id="say" aria-live="polite">This test sends real requests from your browser to BNB Chain's test network, through the mixnet. No wallet needed. It also tries seven ways past the mixnet, here and in an empty frame without protection. That frame contacts BNB Chain and two address services directly, so that you can compare. It takes about a minute.</p>
+  <div class="row"><button id="start">Run the test</button></div>
+  <table id="results" hidden></table>
+  <div id="tried" hidden>
+    <p style="margin:26px 0 4px">Seven ways a page could reach a server without the mixnet, tried after the tunnel stood:</p>
+    <table id="ways"></table>
+  </div>
+  <iframe id="open" title="The half without protection" hidden></iframe>
+</section>
+<h2>What closes the ways out</h2>
+<table>
+<tr><th>Before the tunnel</th><td>The page may reach its own server, Nym's list of nodes, and port 9001 of any server, where Nym's gateways listen. Our code refuses direct requests to the chain node, and WebRTC is switched off.</td></tr>
+<tr><th>After it stands</th><td>The page adds a stricter policy: nothing but its own server. No request, no WebSocket, no image to anybody else. The tunnel lives in a worker that started before, so it goes on.</td></tr>
+<tr><th>Joining and buying</th><td>Every page where you take a seat asks an address service through each tunnel. If the way out is the same as the one you joined by, the page takes another one before it buys, three tries in all. Then it stops.</td></tr>
+</table>
+<h2>Every connection this page makes</h2>
+<table id="flows"></table>
+<h2>What the mixnet does not hide</h2>
+<table>
+<tr><td class="no">The time</td><td>If you join and back within the same minute, the timing can give you away. Let some hours pass.</td></tr>
+<tr><td class="no">The money</td><td>Coins sent from your verified wallet to the paying wallet connect the two on the chain itself.</td></tr>
+<tr><td class="no">That you use Nym</td><td>Your device looks up the names of two Nym hosts, the list of nodes and your gateway. Your internet provider can see that, but not where the requests go.</td></tr>
+<tr><td class="no">What we cannot close</td><td>A link opens directly when you click it. A script could also start WebRTC in an empty frame, or add a tag that makes the browser connect ahead of time. The launch pages contain neither.</td></tr>
+<tr><td class="no">Your wallet app</td><td>A browser wallet sends transactions its own way, past the mixnet. The pages where you take a seat sign in the page instead. The page where <a href="create.html">a creator opens a launch</a> does use their wallet, because a creator is public anyway.</td></tr>
+</table>
+<footer><a href="./">Back to Headcount</a> · <a href="flap.html">A launch on Flap</a> · <a href="live.html">A launch on OpenFour</a></footer>
+</main>
+<script type="module" src="routing.js"></script>
+</body>
+</html>

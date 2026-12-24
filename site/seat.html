@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' data: blob: wss://*:9001 https://validator.nymtech.net">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Headcount: take a seat in somebody's launch</title>
+<meta name="description" content="Somebody opened a launch that counts people. Join the list and pay one ticket on BNB's test network, without a wallet. The chain does not say who you are.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Headcount">
+<meta property="og:title" content="Take a seat in this launch. The chain does not say who you are">
+<meta property="og:description" content="Somebody opened a launch that counts people. Join the list and pay one ticket on BNB's test network, without a wallet. The chain does not say who you are.">
+<meta property="og:url" content="https://nobosslab.com/headcount/seat.html">
+<meta property="og:image" content="https://nobosslab.com/headcount/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five seats: the creator with an open face, three masked people, and one turned away">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://nobosslab.com/headcount/card.png">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>.say{min-height:4.2em}</style>
+</head>
+<body>
+<main>
+<h1>Take a seat in this launch.</h1>
+<p class="lead">Somebody opened a launch that counts people. It starts when enough different people have paid one equal ticket each. You join the list with one wallet and pay with another, and the chain does not show that both are yours. This is BNB Chain's public test network, so nothing costs real money.</p>
+<section class="game">
+  <div class="seats" id="seats"></div>
+  <p class="say" id="say" aria-live="polite">No wallet and no money needed: the page makes throwaway wallets and pays the fees in test coins.</p>
+  <div class="row" id="buttons"></div>
+  <div class="two">
+    <div><h3>What everybody sees</h3><ul id="public"><li>Nothing yet.</li></ul></div>
+    <div><h3>What only you know</h3><ul id="secret"><li>Nothing yet.</li></ul></div>
+  </div>
+</section>
+<h2>How your two halves stay apart</h2>
+<table>
+<tr><th>Look, join, pay</th><td>Each step loads the page again and takes a new way through Nym's mixnet. The way for joining is never the one for looking or paying, so no internet address tells the network node that they belong together. The time still can: whoever joins right after somebody looked at a launch may be the same person.</td></tr>
+<tr><th>Time</th><td>You can join only before the list is frozen and pay only after. If just a few people join between the opening of a launch and its freeze, everybody can guess that they are its buyers. Somebody who stood on the list long before is hidden better.</td></tr>
+<tr><th>Links</th><td>The links to BscScan and Flap open directly, past the mixnet. Those sites then see your internet address and which wallets you look at.</td></tr>
+<tr><th>Your secret</th><td>It stays in this browser, with the key of the wallet that paid. Clear the browser's data and both are gone, and with them your ticket and your share.</td></tr>
+</table>
+<h2>What is real here, and what is played</h2>
+<table>
+<tr><td class="yes">Real</td><td>The launch on Flap's Portal, the proof, the transactions, the token, and the way through the mixnet.</td></tr>
+<tr><td class="no">Played</td><td>Binance, which hands you a test card here without checking who you are. So on the test network one person can take several seats, one in each browser. The dollars are test dollars.</td></tr>
+<tr><td class="no">Look first</td><td>Anybody can open a launch and give it any name. We do not check them.</td></tr>
+</table>
+<footer><a href="./">How Headcount works</a> · <a href="flap.html">A launch played with you</a> · <a href="create.html">Open your own launch</a> · <a href="routing.html">Routing report</a> · <span id="traffic">0 requests so far</span></footer>
+</main>
+<script type="module" src="seat-page.js"></script>
+</body>
+</html>

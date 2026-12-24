@@ -1,0 +1,50 @@
+// Plays the page's live launch (site/live.ts) on an anvil fork that openfour.ts has prepared: script/rehearse.sh openfour
+import { readFileSync } from "node:fs";
+import { formatEther, http, parseAbi, parseEther, toFunctionSelector, toHex } from "viem";
+import { Identity } from "@semaphore-protocol/identity";
+import { frozenList, live, PEOPLE, playedPerson, TAP } from "../site/live.ts";
+
+const url = process.argv[2]!;
+if (!url?.startsWith("http://127.0.0.1")) throw Error("Only for an anvil fork");
+const rpc = (method: string, params: unknown[]) => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+const clock = setInterval(async () => { await rpc("evm_increaseTime", [5]); await rpc("evm_mine", []); }, 300);
+const FULL = parseEther("0.01"), left = async () => game.pub.getBalance({ address: TAP.address });
+await rpc("anvil_setBalance", [TAP.address, toHex(FULL)]);
+const game = live(JSON.parse(readFileSync(process.env.PLACE!, "utf8")), http(url), 100);
+const must = (ok: unknown, what: string) => { if (!ok) throw Error(`NOT: ${what}`); console.log(`ok  ${what}`); };
+const refusedWith = async (seat: Promise<any>, selector: string) => (await seat).refused?.startsWith(selector);
+const seated = toFunctionSelector("PeopleAlreadySeated(uint256)"), invalid = toFunctionSelector("PeopleInvalidProof()");
+
+const me = new Identity(), verified = game.wallet(), paying = game.wallet(), creator = game.wallet();
+await game.join(verified, me);
+const others = [game.wallet(), game.wallet(), game.wallet()];
+const launch = await game.open(creator, [paying, ...others]);
+must(launch.cap > 0n, "a launch opens");
+must(launch.group.indexOf(me.commitment) >= 0, "the visitor stands on the frozen list");
+must(!(await game.sit(launch, me, paying)).hash, "nobody sits before the creator");
+// The list moves on after the freeze: one more person comes, and the visitor leaves it.
+await game.join(game.wallet(), new Identity());
+const now = frozenList(await game.list(), (await game.read(game.place.registry, parseAbi(["function snapshot() view returns (uint256, uint256, uint256)"]), "snapshot"))[0])!;
+const at = now.indexOf(me.commitment);
+await rpc("anvil_setBalance", [verified.address, toHex(parseEther("0.001"))]);
+await game.send(verified, game.place.registry, parseAbi(["function leave(uint256[], address)"]), "leave", [now.generateMerkleProof(at).siblings, verified.address], 500_000n);
+const again = frozenList(await game.list(), launch.group.root);
+must(again?.root === launch.group.root && again.indexOf(me.commitment) === at, "the frozen list can still be rebuilt after people came and left");
+launch.group = again!;
+must((await game.sit(launch, playedPerson(0), creator)).people === 1, "the creator sits first");
+const mine = await game.sit(launch, me, paying);
+must(mine.people === 2 && mine.tokens === launch.cap, "the visitor sits with a wallet that never touched the verified one");
+must(await refusedWith(game.sit(launch, me, game.wallet()), seated), "a second wallet of the same person is refused");
+must(await refusedWith(game.sit(launch, playedPerson(0), game.wallet()), seated), "a second seat for the creator is refused");
+must(await refusedWith(game.sit(launch, new Identity(), game.wallet()).catch((e) => ({ refused: /not|leaf|index/i.test(e.message) ? invalid : e.message })), invalid), "a stranger is refused");
+await Promise.all([1, 2].map((i) => game.sit(launch, playedPerson(i), others[i - 1]!)));
+const last = await game.sit(launch, playedPerson(3), others[2]!) as any;
+must(last.people === PEOPLE && last.launched, "five people, and the token graduates");
+console.log(`one visitor costs the tap ${formatEther(FULL - (await left()))} test BNB`);
+const [a, b] = [game.wallet(), game.wallet()];
+await Promise.all([game.join(a, new Identity()), game.join(b, new Identity())]);
+must(true, "two visitors can use the tap in the same second");
+await rpc("anvil_setBalance", [TAP.address, "0x1"]);
+must(await game.join(game.wallet(), new Identity()).then(() => false, (e) => e.tap), "an empty tap says so");
+clearInterval(clock);
+process.exit(0);

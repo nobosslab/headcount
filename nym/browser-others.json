@@ -1,0 +1,347 @@
+{
+ "firefox": {
+  "date": "2026-12-24T15:37:43.724Z",
+  "version": "162.0.1",
+  "good": true,
+  "said": "Every request to BNB Chain went through the mixnet, and the other ways out we tried are closed.",
+  "exit": "91.226.227.36",
+  "calls": [
+   {
+    "what": "eth_chainId",
+    "ms": 9412,
+    "ok": true
+   },
+   {
+    "what": "eth_chainId + eth_blockNumber",
+    "ms": 646,
+    "ok": true
+   }
+  ],
+  "guard": {
+   "guard": true,
+   "policy": true
+  },
+  "ways": [
+   {
+    "way": "fetch",
+    "page": {
+     "way": "fetch",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "fetch",
+     "state": "out",
+     "how": "the node answered"
+    }
+   },
+   {
+    "way": "XMLHttpRequest",
+    "page": {
+     "way": "XMLHttpRequest",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "XMLHttpRequest",
+     "state": "out",
+     "how": "the node answered"
+    }
+   },
+   {
+    "way": "WebSocket",
+    "page": {
+     "way": "WebSocket",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "WebSocket",
+     "state": "out",
+     "how": "the node answered"
+    }
+   },
+   {
+    "way": "EventSource",
+    "page": {
+     "way": "EventSource",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "EventSource",
+     "state": "out",
+     "how": "the request left"
+    }
+   },
+   {
+    "way": "Beacon",
+    "page": {
+     "way": "Beacon",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "Beacon",
+     "state": "out",
+     "how": "the request left"
+    }
+   },
+   {
+    "way": "Image",
+    "page": {
+     "way": "Image",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "Image",
+     "state": "out",
+     "how": "the request left"
+    }
+   },
+   {
+    "way": "WebRTC",
+    "page": {
+     "way": "WebRTC",
+     "state": "stopped",
+     "how": "switched off by our code"
+    },
+    "frame": {
+     "way": "WebRTC",
+     "state": "out",
+     "how": "a server answered with your address"
+    }
+   }
+  ]
+ },
+ "webkitBefore": {
+  "date": "2026-12-24T15:36:33.746Z",
+  "version": "27.2",
+  "good": false,
+  "said": "Something is not as it should be. See the red lines.",
+  "exit": "91.226.227.49",
+  "calls": [
+   {
+    "what": "eth_chainId",
+    "ms": 9277,
+    "ok": true
+   },
+   {
+    "what": "eth_chainId + eth_blockNumber",
+    "ms": 498,
+    "ok": true
+   }
+  ],
+  "ways": [
+   {
+    "way": "fetch",
+    "page": {
+     "way": "fetch",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "fetch",
+     "state": "out",
+     "how": "the node answered"
+    }
+   },
+   {
+    "way": "XMLHttpRequest",
+    "page": {
+     "way": "XMLHttpRequest",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "XMLHttpRequest",
+     "state": "out",
+     "how": "the node answered"
+    }
+   },
+   {
+    "way": "WebSocket",
+    "page": {
+     "way": "WebSocket",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "WebSocket",
+     "state": "out",
+     "how": "the node answered"
+    }
+   },
+   {
+    "way": "EventSource",
+    "page": {
+     "way": "EventSource",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "EventSource",
+     "state": "unclear",
+     "how": "no answer"
+    }
+   },
+   {
+    "way": "Beacon",
+    "page": {
+     "way": "Beacon",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "Beacon",
+     "state": "out",
+     "how": "the request left"
+    }
+   },
+   {
+    "way": "Image",
+    "page": {
+     "way": "Image",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "Image",
+     "state": "out",
+     "how": "the request left"
+    }
+   },
+   {
+    "way": "WebRTC",
+    "page": {
+     "way": "WebRTC",
+     "state": "stopped",
+     "how": "switched off by our code"
+    },
+    "frame": {
+     "way": "WebRTC",
+     "state": "unclear",
+     "how": "no answer"
+    }
+   }
+  ],
+  "note": "Policy with wss: for every address. The direct request past our guard, before the tunnel stood, went out."
+ },
+ "webkit": {
+  "date": "2026-12-24T15:38:08.013Z",
+  "version": "27.2",
+  "good": true,
+  "said": "Every request to BNB Chain went through the mixnet, and the other ways out we tried are closed.",
+  "exit": "217.156.93.141",
+  "calls": [
+   {
+    "what": "eth_chainId",
+    "ms": 11764,
+    "ok": true
+   },
+   {
+    "what": "eth_chainId + eth_blockNumber",
+    "ms": 470,
+    "ok": true
+   }
+  ],
+  "guard": {
+   "guard": true,
+   "policy": true
+  },
+  "ways": [
+   {
+    "way": "fetch",
+    "page": {
+     "way": "fetch",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "fetch",
+     "state": "out",
+     "how": "the node answered"
+    }
+   },
+   {
+    "way": "XMLHttpRequest",
+    "page": {
+     "way": "XMLHttpRequest",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "XMLHttpRequest",
+     "state": "out",
+     "how": "the node answered"
+    }
+   },
+   {
+    "way": "WebSocket",
+    "page": {
+     "way": "WebSocket",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "WebSocket",
+     "state": "out",
+     "how": "the node answered"
+    }
+   },
+   {
+    "way": "EventSource",
+    "page": {
+     "way": "EventSource",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "EventSource",
+     "state": "unclear",
+     "how": "no answer"
+    }
+   },
+   {
+    "way": "Beacon",
+    "page": {
+     "way": "Beacon",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "Beacon",
+     "state": "out",
+     "how": "the request left"
+    }
+   },
+   {
+    "way": "Image",
+    "page": {
+     "way": "Image",
+     "state": "stopped",
+     "how": "refused by the browser"
+    },
+    "frame": {
+     "way": "Image",
+     "state": "out",
+     "how": "the request left"
+    }
+   },
+   {
+    "way": "WebRTC",
+    "page": {
+     "way": "WebRTC",
+     "state": "stopped",
+     "how": "switched off by our code"
+    },
+    "frame": {
+     "way": "WebRTC",
+     "state": "unclear",
+     "how": "no answer"
+    }
+   }
+  ]
+ }
+}

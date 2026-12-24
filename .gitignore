@@ -1,0 +1,27 @@
+.testnet-key
+.env
+node_modules
+lib
+out
+out-openfour
+cache
+cache-openfour
+dist
+artifacts
+site/contracts.json
+site/snark
+test/tmp/*
+!test/tmp/.keep
+# OpenFour's kit, fetched by script/openfour-kit.sh
+openfour/*
+!openfour/test
+!openfour/MAINNET-FORK.md
+!openfour/startup
+!openfour/deployment.json
+!openfour/fork-deploy
+openfour/startup/*
+!openfour/startup/contracts
+!openfour/startup/test
+!openfour/startup/presets
+openfour/fork-deploy/*
+!openfour/fork-deploy/source

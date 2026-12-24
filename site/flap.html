@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' data: blob: wss://*:9001 https://validator.nymtech.net">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Headcount: a Flap launch on the test network</title>
+<meta name="description" content="A real Flap Pool Launch on BNB's test network. Two to three minutes, no wallet. The token starts only when five different people have paid, and the backers stay unnamed.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Headcount">
+<meta property="og:title" content="Try to buy two tickets: a Flap launch that counts people">
+<meta property="og:description" content="A real Flap Pool Launch on BNB's test network. Two to three minutes, no wallet. The token starts only when five different people have paid, and the backers stay unnamed.">
+<meta property="og:url" content="https://nobosslab.com/headcount/flap.html">
+<meta property="og:image" content="https://nobosslab.com/headcount/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five seats: the creator with an open face, three masked people, and one turned away">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://nobosslab.com/headcount/card.png">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Take a seat on Flap.</h1>
+<p class="lead">A real Flap Pool Launch on BNB Chain's public test network. Five different people pay one equal ticket each, the fifth launches the token through Flap's own Portal. You join the list with one wallet and pay with another, both through Nym's mixnet, so the network node does not see that they come from one place.</p>
+<section class="game">
+  <div class="seats" id="seats"></div>
+  <p class="say" id="say" aria-live="polite">No wallet and no money needed: the page makes throwaway wallets and pays the fees in test coins. It takes two to three minutes, because the mixnet is slow on purpose.</p>
+  <div class="row" id="buttons"></div>
+  <div class="two">
+    <div><h3>What everybody sees</h3><ul id="public"><li>Nothing yet.</li></ul></div>
+    <div><h3>What only you know</h3><ul id="secret"><li>Nothing yet.</li></ul></div>
+  </div>
+</section>
+<h2>What is real here, and what is played</h2>
+<table>
+<tr><td class="yes">Real</td><td>Flap's Portal and our launcher on the public test network, the proofs, the transactions, the token, and the way through the mixnet.</td></tr>
+<tr><td class="no">Played</td><td>Binance, which hands you a test card here without checking who you are. The creator and three other people, whose secrets are public. The dollars are test dollars.</td></tr>
+<tr><td class="no">Shorter</td><td>Newcomers wait 15 seconds, not an hour. You join and pay within minutes. In earnest, leave hours between the two, because the time can give you away.</td></tr>
+</table>
+<h2>How it sits on Flap</h2>
+<table>
+<tr><th>Launcher</th><td>Ours. It checks the proofs, holds the tickets and gives them back when too few people come in time.</td></tr>
+<tr><th>Portal</th><td>Flap's. It creates our launcher, and on the last ticket it makes the token and its trading pool.</td></tr>
+<tr><th>Flap's site</th><td><a href="https://testnet.flap.sh/launcher/0x5942322D32598f0fDeC50DC7b01FFEC8101eB6d1?chain=bnb-testnet" target="_blank" rel="noreferrer noopener">Our first launch</a>, and <a href="https://testnet.flap.sh/create/launcher?chain=bnb-testnet&amp;factory=0x9b2Eef1071D99e05cEF361C4681CdEd11827aD6B" target="_blank" rel="noreferrer noopener">the form of our launcher</a>. The form shows the fields but cannot send them: Flap wants token addresses that end in 7777, and leaves the search for one to the project's page. <a href="create.html">Our page for creators</a> does it, with your own wallet.</td></tr>
+<tr><th>Not done</th><td>Flap has not approved the launcher yet, and nobody outside has audited it.</td></tr>
+</table>
+<footer><a href="./">How Headcount works</a> · <a href="create.html">Open your own launch</a> · <a href="live.html">The launch on OpenFour</a> · <a href="routing.html">Routing report</a> · <span id="traffic">0 requests so far</span></footer>
+</main>
+<script type="module" src="flap-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+[
+ {
+  "date": "2026-12-24T15:39:39.909Z",
+  "page": "flap.html",
+  "kind": "desktop",
+  "ok": true,
+  "seconds": 117,
+  "loads": 2,
+  "exits": [
+   "223.165.4.38",
+   "128.127.180.149"
+  ],
+  "requests": 21,
+  "hosts": [
+   "127.0.0.1:8944",
+   "",
+   "validator.nymtech.net"
+  ],
+  "bad": []
+ },
+ {
+  "date": "2026-12-24T15:41:37.504Z",
+  "page": "live.html",
+  "kind": "desktop",
+  "ok": true,
+  "seconds": 126,
+  "loads": 2,
+  "exits": [
+   "185.175.58.224",
+   "185.47.252.109"
+  ],
+  "requests": 30,
+  "hosts": [
+   "127.0.0.1:8944",
+   "",
+   "validator.nymtech.net"
+  ],
+  "bad": []
+ }
+]

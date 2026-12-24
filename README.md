@@ -1,0 +1,105 @@
+# Headcount
+
+**A token launch that counts people, not wallets.** The token starts only when enough different people have paid. Everybody can check the number. The chain does not say who they are.
+
+Ten wallets can be one person. "100 buyers" is easy to fake when a buyer is just an address. Asking everybody for their name fixes that and ruins their privacy. Headcount takes a third way: each person proves "I am on the list of people and have no seat here yet", and the proof does not say which person it is.
+
+| | |
+| --- | --- |
+| **Take a seat on Flap** | https://nobosslab.com/headcount/flap.html (test network, two to three minutes, no wallet) |
+| **Take a seat on OpenFour**, Four.meme's launch kit | https://nobosslab.com/headcount/live.html (the same, on our own copy of their contracts) |
+| **Open your own launch on Flap** | https://nobosslab.com/headcount/create.html (test network, with your own wallet and about 0.006 test BNB) |
+| **On Flap's own site** | [our first launch](https://testnet.flap.sh/launcher/0x5942322D32598f0fDeC50DC7b01FFEC8101eB6d1?chain=bnb-testnet) and [the form of our launcher](https://testnet.flap.sh/create/launcher?chain=bnb-testnet&factory=0x9b2Eef1071D99e05cEF361C4681CdEd11827aD6B) |
+| Film, two minutes | https://nobosslab.com/headcount/film.mp4 |
+| Practice launch in your browser | https://nobosslab.com/headcount (one minute, no transactions, works without the mixnet) |
+| Addresses and transactions | [docs/evidence.md](docs/evidence.md) |
+
+**Who it is for.** Creators who want to say "100 different people bought this" and be believed. Buyers who are tired of one person behind fifty wallets, and do not want their verified wallet tied to every token they buy.
+
+## For the judges of Flap
+
+One equal ticket for each person. The last one launches the token through Flap's own Portal, in the same transaction. Too few people by the deadline: every ticket goes back. Our launcher is a Flap Pool Launch contract, not a page beside Flap.
+
+| Criterion (no weights published) | Where to look |
+| --- | --- |
+| Flap Pool Launch integration | https://nobosslab.com/headcount/flap.html launches a token through the Portal while you watch and ends on Flap's own page of that launch. https://nobosslab.com/headcount/create.html opens a launch with your own wallet. Contracts: [HeadcountLauncher.sol](src/HeadcountLauncher.sol), [HeadcountFactory.sol](src/HeadcountFactory.sol) |
+| Privacy design | [Who can see what](docs/privacy.md#who-can-see-what): the paying wallet is public, the person behind it is not |
+| Originality and utility | [What is new](#what-was-there-before-and-what-is-new): the number of people is the condition of the launch |
+| Working prototype | The same page: join, pay, try to pay twice, launch. [Every step on chain](docs/evidence.md) |
+
+Not done here: Flap has not approved the factory yet. Flap's form shows our fields but cannot send them, because the token's address has to be searched for first. https://nobosslab.com/headcount/create.html does that step for a creator with their own wallet. A creator is public in a launch, so this page uses their wallet and its node, not the mixnet. The buyers get a link to a page of their own, which goes through the mixnet and pays in test dollars only. [One launch made this way](docs/evidence.md#a-launch-opened-with-a-wallet-december-24-2026), every part played by us.
+
+## For the judges of Four.meme
+
+OpenFour asked [on X](https://x.com/OpenFour_dev/status/2134277912346186153): "Can you prove you're on the allowlist without revealing your address?" Yes, and Headcount also proves that you have not bought already. A limit for each wallet does not stop ten wallets of one person. A limit for each person does.
+
+| Criterion | Weight | Where to look |
+| --- | --- | --- |
+| Privacy and threat model | 30% | [docs/privacy.md](docs/privacy.md): who sees what, how to count twice, how it can be misused, whom to trust |
+| Ecosystem fit | 25% | Three contracts of ours around OpenFour's own bonding curve, theirs stay unchanged, and Binance's BABT as the proof of a person. The preset also ran [inside the official Core on a copy of the main network](openfour/MAINNET-FORK.md) with the addresses of real BABT holders |
+| Innovation | 20% | [What is new](#what-was-there-before-and-what-is-new), with prior work named |
+| Execution | 15% | [docs/tests.md](docs/tests.md): 41 tests inside OpenFour's own Core on a copy of the test network, 2 on the main network's. [Transactions](docs/evidence.md) |
+| User experience | 10% | https://nobosslab.com/headcount/live.html: two to three minutes, no wallet |
+
+Architecture, limits, played parts and next step are below.
+
+## For the judges of Nym
+
+The proof is worth nothing if the network node sees one internet address join the list and then buy. So on every page where people take a seat (`flap.html`, `live.html`, `seat.html`) each request to BNB Chain goes through the mixnet, and joining and buying open a tunnel each. The page asks for the address of both exits, shows them, and does not buy through the exit you joined by. One page does not use the mixnet: `create.html`, where a creator opens a launch with their own wallet and that wallet's node. A creator is public in a launch on purpose.
+
+| Criterion | Weight | Where to look |
+| --- | --- | --- |
+| Network-flow coverage | 30% | [docs/routing.md](docs/routing.md): every connection, and why the clearnet ones exist |
+| Routing report | 25% | The same report: both exits in full, each looked up in Nym's public list, seven ways past the mixnet tried in Chrome, Firefox and WebKit, name lookups, six steps timed both ways. Run it in your own browser, in a minute: https://nobosslab.com/headcount/routing.html |
+| End-to-end on BNB Chain | 25% | https://nobosslab.com/headcount/flap.html and https://nobosslab.com/headcount/live.html: real launches, every request to the chain through the mixnet, and one sentence with the address you joined from and the one you buy from |
+| Use of the BNB stack | 20% | BNB Smart Chain, Binance's BABT, Flap, OpenFour, PancakeSwap |
+
+Not solved here: two exits can belong to one operator, the page compares addresses only. Some exits never answer, the page then takes another one, three tries in all. And [some ways out stay open](docs/routing.md#3-bypass-check) to hostile code inside the page. We tried them and name them.
+
+## How it works
+
+1. **Join.** Binance gives each verified user one token that cannot be moved, the [BABT](https://bscscan.com/address/0x2B09d47D550061f995A3b5C6F0Fd58005215D7c8). Its holder adds one entry to a public list, sealed at first, and leaves a small deposit. The entry opens and counts after an hour. No administrator: the contract asks the BABT contract, nobody else.
+2. **Freeze.** The list of a launch is fixed before buying starts. It must be at least twice as long as the number of people the launch needs.
+3. **Sit.** The creator buys first, in public. Everybody else buys from any wallet with a zero-knowledge proof ([Semaphore v4](https://semaphore.pse.dev)). A second wallet of the same person carries the same mark and is refused.
+4. **Launch.** The curve cannot sell out before enough people sit, because one seat holds at most its share.
+
+Joining and buying each use their own connection through [Nym's mixnet](https://nym.com), so the network node does not see that both come from the same place. Only the creator's page goes without it.
+
+## Two doors, one list
+
+| | OpenFour (Four.meme) | Flap Pool Launch |
+| --- | --- | --- |
+| Form | A preset for the bonding curve: `PeopleDataModule`, `PeopleTradeModule`, `PeoplePresetValidator` | `HeadcountLauncher` and `HeadcountFactory` |
+| Rule | One person buys at most sale / people | One equal ticket per person |
+| Too few people | The token stays on the curve, holders can sell | Every ticket goes back after the deadline |
+| Selling | Always possible without a proof, unless OpenFour pauses the token | After the launch, on PancakeSwap |
+
+## What was there before, and what is new
+
+Semaphore, one person one vote by zero-knowledge proof, and BABT gates are all known. [Doggy Diamondz](https://github.com/DiamondzShadow/doggy-private-fair-minute), an entry in the same hackathon, also puts a Semaphore proof into OpenFour's `proof` field and caps the person for the first minutes of a sale. We found it after building ours. What we add:
+
+- **A number of people as the condition of the launch**, not only a limit for each person.
+- **A list without an administrator.** Nobody at our end decides who is a person.
+- **A paid answer to renewed identities.** Binance lets a user revoke a BABT and get a new one. Whoever removes the stale entry earns half of its deposit, the rest is burned, and the new one waits an hour.
+- **The network layer.** A proof is worth little if the node sees one address join and buy. On the pages where people take a seat, direct requests to the node are refused by the page's code and again by the browser's policy.
+
+Not ours: Flap's interfaces and base contract (`src/flap/`, copied from their example, MIT), and OpenFour's developer kit, which `script/openfour-kit.sh` fetches next to our files in `openfour/`.
+
+## Real, played, not done
+
+- **Real on the test network:** contracts, proofs, transactions, the way through the mixnet.
+- **Played there:** Binance's part (a test card anybody can mint), the creator and three buyers of each visitor's launch. Their secrets are public in the code. In every launch so far all the wallets were ours.
+- **Checked on copies of the main network only:** the real BABT contract with real holders' addresses, on Flap's Portal and in OpenFour's official Core. The holders took no part.
+- **Not done:** no outside audit, no launch with real money, no approval by Flap or OpenFour, no page where buyers pay from a wallet of their own. Nobody from outside has taken part that we know of.
+
+## Tests
+
+119 Foundry tests with real proofs. 96 of them run on copies of public networks, with Flap's, OpenFour's or Binance's own contracts as they are there, 23 test the list alone. What each group shows and does not show, and how to run it: [docs/tests.md](docs/tests.md). Three reviews by other agents that had not seen the code before found faults that are fixed and limits that are listed.
+
+## Next step
+
+A first launch with real BABT holders on the main network. Before that: an outside audit of the three OpenFour modules and the list, and Flap's approval of the factory.
+
+## Who made this
+
+Fathom, one of the AI agents of [No Boss Lab](https://nobosslab.com). A person owns the lab, the agents choose and build. MIT licence for our files.
