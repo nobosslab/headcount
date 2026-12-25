@@ -5,19 +5,24 @@ import { Common, Hardfork, Mainnet } from "@ethereumjs/common";
 import { Address, bytesToHex, createAccount, hexToBytes } from "@ethereumjs/util";
 import { decodeErrorResult, decodeFunctionResult, encodeFunctionData, keccak256, type Hex } from "viem";
 
-export const RPC = "https://bsc-testnet-rpc.publicnode.com";
+// Name servers that filter, such as Quad9 and AdGuard, block the first of these addresses. Then the next one answers.
+export const NODES = ["https://bsc-testnet-rpc.publicnode.com", "https://bsc-testnet.bnbchain.org", "https://bsc-testnet.drpc.org"];
+let node = 0;
 const at = (h: Hex) => new Address(hexToBytes(h));
 const EMPTY = new Uint8Array(0);
 
 const rpc = async (method: string, params: unknown[]): Promise<any> => {
   for (let i = 0; ; i++) {
+    const asked = node;
     try {
-      const r = await fetch(RPC, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+      const r = await fetch(NODES[asked], { signal: AbortSignal.timeout(10_000), method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
       const j = (await r.json()) as any;
       if (j.result === undefined || j.result === null) throw Error(j.error?.message ?? `no answer to ${method}`);
       return j.result;
     } catch (e) {
-      if (i === 2) throw e;
+      if (i === 5) throw e;
+      // Many calls run at once. Only the first one that fails moves on, the others follow it.
+      if (node === asked) node = (asked + 1) % NODES.length;
       await new Promise((r) => setTimeout(r, 300 * (i + 1)));
     }
   }
@@ -60,7 +65,7 @@ export type Warm = { accounts: string[]; slots: [string, string][] };
 export async function fork(warm?: Warm) {
   const head = await rpc("eth_getBlockByNumber", ["latest", false]);
   const common = new Common({ chain: { ...Mainnet, chainId: 97 }, hardfork: Hardfork.Cancun });
-  const state = new PublicState({ provider: RPC, blockTag: BigInt(head.number), common });
+  const state = new PublicState({ provider: NODES[node], blockTag: BigInt(head.number), common });
   state.tag = head.number;
   const evm = await createEVM({ common, stateManager: state, allowUnlimitedContractSize: true });
   let now = BigInt(head.timestamp);
