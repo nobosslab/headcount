@@ -1,16 +1,32 @@
 [
  {
-  "date": "2026-12-24T15:39:39.909Z",
+  "date": "2026-12-25T19:29:22.685Z",
   "page": "flap.html",
   "kind": "desktop",
   "ok": true,
-  "seconds": 117,
+  "seconds": 129,
   "loads": 2,
   "exits": [
-   "223.165.4.38",
-   "128.127.180.149"
+   "103.97.91.245",
+   "89.36.161.218"
   ],
-  "requests": 21,
+  "requests": 15,
+  "four": {
+   "payer": "0x0c4b25d51159bb96ca8b342d7f62f2624028b06f",
+   "apart": 51,
+   "joined": [
+    "0xf74875abd22272cad9fbcc76f074af9c7f21744ece3c3e79e4a72f0fb806626a",
+    "0x2980371accba48df68e41abfafa915804f566a2a8a4733897c37e05a7876f439",
+    "0xe41b68d44ba0a17c9d7dbf1917ea1d0523fcf046407ff3b6c17ff045d3e73168",
+    "0x1c4c1d30943487d2e8dfa3bbd7ff93574734e97caa0d680dc37ca6b4070d8cc9"
+   ],
+   "paid": [
+    "0x4b27d6ebc78d834ab1dfc754c600fc776d1a20f5465328fcf3cbd077cea57616",
+    "0xd0df20e71f8045da84dc3bac6d81f0c0c0f901638c52404826b8d03e889bab01",
+    "0xdd7bc04b4d58247c592e1e54a880e58b3b99faaca5d29b2be34c852d4f573ca2",
+    "0x14aec851be177c2e0816ec44775cc700f0e39a59869458635e221293dc460816"
+   ]
+  },
   "hosts": [
    "127.0.0.1:8944",
    "",
@@ -19,19 +35,140 @@
   "bad": []
  },
  {
-  "date": "2026-12-24T15:41:37.504Z",
+  "date": "2026-12-25T19:31:58.391Z",
   "page": "live.html",
   "kind": "desktop",
   "ok": true,
-  "seconds": 126,
+  "seconds": 114,
   "loads": 2,
   "exits": [
-   "185.175.58.224",
-   "185.47.252.109"
+   "185.254.197.240",
+   "128.127.180.224"
   ],
-  "requests": 30,
+  "requests": 17,
+  "four": {
+   "payer": "0x0c4b25d51159bb96ca8b342d7f62f2624028b06f",
+   "apart": 63,
+   "joined": [
+    "0x11a089cb150443b13856e7cd870e4df364e92202ca114a42d0b2f35fd8cb34e1",
+    "0xb7edc6d02492639e28a624f2d4ed19e90eebef9767107500b40d1481a745fb43",
+    "0x5a87dbb43164d825da0985f4993ba6c0c2a540c18e1c4bfdbdd8c3915e12083c",
+    "0x23d54e8b552ea72a0c9b731260a537f0f0811ce0305f112b5071068b0c8bb7c3"
+   ],
+   "paid": [
+    "0xade643ca8ad22aa7102f5c9f638f2efa550bba60ac8305cd779e41d2b0167979",
+    "0x945f3c72ce3c6646da0f73f42a4b6ceab83fab82f1afb5f918e84721da78f88c",
+    "0x2667bcc325b914ab44d58aa24929d344dfee425615b08b4245920852448b48c1",
+    "0x32c1077aec3af28ce5775b252fb239c9736bc69cbf2d2544928c161b131cad12"
+   ]
+  },
   "hosts": [
    "127.0.0.1:8944",
+   "",
+   "validator.nymtech.net"
+  ],
+  "bad": []
+ },
+ {
+  "date": "2026-12-25T19:34:19.181Z",
+  "page": "flap.html",
+  "kind": "phone",
+  "ok": true,
+  "seconds": 99,
+  "loads": 2,
+  "exits": [
+   "185.246.188.209",
+   "178.128.60.159"
+  ],
+  "requests": 15,
+  "four": {
+   "payer": "0x0c4b25d51159bb96ca8b342d7f62f2624028b06f",
+   "apart": 50,
+   "joined": [
+    "0x22a799542ab3c8ff561a2cc2cf86fb6b92c2ad98db12c8d2ad4a072255b66735",
+    "0xced8b20cd64d2bbcf65e20c649b89f6e0b4d0e8dc68ad5152d4e106e5efcc9d3",
+    "0x7148f53879273251572d15d4658cc36ffdc43e643ae3847b2f4daad1a6ae1036",
+    "0x91b88ecdc0e7b7a0037af6069e0c4d6c20f5751b8df38c52a4a491818d7bafe3"
+   ],
+   "paid": [
+    "0x70481398bd6b9b1da88b3d0b51d45030a744657ef1ca85501e7b199b7f28309c",
+    "0x96f90c683deb1cfbd3bbde8bd01563d38c33be11d3d04df29a8bb2cad312de36",
+    "0x9cd80a17c7b225c70ccdc18eb9c6a7eac356f820e9fcef6804cf29e73f40ebf8",
+    "0x556abb1fbf4720dd3871d9b347669111ec7f9cf7f2b7b5d2c0c7ffd64bb539f8"
+   ]
+  },
+  "hosts": [
+   "127.0.0.1:8944",
+   "",
+   "validator.nymtech.net"
+  ],
+  "bad": []
+ },
+ {
+  "date": "2026-12-25T19:36:25.271Z",
+  "page": "live.html",
+  "kind": "phone",
+  "ok": true,
+  "seconds": 89,
+  "loads": 2,
+  "exits": [
+   "141.227.129.27",
+   "37.221.208.234"
+  ],
+  "requests": 17,
+  "four": {
+   "payer": "0x0c4b25d51159bb96ca8b342d7f62f2624028b06f",
+   "apart": 42,
+   "joined": [
+    "0x8c174fbaa476ba4bcf291743d7c89c6e9dd34a8123b8aa72eb72383b5c0f4575",
+    "0x97a2a2b5d7743a8945e34c6dd5c7d6b06f365e32982a66478f759f0a9cc546d6",
+    "0xa14b4612e1aa64eb3ba984cdd3f44d2a6dfd9b7626d6e6c52acdba4987085f22",
+    "0xe913f7629a54744ba5694ef6bd1e75d88e6fff40f504a7fee451807bd774246f"
+   ],
+   "paid": [
+    "0x024c2756ec2e854d57fffbb856887686c5639e2b8724cec651466c85d4aaaac0",
+    "0x147813de0dab361fc712248eaced67d57ad8fd35f1bcc0202af1253cd4d93f34",
+    "0x3381cddc5ac6eb0f549df3f9c82ccc5fcb7b1e213a4748b1020580de12e1fc23",
+    "0xa2502937ca0530f86c497cf70ea87468a47c80f5cda3e2c1244c7a2da2f53084"
+   ]
+  },
+  "hosts": [
+   "127.0.0.1:8944",
+   "",
+   "validator.nymtech.net"
+  ],
+  "bad": []
+ },
+ {
+  "date": "2026-12-25T19:52:31.139Z",
+  "page": "live.html",
+  "kind": "phone",
+  "ok": true,
+  "seconds": 137,
+  "loads": 2,
+  "exits": [
+   "178.128.60.159",
+   "185.254.197.121"
+  ],
+  "requests": 17,
+  "four": {
+   "payer": "0x0c4b25d51159bb96ca8b342d7f62f2624028b06f",
+   "apart": 59,
+   "joined": [
+    "0x09734dd628fd06d07615887393ac90d955df9247d91737e13e8b774ef4a73187",
+    "0xef867336bd95754244492fbaffe80564652acaebbaf0b1d422683c0c1d606e9c",
+    "0x0d414cfd4aeb608009c76718655e1e0c72f6bf0c102e0f5f2b35a2b816115c3e",
+    "0xc7a481c89a34d57283f5195f3fb1817abf6b0bdb460e11768d834d1cf9aae9e4"
+   ],
+   "paid": [
+    "0x01fe40a5b7cbef620566ea561c3ed8885fd39187723a59f3ab23e4a15bfe066a",
+    "0xe6afdff19de49e9b389615260e977b1106488154ffa26bc0eb9faa9a295d4d19",
+    "0x2afa7b441b0fec3578c4c7822d32ee4ee324fa25f0bae3dcfe39103634b71089",
+    "0xe44e2e742cdc687cd712cac627e66bb1b4058151faba2e15f585449601bdf323"
+   ]
+  },
+  "hosts": [
+   "127.0.0.1:8791",
    "",
    "validator.nymtech.net"
   ],

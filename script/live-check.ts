@@ -2,7 +2,8 @@
 import { readFileSync } from "node:fs";
 import { formatEther, http, parseAbi, parseEther, toFunctionSelector, toHex } from "viem";
 import { Identity } from "@semaphore-protocol/identity";
-import { frozenList, live, PEOPLE, playedPerson, TAP } from "../site/live.ts";
+import { CHANGE, frozenList, GAS_PRICE, inField, live, PEOPLE, playedPerson, proveTwice, shuffle, TAP, type Person } from "../site/live.ts";
+import { outsider } from "./outsider.ts";
 
 const url = process.argv[2]!;
 if (!url?.startsWith("http://127.0.0.1")) throw Error("Only for an anvil fork");
@@ -15,32 +16,38 @@ const must = (ok: unknown, what: string) => { if (!ok) throw Error(`NOT: ${what}
 const refusedWith = async (seat: Promise<any>, selector: string) => (await seat).refused?.startsWith(selector);
 const seated = toFunctionSelector("PeopleAlreadySeated(uint256)"), invalid = toFunctionSelector("PeopleInvalidProof()");
 
-const me = new Identity(), verified = game.wallet(), paying = game.wallet(), creator = game.wallet();
-await game.join(verified, me);
-const others = [game.wallet(), game.wallet(), game.wallet()];
-const launch = await game.open(creator, [paying, ...others]);
+const people = Array.from({ length: 4 }, (): Person => ({ id: new Identity(), wallet: game.wallet() })), [{ id: me }] = people as [Person], creator = game.wallet(), early = { id: new Identity(), wallet: game.wallet() };
+await game.join(early.wallet, early.id);
+const joined = await game.joinAll(people), buyers = shuffle(people).map((p) => ({ ...p, wallet: game.wallet() })), them = buyers.map((b) => b.wallet);
+const launch = await game.open(creator, them);
 must(launch.cap > 0n, "a launch opens");
-must(launch.group.indexOf(me.commitment) >= 0, "the visitor stands on the frozen list");
-must(!(await game.sit(launch, me, paying)).hash, "nobody sits before the creator");
-// The list moves on after the freeze: one more person comes, and the visitor leaves it.
+must(people.every((p) => launch.group.indexOf(p.id.commitment) >= 0), "the four stand on the frozen list");
+must(!(await game.sit(launch, buyers[0]!.id, them[0]!)).hash, "nobody sits before the creator");
+const cost = FULL - (await left()) - CHANGE.join - 21_000n * GAS_PRICE;
+// The list moves on after the freeze: one more person comes, and an earlier one leaves it.
 await game.join(game.wallet(), new Identity());
 const now = frozenList(await game.list(), (await game.read(game.place.registry, parseAbi(["function snapshot() view returns (uint256, uint256, uint256)"]), "snapshot"))[0])!;
-const at = now.indexOf(me.commitment);
-await rpc("anvil_setBalance", [verified.address, toHex(parseEther("0.001"))]);
-await game.send(verified, game.place.registry, parseAbi(["function leave(uint256[], address)"]), "leave", [now.generateMerkleProof(at).siblings, verified.address], 500_000n);
+const at = now.indexOf(early.id.commitment);
+await rpc("anvil_setBalance", [early.wallet.address, toHex(parseEther("0.001"))]);
+await game.send(early.wallet, game.place.registry, parseAbi(["function leave(uint256[], address)"]), "leave", [now.generateMerkleProof(at).siblings, early.wallet.address], 500_000n);
 const again = frozenList(await game.list(), launch.group.root);
-must(again?.root === launch.group.root && again.indexOf(me.commitment) === at, "the frozen list can still be rebuilt after people came and left");
+must(again?.root === launch.group.root && again.indexOf(early.id.commitment) === at, "the frozen list can still be rebuilt after people came and left");
 launch.group = again!;
 must((await game.sit(launch, playedPerson(0), creator)).people === 1, "the creator sits first");
-const mine = await game.sit(launch, me, paying);
-must(mine.people === 2 && mine.tokens === launch.cap, "the visitor sits with a wallet that never touched the verified one");
-must(await refusedWith(game.sit(launch, me, game.wallet()), seated), "a second wallet of the same person is refused");
+const proofs = await proveTwice(buyers, launch.group, launch.token);
+must((await Promise.all(proofs.map((p, i) => game.twoSeats(launch, them[i]!.address, p)))).every((said) => said.startsWith(seated)), "one person with two wallets gets one seat, not two");
+must(await game.twoSeats(launch, them[0]!.address, [proofs[0]![0], proofs[1]![1]]) === "0x", "two people with two wallets would get two");
 must(await refusedWith(game.sit(launch, playedPerson(0), game.wallet()), seated), "a second seat for the creator is refused");
 must(await refusedWith(game.sit(launch, new Identity(), game.wallet()).catch((e) => ({ refused: /not|leaf|index/i.test(e.message) ? invalid : e.message })), invalid), "a stranger is refused");
-await Promise.all([1, 2].map((i) => game.sit(launch, playedPerson(i), others[i - 1]!)));
-const last = await game.sit(launch, playedPerson(3), others[2]!) as any;
-must(last.people === PEOPLE && last.launched, "five people, and the token graduates");
-console.log(`one visitor costs the tap ${formatEther(FULL - (await left()))} test BNB`);
+const end = await game.sitAll(launch, them, proofs.map(([own]) => inField(own)));
+must(end.bought.length === PEOPLE - 1 && end.launched, "the four buy at the same moment, and the token graduates");
+must(await refusedWith(game.sit(launch, me, game.wallet()), seated), "a second wallet of somebody who has bought is refused");
+const low = await left();
+await game.giveBack([creator, ...them]);
+await game.nap(1500);
+console.log(`one visit costs the tap ${formatEther(cost - ((await left()) - low))} test BNB, ${formatEther((await left()) - low)} came back`);
+const seen = await outsider(joined.map((j) => j.admitted), end.bought.map((r) => r.transactionHash), url);
+must(!seen.differs.length && seen.payers.length === 1, `an outsider finds nothing that tells one of the four apart ${seen.differs.join("; ")}`);
 const [a, b] = [game.wallet(), game.wallet()];
 await Promise.all([game.join(a, new Identity()), game.join(b, new Identity())]);
 must(true, "two visitors can use the tap in the same second");

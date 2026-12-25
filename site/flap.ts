@@ -1,10 +1,10 @@
 // One real Flap Pool Launch on BNB's public test network, played from the page through Flap's own Portal and our
 // HeadcountLauncher. The list, the tap and the transport are the same as for the OpenFour launch in live.ts.
-import { encodeAbiParameters, parseAbi, parseEther, parseEventLogs, type Hex, type Transport } from "viem";
+import { decodeErrorResult, encodeAbiParameters, encodeFunctionData, parseAbi, parseEther, parseEventLogs, type Hex, type Transport } from "viem";
 import type { PrivateKeyAccount } from "viem/accounts";
 import type { Identity } from "@semaphore-protocol/identity";
 import type { Group } from "@semaphore-protocol/group";
-import { CHANGE, frozenList, live, PEOPLE, prove, TAP, USD, type Place } from "./live.ts";
+import { CHANGE, frozenList, inOrder, live, PEOPLE, prove, SECOND, TAP, USD, usdAbi, type Place, type Proof } from "./live.ts";
 import { mineSalt, PORTAL } from "./salt.ts";
 export { mineSalt, PORTAL };
 
@@ -19,8 +19,8 @@ const launcherAbi = parseAbi([
 ]);
 /** 2,000 test dollars from five people, as in our first launch. */
 export const TICKET = parseEther("400");
-/** Test BNB one whole visit takes from the tap, with the tap's own seven payments. */
-export const VISIT = CHANGE.join + CHANGE.flapCreator + CHANGE.ticketAndClaim + 2n * CHANGE.ticket + CHANGE.lastTicket + parseEther("0.00002");
+/** Test BNB the tap has to hold for a whole visit, with its own nine payments. About a quarter comes back at the end. */
+export const VISIT = 4n * CHANGE.join + CHANGE.flapCreator + 4n * CHANGE.lastTicket + parseEther("0.00002");
 /** Flap's own page of a launch. */
 export const flapPage = (launcher: Hex) => `https://testnet.flap.sh/launcher/${launcher}?chain=bnb-testnet`;
 
@@ -44,13 +44,12 @@ export function flap(place: Place, transport: Transport, poll = 1500, files?: st
     /** A whole launch costs four times an OpenFour one, most of it Flap's fee. So the page looks before it starts. */
     enough: async () => (await pub.getBalance({ address: TAP.address })) >= VISIT,
     /** The creator opens a launch through Flap's Portal and freezes the list. Both travel together with the tickets'
-     *  dollars: Flap's address for the new launch is known beforehand. buyers[0] is the visitor, the last one launches. */
+     *  dollars: Flap's address for the new launch is known beforehand. The tap pays all buyers the same. */
     async open(creator: PrivateKeyAccount, salt: Hex, buyers: PrivateKeyAccount[]): Promise<Launch> {
-      const role = (i: number) => (i === buyers.length - 1 ? "lastTicket" : i ? "ticket" : "ticketAndClaim");
       const [launcher, fee] = await Promise.all([
         read(place.factory, factoryAbi, "predictLauncher", [creator.address, salt]) as Promise<Hex>,
         read(PORTAL, portalAbi, "SALT_LOCK_FEE") as Promise<bigint>,
-        change([creator.address, "flapCreator"], ...buyers.map((b, i) => [b.address, role(i)] as [Hex, keyof typeof CHANGE])),
+        change([creator.address, "flapCreator"], ...buyers.map((b) => [b.address, "lastTicket"] as [Hex, "lastTicket"])),
       ]);
       const data = configData({ name: "Headcount Test", symbol: "HEADS", meta: "", salt, quoteToken: USD, people: BigInt(PEOPLE), ticket: TICKET, joinSeconds: 0n, backSeconds: 3600n });
       const [made, froze] = await Promise.all([
@@ -68,12 +67,29 @@ export function flap(place: Place, transport: Transport, poll = 1500, files?: st
       throw Error("The frozen list could not be read. Please open the launch again.");
     },
     /** One ticket. The creator's is public, everybody else's comes with a proof and nothing more. */
-    async back(launch: Launch, id: Identity, from: PrivateKeyAccount, kind: "creator" | "ticket" | "last" = "ticket") {
-      const proof = await prove(id, launch.group, from.address, launch.launcher, files);
+    async back(launch: Launch, who: Identity | Proof, from: PrivateKeyAccount, kind: "creator" | "ticket" | "last" = "ticket") {
+      const proof = Array.isArray(who) ? who : await prove(who, launch.group, from.address, launch.launcher, files);
       const r = kind === "creator" ? await game.send(from, launch.launcher, launcherAbi, "backAsCreator", proof, 550_000n)
         : await game.send(from, launch.launcher, launcherAbi, "back", [from.address, ...proof], kind === "last" ? 6_500_000n : 500_000n);
       const [done] = events("Launched", r.logs);
       return { hash: r.transactionHash as Hex, number: Number(events("Backed", r.logs)[0].args.number), token: done?.args.token as Hex | undefined };
+    },
+    /** One ticket from each of these wallets, all at the same moment and with the same limits: the block decides who is last, and that
+     *  ticket launches the token. Gives them back in the order of the chain. */
+    async backAll(launch: Launch, buyers: PrivateKeyAccount[], proofs: Proof[]) {
+      const paid = inOrder(await Promise.all(buyers.map((b, i) => game.send(b, launch.launcher, launcherAbi, "back", [b.address, ...proofs[i]!], 6_500_000n))));
+      return { paid, token: events("Launched", paid.at(-1)!.logs)[0]?.args.token as Hex | undefined };
+    },
+    /** What the contract would say to one person with two wallets, one ticket after the other: the name of the second one's error. */
+    async twoTickets(launch: Launch, wallet: Hex, [own, second]: [Proof, Proof]) {
+      const as = (target: Hex, abi: any, functionName: string, args: unknown[]) => ({ target, callData: encodeFunctionData({ abi, functionName, args } as any) }), to = launch.launcher;
+      for (let i = 0; ; i++) {
+        const said = await game.pretend([as(USD, usdAbi, "mint", [SECOND, 2n * TICKET]), as(USD, usdAbi, "approve", [to, 2n * TICKET]), as(to, launcherAbi, "back", [SECOND, ...second]), as(to, launcherAbi, "back", [wallet, ...own])]);
+        const [first, last] = said.slice(2).map((x) => (x.success ? "" : decodeErrorResult({ abi: launcherAbi, data: x.returnData }).errorName));
+        if (!first) return last!;
+        if (i === 3) throw Error(`the contract would not take the first of two tickets: ${first}`);
+        await nap(poll); // the node that answers may not know the creator's ticket yet
+      }
     },
     /** Asks the contract what it would say to one more ticket. Gives the name of its error, nothing is sent. */
     async refusal(launch: Launch, id: Identity, wallet: Hex) {
@@ -85,7 +101,7 @@ export function flap(place: Place, transport: Transport, poll = 1500, files?: st
         await nap(poll); // the node that answers may not know the first ticket yet
       }
     },
-    /** The visitor's equal share. */
+    /** An equal share. In a played launch all four take theirs at the same moment. */
     async claim(launch: Launch, from: PrivateKeyAccount) {
       const r = await game.send(from, launch.launcher, launcherAbi, "claim", [from.address], 250_000n);
       return events("Claimed", r.logs)[0].args.amount as bigint;

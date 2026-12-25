@@ -37,7 +37,7 @@ async function half({ half, secret, avoid }: Order): Promise<Look | Half> {
   });
   const hosts = (p: Phase) => [...new Set(sockets.filter((s) => s.phase === p).map((s) => s.host))];
   // The library fetches the circuit files once and keeps them. In the browser they come from the page's own server.
-  if (half === "buy") for (const size of [9, 17, 33]) await seatProof(playedPerson(0), new Group([playedPerson(0).commitment, ...Array.from({ length: size - 1 }, (_, i) => BigInt(i + 1))]), "0x01", "0x01");
+  if (half === "buy") for (const size of [9, 17, 33, 65, 129, 257, 513]) await seatProof(playedPerson(0), new Group([playedPerson(0).commitment, ...Array.from({ length: size - 1 }, (_, i) => BigInt(i + 1))]), "0x01", "0x01");
   phase = "setup";
   start = performance.now();
   try { await openTunnel(); } catch (e) { return { error: String((e as Error).message) }; }
@@ -260,8 +260,8 @@ ${full.map((v) => `| ${at(v.date)} | ${title[v.page] ?? v.page} | ${v.seconds} |
 **What we did about it.** Calls of the same moment share one request. Transaction numbers and gas are known beforehand and not asked for. The other buyers get ready while the creator works.
 
 ## What the mixnet does not hide
-- **Time.** Joining and buying within minutes can be matched by the clock. The test page does that for the sake of the test. In earnest, leave a day between them.
-- **Money.** Coins sent from the verified wallet to the buying wallet connect the two on the chain. So does one payer for both: the demo's test wallet pays the fees of both wallets of a visitor, so there the chain gives them away, mixnet or not. See [privacy.md](privacy.md#what-our-demo-gives-away).
+- **Time.** Joining and buying within minutes can be matched by the clock. The test pages do that for the sake of the test, with four people at the same moment. In earnest, leave a day between them.
+- **Money.** Coins sent from the verified wallet to the buying wallet connect the two on the chain. So does one payer for both. The demo's test wallet pays for a visitor and three played people at the same moment, so there the chain leaves a guess among four, mixnet or not. See [privacy.md](privacy.md#what-our-demo-gives-away).
 - **Wallet programs.** A browser wallet sends its transactions itself, past the page. The launch pages sign with throwaway keys. \`create.html\` uses the creator's wallet and hides nothing.
 - **That you use Nym.** The gateway, the list of nodes and your internet provider see your address and that you use Nym.
 
@@ -277,7 +277,7 @@ ${full.map((v) => `| ${at(v.date)} | ${title[v.page] ?? v.page} | ${v.seconds} |
 | Whole visits in a browser | ${full.map((v) => at(v.date)).join(", ")} | \`KEEP=nym/visits.json node script/visit.mjs URL\` | \`nym/visits.json\` |
 | Six steps, both ways | ${at(L.date)} | \`node script/latency.ts ${L.rounds}\` | \`nym/latency.json\` |
 
-In the browser runs the pages came from a server on our own machine, built from the files of this repository. Our own address is cut out of everything that is saved.
+In the browser runs the pages came from a server on the same machine, built from the files of this repository. Our own address is cut out of everything that is saved.
 `;
 await save(existsSync("public/docs") ? "public/docs/routing.md" : "docs/routing.md", md);
 console.log(good ? "PASS" : "FAIL", { join: R.join.exit, buy: R.buy.exit, listed: H.map((h) => h.listed?.exit), requests: H.map((h) => h.requests), bypass, outside, given: R.given });

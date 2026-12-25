@@ -1,7 +1,7 @@
 # Running the tests
 
 ## What they run against
-"Copy" means a fork: the test loads the state of a public network and goes on from there on your computer. Nothing is sent. All proofs are real Semaphore proofs. All 119 passed on December 24, 2026.
+"Copy" means a fork: the test loads the state of a public network and goes on from there on your computer. Nothing is sent. All proofs are real Semaphore proofs. All 119 passed on December 24, 2026, and 117 of them again in a fresh clone on December 25.
 
 | Tests | Against |
 | --- | --- |
@@ -29,9 +29,11 @@ npx forge test --match-contract ReviewTestnet --match-test "test_fixed|test_ok" 
 npx forge test --match-contract Deposit               # the list, its deposit and its history, 27. It runs 33 of the Flap door once more, so it counts 60
 FOUNDRY_PROFILE=openfour npx forge test --fuzz-runs 4 # OpenFour door and its review, 41. Two more need BSC_ARCHIVE_RPC_URL
 (cd openfour/startup && npx hardhat test test/People.modules.test.js)   # the three modules alone, 38
-bun test nym/net.test.ts                              # no request past the mixnet, and the choice of the exit, 10
+bun test nym/net.test.ts script/crowd.test.ts         # no request past the mixnet, the choice of the exit, 10. A fair lot, 3
 ```
 
 `test_fixed_*` were faults, `test_ok_*` are attacks that failed, `test_finding_*` and `test_deposit_finding_*` show limits that remain, see [privacy.md](privacy.md).
 
-Both launches of the page on a throwaway copy of the test network, with cheating and an empty tap, in about a minute: `script/rehearse.sh page`. From the first contract on: `script/rehearse.sh` (Flap) and `script/rehearse.sh openfour`. The pages for creators and their buyers in clean browsers, with refused inputs, a no in the wallet, a wallet that signs differently each time, the wrong network, reloads in the middle and a buyer with two tabs, in about five minutes: `node script/create-check.mjs`. What every page says and whether it fits on a phone and a desktop: `script/site.sh && node script/text-check.mjs`. These and the other scripts that open a browser need Playwright: `bun add --no-save playwright && bunx playwright install chromium`. These `rehearse.sh` runs need a throwaway key: `node -e 'console.log(require("viem/accounts").generatePrivateKey())' > .testnet-key`
+`npx forge` ends with exit code 0 even when a test failed, so read its last line.
+
+Both launches of the page on a throwaway copy of the test network, with cheating and an empty tap, and a look at the chain as an outsider, in about two minutes: `script/rehearse.sh page`. From the first contract on: `script/rehearse.sh` (Flap) and `script/rehearse.sh openfour`. The pages for creators and their buyers in clean browsers, with refused inputs, a no in the wallet, a wallet that signs differently each time, the wrong network, reloads in the middle and a buyer with two tabs, in about five minutes: `node script/create-check.mjs`. What every page says and whether it fits on a phone and a desktop: `script/site.sh && node script/text-check.mjs`. These and the other scripts that open a browser need Playwright: `bun add --no-save playwright && bunx playwright install chromium`. These `rehearse.sh` runs need a throwaway key: `node -e 'console.log(require("viem/accounts").generatePrivateKey())' > .testnet-key`

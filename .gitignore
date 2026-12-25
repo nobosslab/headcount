@@ -16,6 +16,8 @@ test/tmp/*
 openfour/*
 !openfour/test
 !openfour/MAINNET-FORK.md
+!openfour/REVIEW-PACK.md
+!openfour/review
 !openfour/startup
 !openfour/deployment.json
 !openfour/fork-deploy

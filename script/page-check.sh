@@ -8,7 +8,7 @@ set -e
 cd "$(dirname "$0")/.."
 for p in $1 8647; do lsof -tnP -iTCP:$p -sTCP:LISTEN >/dev/null && { echo "port $p is taken, error"; exit 1; }; done
 rpc=http://127.0.0.1:8647; dir=$(mktemp -d)
-$(ls node_modules/@foundry-rs/anvil-*/bin/anvil | head -1) --fork-url https://bsc-testnet-rpc.publicnode.com --port 8647 --hardfork cancun --silent &
+$(ls node_modules/@foundry-rs/anvil-*/bin/anvil | head -1) --fork-url ${BSC_TESTNET_RPC_URL:-https://bsc-testnet-rpc.publicnode.com} --port 8647 --hardfork cancun --silent &
 trap "kill $! \$web 2>/dev/null; rm -rf $dir" EXIT
 trap exit TERM INT
 call() { curl -s -m 5 $rpc -H 'content-type: application/json' -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\",\"params\":$2}"; }
@@ -19,10 +19,10 @@ OUT=$dir/site script/site.sh >/dev/null
 mkdir site/.check; trap "kill $! \$web 2>/dev/null; rm -rf $dir $PWD/site/.check" EXIT
 cp site/*.ts site/*.json site/.check/
 sed "s#RPC_OF_THE_COPY#$rpc#" script/fake-mix.ts > site/.check/fake-mix.ts
-sed -i '' 's#import("@nymproject/mix-fetch")#import("./fake-mix.ts")#' site/.check/net.ts
+sed 's#import("@nymproject/mix-fetch")#import("./fake-mix.ts")#' site/net.ts > site/.check/net.ts
 grep -q fake-mix site/.check/net.ts || { echo "the library was not replaced, error"; exit 1; }
 bun build site/.check/live-page.ts site/.check/flap-page.ts --target browser --splitting --outdir $dir/site >/dev/null
-sed -i '' "s#connect-src 'self'#connect-src 'self' $rpc#" $dir/site/live.html $dir/site/flap.html
+for f in live flap; do sed "s#connect-src 'self'#connect-src 'self' $rpc#" site/$f.html > $dir/site/$f.html; done
 cd $dir/site
 python3 -m http.server $1 --bind 127.0.0.1 >/dev/null 2>&1 & web=$!
 echo READY

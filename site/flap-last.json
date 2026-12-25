@@ -1,28 +1,28 @@
 {
- "launcher": "0xF7BCec3119396d2e633Ab6e0a941a7f0dd34318E",
- "token": "0x4E5B76b34c7aCBc7f8362FB65660FeA48C2E7777",
- "time": 1798123829,
- "onList": 25,
+ "launcher": "0xeBf277BD21d3C57850B15283d610a8AE5310632d",
+ "token": "0x0b449735816cF39C766E9f50defFd2dd61327777",
+ "time": 1798227351,
+ "onList": 60,
  "tickets": [
   {
-   "wallet": "0xffEC070Cb6D12b8CC44A816484a4C52e1d799eaA",
-   "hash": "0xd7c31ef1c6dca22fa5f5c9b066eea62d694a86309b99fbc469e693409d7941fe"
+   "wallet": "0xee70adaB02eA7a8D8DBc889C1caE6bA828f8D719",
+   "hash": "0x9414634821e386dce06309cdde2ea1f53b1ed9004edcd0b19487df9498f3a612"
   },
   {
-   "wallet": "0x9Cfb2A53473B598BbCc0127E1d17008a1b1aE5FA",
-   "hash": "0x81465470f05f3a82245255f5d3cd90ff0aeec19b3305224828adefba1c0be27c"
+   "wallet": "0x3625DD8bBC022912466F42dd6B6e905D83FD3B6B",
+   "hash": "0x70481398bd6b9b1da88b3d0b51d45030a744657ef1ca85501e7b199b7f28309c"
   },
   {
-   "wallet": "0xC88bb3d52591f2C5C9605b6f4e724843B5C1d3AD",
-   "hash": "0xccd3a34855e1e1b767de574eb09f866e8816e0bfbafab65e67087ac21be6b8dd"
+   "wallet": "0x7BFD36b9E6EcdBeaFe7DB3Fc34342396564d35E9",
+   "hash": "0x96f90c683deb1cfbd3bbde8bd01563d38c33be11d3d04df29a8bb2cad312de36"
   },
   {
-   "wallet": "0x85aE535e3FA737a317A3C699Fd23506eC08B10B5",
-   "hash": "0x1b9d267f65f4d4dc023645f10123e2e5b95e8afd780a4e27d7526d130a2f6ea0"
+   "wallet": "0xC7D35c7Aa9f72d292330cB57248E47F65bFA1b5f",
+   "hash": "0x9cd80a17c7b225c70ccdc18eb9c6a7eac356f820e9fcef6804cf29e73f40ebf8"
   },
   {
-   "wallet": "0x5156351aBda14Cfe419C56102F7E0597EBE2Cf7f",
-   "hash": "0x6f4bff36aa14032eb63aa92076ca0ad99cad3bc14d7a0f8aae4af7254e4cc38d"
+   "wallet": "0xd630e4eEb62d798f533198c70dBd018c38240fd3",
+   "hash": "0x556abb1fbf4720dd3871d9b347669111ec7f9cf7f2b7b5d2c0c7ffd64bb539f8"
   }
  ]
 }

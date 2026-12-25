@@ -5,9 +5,9 @@ cd "$(dirname "$0")/.."
 node script/artifacts.ts
 OUT=${OUT:-dist}
 rm -rf "$OUT" && mkdir "$OUT"
-# Circuit files of the proofs, for lists of 9 to 256 people. The same files the library downloads.
+# Circuit files of the proofs, for lists of 9 to 1024 people. The same files the library downloads.
 mkdir -p site/snark
-for d in 4 5 6 7 8; do for e in wasm zkey; do
+for d in 4 5 6 7 8 9 10; do for e in wasm zkey; do
   [ -s site/snark/semaphore-$d.$e ] || curl -sf -m 60 -o site/snark/semaphore-$d.$e https://snark-artifacts.pse.dev/semaphore/4.13.0/semaphore-$d.$e
 done; done
 bun build site/app.ts site/routing.ts site/unprotected.ts site/live-page.ts site/flap-page.ts site/create-page.ts site/create-worker.ts site/seat-page.ts --target browser --minify --splitting --outdir "$OUT"

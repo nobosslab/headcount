@@ -60,10 +60,10 @@ async function play() {
     seat(i, "mask", "somebody");
   }
   const token = await round.get("token");
-  everybody(`<span class="yes">Launched:</span> five people, token <code>${short(token)}</code>. 3 test BNB went into its pool.`);
+  everybody(`<span class="yes">Launched</span> by the fifth ticket, token <code>${short(token)}</code>. 3 test BNB went into its pool.`);
   const share = await round.claim(people[YOU]!.wallet);
   only(`${(share / 10n ** 18n).toLocaleString("en")} tokens in your wallet, the same as everybody's.`);
-  say("Launched. Five seats, five people, five equal shares. Everybody can check the number of people. Apart from the creator's, no proof says which of the twelve were here.");
+  say("Launched. Five tickets, five equal shares. One was yours, the page played the other four. Everybody can check that five entries of the list paid. Apart from the creator's, no proof says which of the twelve.");
   $("real").hidden = false;
   await choose("Play again");
   location.reload();

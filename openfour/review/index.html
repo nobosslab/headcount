@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src https://bsc-testnet-rpc.publicnode.com https://data-seed-prebsc-1-s1.bnbchain.org:8545">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Headcount for OpenFour: temporary review page</title>
+<link rel="icon" href="data:,">
+<style>
+/* Variables and of-* rules from OpenFour's developer/frontend-style (tokens.css, base.css), only those used here.
+   They are copied in, so that this page is one file. */
+:root {
+  color-scheme: dark;
+  --of-brand: #6cff32; --of-brand-rgb: 108, 255, 50;
+  --of-bg: #000; --of-surface: #141414; --of-surface-green: #141a16;
+  --of-border: #2a2a2a; --of-border-strong: #252b33;
+  --of-text: #fff; --of-muted: #888; --of-sage: #d6dec7;
+  --of-danger: #ff4a32; --of-warn: #ffaf10;
+  --of-radius: 8px; --of-radius-lg: 14px; --of-input-h: 50px;
+  --of-font: var(--font-nunito, -apple-system, "PingFang TC", "Microsoft JhengHei", "Hiragino Sans", "Noto Sans CJK TC", sans-serif);
+  --of-focus-ring: 0 0 0 3px rgba(var(--of-brand-rgb), .12);
+  --of-brand-gradient: linear-gradient(180deg, #aaff7a 0%, #6cff32 100%);
+  --of-brand-line: linear-gradient(90deg, #76ed47 0%, #6cff32 50%, #c4ffad 100%);
+}
+* { box-sizing: border-box; outline: none; }
+*:focus-visible { outline: 2px solid rgba(var(--of-brand-rgb), .6); outline-offset: 2px; border-radius: 4px; }
+html, body { margin: 0; min-height: 100%; background: var(--of-bg); color: var(--of-muted); font-family: var(--of-font); }
+a { color: var(--of-brand); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.of-main { width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
+.of-panel { background: var(--of-surface); border: 1px solid var(--of-border-strong); border-radius: var(--of-radius-lg); padding: 18px; }
+.of-panel-brand { border-top: 1px solid transparent; border-image: var(--of-brand-line) 1; }
+.of-title { margin: 0 0 8px; color: var(--of-text); font-size: 24px; font-weight: 700; }
+.of-lede { margin: 0 0 20px; font-size: 14px; line-height: 1.5; }
+.of-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.of-input { width: 100%; height: var(--of-input-h); font: 500 16px/1.6 var(--of-font); color: var(--of-text); border: 1px solid var(--of-border); background: var(--of-surface); border-radius: var(--of-radius); padding: 0 16px; }
+.of-input:focus { border-color: var(--of-brand); box-shadow: var(--of-focus-ring); }
+.of-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border-radius: var(--of-radius); border: 1px solid var(--of-border); font: 600 14px var(--of-font); cursor: pointer; }
+.of-btn:disabled { opacity: .6; cursor: default; }
+.of-btn-primary { border: 0; color: #111; background: var(--of-brand-gradient); }
+.of-grid { display: grid; gap: 12px; }
+.of-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Ours */
+main { font-size: 14px; line-height: 1.55; }
+.of-lede { max-width: 760px; color: var(--of-sage); }
+h2 { margin: 40px 0 12px; color: var(--of-text); font-size: 18px; }
+h3 { margin: 0 0 12px; color: var(--of-text); font-size: 15px; }
+p { margin: 0 0 12px; color: var(--of-sage); }
+.of-panel > :last-child, .of-panel > p:last-child { margin-bottom: 0; }
+b, dt, th { color: var(--of-text); font-weight: 600; }
+code { font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--of-sage); overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; font-size: 12px; }
+.chips li { padding: 3px 10px; border: 1px solid var(--of-border); border-radius: 99px; color: var(--of-warn); }
+.live { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.live div { min-width: 0; }
+.live dt { font-size: 12px; color: var(--of-muted); font-weight: 400; }
+.live dd { margin: 2px 0 0; color: var(--of-text); font-size: 16px; font-weight: 600; }
+.live dd.bad { color: var(--of-warn); }
+#when { margin: 14px 0 0; font-size: 12px; color: var(--of-muted); }
+ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+ol > li { counter-increment: s; position: relative; padding: 0 0 14px 34px; color: var(--of-sage); }
+ol > li:last-child { padding-bottom: 0; }
+ol > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border: 1px solid var(--of-brand); border-radius: 50%; color: var(--of-brand); font-size: 12px; line-height: 20px; text-align: center; }
+ol b { display: block; }
+ol code { color: var(--of-muted); }
+.form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.form .of-label { min-width: 0; }
+.out { min-height: 66px; margin: 14px 0; color: var(--of-sage); }
+.out .no { color: var(--of-danger); } .out .yes { color: var(--of-brand); } .out .hold { color: var(--of-warn); }
+.seats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+.seats a { display: flex; flex-direction: column; height: 100%; padding: 10px; border: 1px solid var(--of-border); border-radius: var(--of-radius); background: var(--of-surface-green); font-size: 12px; color: var(--of-muted); }
+.seats strong { color: var(--of-text); font-size: 16px; }
+table { width: 100%; border-collapse: collapse; }
+td, th { padding: 10px 14px 10px 0; border-top: 1px solid var(--of-border); text-align: left; vertical-align: top; }
+tr:first-child > * { border-top: 0; }
+.bare th { width: 25%; }
+.scan code { white-space: nowrap; }
+td { color: var(--of-sage); }
+thead th { font-size: 12px; font-weight: 400; color: var(--of-muted); }
+tbody tr:first-child > * { border-top: 1px solid var(--of-border); }
+table.bare tbody tr:first-child > * { border-top: 0; }
+.scan code { color: var(--of-brand); }
+.no-src { color: var(--of-warn); }
+ul.plain { margin: 0; padding-left: 18px; color: var(--of-sage); }
+ul.plain li { margin-bottom: 8px; }
+footer { margin-top: 40px; font-size: 12px; }
+@media (max-width: 720px) {
+  .of-grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form > :last-child, .seats > :last-child { grid-column: 1 / -1; }
+  .of-input { font-size: 14px; padding: 0 12px; }
+  .live { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  thead { display: none; }
+  .scan code { white-space: normal; }
+  tr { display: block; padding: 10px 0; border-top: 1px solid var(--of-border); }
+  tbody tr:first-child { border-top: 0; padding-top: 0; }
+  td, th, .bare th, tbody tr:first-child > * { display: block; width: auto; padding: 0; border: 0; }
+}
+</style>
+</head>
+<body>
+<main class="of-main">
+<ul class="chips"><li>Temporary page for review</li><li>Reads only</li><li>Test network</li><li>Not reviewed by OpenFour</li><li>No outside audit</li></ul>
+<h1 class="of-title">Headcount: the curve sells out only when enough different people have bought</h1>
+<p class="of-lede">A preset for OpenFour's Bonding V1. The first buy of a wallet carries a zero-knowledge proof: "I am on the list of people and have no seat in this launch". It does not say who. One person here is one Binance Account Bound Token (BABT). This page shows the steps that the shared create and trade pages do not have. It connects no wallet and sends nothing. <a href="https://nobosslab.com/headcount/live.html" target="_blank" rel="noopener noreferrer">The demo that really does them</a> · <a href="https://github.com/nobosslab/headcount/blob/main/openfour/REVIEW-PACK.md" target="_blank" rel="noopener noreferrer">Review pack with all details</a></p>
+
+<section class="of-panel of-panel-brand" aria-label="State on the chain">
+  <dl class="of-grid live">
+    <div><dt>Preset 20261224 on our copy</dt><dd id="v-preset">open for creation</dd></div>
+    <div><dt>Registry runs the modules named below</dt><dd id="v-code">yes</dd></div>
+    <div><dt>People on the list</dt><dd id="v-list">65</dd></div>
+    <div><dt>Our example launch</dt><dd id="v-launch">5 of 5 people, on PancakeSwap</dd></div>
+  </dl>
+  <p id="when" aria-live="polite">Values of December 25, 2026.</p>
+</section>
+
+<h2>The way through a launch</h2>
+<div class="of-grid of-grid-2">
+  <section class="of-panel">
+    <h3>Creator</h3>
+    <ol>
+      <li><b>Fill in the form</b>Two more fields than Bonding V1: people needed, and time to join the list. No purchase while creating, <code>presaleQuote</code> has to be 0.</li>
+      <li><b>Create the token</b>OpenFour signs (on our copy a public test key does), the validator checks, Core creates. <code>Core.createToken</code> · <a href="https://testnet.bscscan.com/tx/0xc681dd71b58a9d63301bfb165e54e30dcacade5b56eea55cede9094daed694f5" target="_blank" rel="noopener noreferrer">example</a></li>
+      <li><b>Wait while people join the list</b>Show the end of the window, and people on the list against twice the people needed.</li>
+      <li><b>Freeze the list</b>Open to everybody after the window, once. Buying starts. <code>PeopleDataModule.freeze</code> · <a href="https://testnet.bscscan.com/tx/0x8553516cd914d31b2bde212baf2b2fe6e2c6008b9a8123af0d85c69b0ce55447" target="_blank" rel="noopener noreferrer">example</a></li>
+      <li><b>Take the first seat, in public</b>With a proof, like everybody. If the creator has not bought a day after the freeze, others may. <a href="https://testnet.bscscan.com/tx/0x7d336ddd8d83c3fe97045489806b9e5601bd28558c372f1b0c63466c1a757c17" target="_blank" rel="noopener noreferrer">Example</a></li>
+      <li><b>The last seat moves it to PancakeSwap</b>In the same transaction. There is no deadline: with too few people it stays on the curve. <a href="https://testnet.bscscan.com/tx/0x793f78e4c30d36ff116a635d4dc279dfbb92b816042c0c1a0d9f83ffd8cfcb61" target="_blank" rel="noopener noreferrer">Example</a></li>
+    </ol>
+  </section>
+  <section class="of-panel">
+    <h3>Buyer</h3>
+    <ol>
+      <li><b>Join the list, with the wallet that holds the BABT</b>Send a sealed entry and a deposit, wait, open the seal. This is a contract outside OpenFour. Here 15 seconds and 0.00001 test BNB, on the main network an hour and 0.002 BNB. <code>PeopleRegistry.join</code>, <code>admit</code> · <a href="https://testnet.bscscan.com/tx/0x1ae5dbf20a7cb242dd37b9efe4ca28217223b143d18703359890075606d7993a" target="_blank" rel="noopener noreferrer">example</a></li>
+      <li><b>Change to another wallet</b>One payer for both wallets gives the person away, and so does buying minutes after joining. In earnest, let a day pass.</li>
+      <li><b>Make the proof</b>On the device, for the wallet that pays, this token and the frozen list. About 4 MB to load.</li>
+      <li><b>Ask before buying</b>The contract names the room in the seat, or the reason why not. The Core on the test network does not pass the reason on. <code>PeopleDataModule.admission</code></li>
+      <li><b>Buy</b>The proof goes into the <code>proof</code> field. Later buys of the same wallet need none. <code>Core.buy</code>, <code>buyByBudget</code> · <a href="https://testnet.bscscan.com/tx/0xcadba2b09acdc6a99f8b5870f11b0baf811d8272c83bd8039e6047feef875290" target="_blank" rel="noopener noreferrer">example</a></li>
+      <li><b>Sell at any time</b>No proof, no seat needed. Only a pause by OpenFour stops it. <code>Core.sell</code></li>
+    </ol>
+  </section>
+</div>
+
+<h2>The creator's two fields</h2>
+<section class="of-panel">
+  <p>Try values. The button asks the real validator on the test network, with a call that changes nothing. Name, symbol, 2,000 test dollars to raise, and a supply a quarter larger than the sale are filled in for you.</p>
+  <form id="form">
+    <div class="of-grid form">
+      <label class="of-label">People needed<input class="of-input" id="people" inputmode="numeric" value="5" autocomplete="off"></label>
+      <label class="of-label">Time to join, seconds<input class="of-input" id="join" inputmode="numeric" value="86400" autocomplete="off"></label>
+      <label class="of-label">Tokens for sale<input class="of-input" id="sale" inputmode="numeric" value="800000000" autocomplete="off"></label>
+    </div>
+    <div class="out" id="out" aria-live="polite">One seat: 160,000,000 tokens. The list has to hold 10 people at the freeze.</div>
+    <button class="of-btn of-btn-primary" id="ask" type="submit">Ask the validator</button>
+  </form>
+</section>
+
+<h2>One whole launch, December 22, 2026</h2>
+<section class="of-panel">
+  <p>Five seats of 160 million tokens each, paid in test dollars. We played all five people. Everybody gets the same amount, not the same price: the curve rises.</p>
+  <ul class="seats">
+    <li><a href="https://testnet.bscscan.com/tx/0x7d336ddd8d83c3fe97045489806b9e5601bd28558c372f1b0c63466c1a757c17" target="_blank" rel="noopener noreferrer">Seat 1, the creator<strong>121.10</strong></a></li>
+    <li><a href="https://testnet.bscscan.com/tx/0xcadba2b09acdc6a99f8b5870f11b0baf811d8272c83bd8039e6047feef875290" target="_blank" rel="noopener noreferrer">Seat 2<strong>172.50</strong></a></li>
+    <li><a href="https://testnet.bscscan.com/tx/0x13cb5e9d78cd818f267b5b8e09f0cae0c8623f5654a4ae305b5f370037849f79" target="_blank" rel="noopener noreferrer">Seat 3<strong>265.44</strong></a></li>
+    <li><a href="https://testnet.bscscan.com/tx/0x23dedca80f12ec400a31e5819da86c784faf73f70490255f35d0493968aa27b4" target="_blank" rel="noopener noreferrer">Seat 4<strong>461.16</strong></a></li>
+    <li><a href="https://testnet.bscscan.com/tx/0x793f78e4c30d36ff116a635d4dc279dfbb92b816042c0c1a0d9f83ffd8cfcb61" target="_blank" rel="noopener noreferrer">Seat 5, sells out<strong>999.80</strong></a></li>
+  </ul>
+  <p class="scan">It ended on PancakeSwap V2 with 1,960 test dollars and 200 million tokens in the pool. The token: <a href="https://testnet.bscscan.com/address/0x2169D54B5027FEA7C1Ef890183032f2D7e3cB13A" target="_blank" rel="noopener noreferrer"><code>0x2169D54B5027FEA7C1Ef890183032f2D7e3cB13A</code></a></p>
+</section>
+
+<h2>Contracts, tags, versions</h2>
+<section class="of-panel">
+<table>
+<thead><tr><th>Contract</th><th>Address on BSC testnet</th><th>Tag, version</th><th>Source</th></tr></thead>
+<tbody class="scan">
+<tr><th>PeopleDataModule</th><td><a href="https://testnet.bscscan.com/address/0x8bc625927eD37953ACa928030E0CAE233c285a11" target="_blank" rel="noopener noreferrer"><code>0x8bc625927eD37953ACa928030E0CAE233c285a11</code></a></td><td>module.data.people, 1.0.0</td><td><a href="https://repo.sourcify.dev/97/0x8bc625927eD37953ACa928030E0CAE233c285a11" target="_blank" rel="noopener noreferrer">exact match on Sourcify</a></td></tr>
+<tr><th>PeopleTradeModule</th><td><a href="https://testnet.bscscan.com/address/0xCe6C48298Cf62134bae0b41c22A2AC9bF0993DB7" target="_blank" rel="noopener noreferrer"><code>0xCe6C48298Cf62134bae0b41c22A2AC9bF0993DB7</code></a></td><td>module.trade.people, 1.0.0</td><td><a href="https://repo.sourcify.dev/97/0xCe6C48298Cf62134bae0b41c22A2AC9bF0993DB7" target="_blank" rel="noopener noreferrer">exact match on Sourcify</a></td></tr>
+<tr><th>PeoplePresetValidator</th><td><a href="https://testnet.bscscan.com/address/0x77Ed39e1D7837ccdDBb7b29266C2Dfde2660a6bE" target="_blank" rel="noopener noreferrer"><code>0x77Ed39e1D7837ccdDBb7b29266C2Dfde2660a6bE</code></a></td><td>no tag</td><td><a href="https://repo.sourcify.dev/97/0x77Ed39e1D7837ccdDBb7b29266C2Dfde2660a6bE" target="_blank" rel="noopener noreferrer">exact match on Sourcify</a></td></tr>
+<tr><th>PeopleRegistry, the list</th><td><a href="https://testnet.bscscan.com/address/0x207B3ae2eC3f278Bdec42fB8927B14671f412d48" target="_blank" rel="noopener noreferrer"><code>0x207B3ae2eC3f278Bdec42fB8927B14671f412d48</code></a></td><td>outside OpenFour</td><td><a href="https://repo.sourcify.dev/97/0x207B3ae2eC3f278Bdec42fB8927B14671f412d48" target="_blank" rel="noopener noreferrer">exact match on Sourcify</a></td></tr>
+<tr><th>Semaphore verifier</th><td><a href="https://testnet.bscscan.com/address/0x6e62E4F48D5801B07732cE018c630fd4d6C65414" target="_blank" rel="noopener noreferrer"><code>0x6e62E4F48D5801B07732cE018c630fd4d6C65414</code></a></td><td>Semaphore 4.14.5</td><td class="no-src">not verified on Sourcify</td></tr>
+<tr><th>Test card in place of the BABT</th><td><a href="https://testnet.bscscan.com/address/0x19eF14F57998C93a89400a98858b2A7c9ace4aB6" target="_blank" rel="noopener noreferrer"><code>0x19eF14F57998C93a89400a98858b2A7c9ace4aB6</code></a></td><td>anybody can mint one</td><td class="no-src">not verified on Sourcify</td></tr>
+<tr><th>Core, our copy</th><td><a href="https://testnet.bscscan.com/address/0xD403B49Db27648C33d10DD3C8B36644b30A41672" target="_blank" rel="noopener noreferrer"><code>0xD403B49Db27648C33d10DD3C8B36644b30A41672</code></a></td><td>OpenFour's code, our account owns the copy</td><td class="no-src">not verified on Sourcify</td></tr>
+<tr><th>Registry, our copy</th><td><a href="https://testnet.bscscan.com/address/0xfcdeae6D52491A8b5FfF846C235cB1b4bbBa08Ae" target="_blank" rel="noopener noreferrer"><code>0xfcdeae6D52491A8b5FfF846C235cB1b4bbBa08Ae</code></a></td><td>the same</td><td class="no-src">not verified on Sourcify</td></tr>
+</tbody></table>
+</section>
+
+<h2>Fees</h2>
+<section class="of-panel">
+<table class="bare"><tbody>
+<tr><th>To us, from our contracts</th><td>None. The trade module returns no fee tiers, <code>feeShareBps</code> is 0.</td></tr>
+<tr><th>Each trade, OpenFour's</th><td>0.5% to the treasury and 0.5% to the preset's author, seen on our copy, where both are our own account.</td></tr>
+<tr><th>At the move to PancakeSwap</th><td>1% of the raised money to the treasury, 1% to the token's creator, seen on our copy.</td></tr>
+<tr><th>Deposit for the list</th><td>Whoever leaves gets it back. If the BABT is gone, half goes to whoever removes the entry, half is burned.</td></tr>
+</tbody></table>
+</section>
+
+<h2>Errors, and what to tell the buyer</h2>
+<section class="of-panel">
+<table><thead><tr><th>Error</th><th>Selector</th><th>Meaning</th></tr></thead><tbody>
+<tr><th>PeopleNotFrozen</th><td><code>0xfb26ff2f</code></td><td>Buying has not started. The list is open until the time given.</td></tr>
+<tr><th>PeopleListTooShort</th><td><code>0xea9f7954</code></td><td>The list cannot be frozen yet, it needs twice the people of the launch.</td></tr>
+<tr><th>PeopleAlreadyFrozen</th><td><code>0xdcfd43d0</code></td><td>Somebody froze it before. Go on.</td></tr>
+<tr><th>PeopleCreatorFirst</th><td><code>0x35d19ad1</code></td><td>The first seat is kept for the creator, for one day.</td></tr>
+<tr><th>PeopleProofMissing</th><td><code>0x7722994c</code></td><td>This wallet has no seat yet and sent no proof.</td></tr>
+<tr><th>PeopleInvalidProof</th><td><code>0x176d6c81</code></td><td>The proof is for another wallet, another token or another list. Make a new one.</td></tr>
+<tr><th>PeopleAlreadySeated</th><td><code>0x63c0b98a</code></td><td>This person has a seat already, with another wallet.</td></tr>
+<tr><th>PeopleSeatFull</th><td><code>0x5a9560e0</code></td><td>The seat is full. Selling from the same wallet makes room.</td></tr>
+<tr><th>PeopleMissingCustomData</th><td><code>0x6273d19c</code></td><td>The token is set up wrongly. Block buying.</td></tr>
+<tr><th>CoreErrTradeRejected</th><td><code>0x57896ebc</code></td><td>What the Core on the test network says instead of all of these. Ask <code>admission</code> for the reason.</td></tr>
+<tr><th>CoreErrTradeMax</th><td><code>0xf6c76ebb</code></td><td>More than the seat has left.</td></tr>
+</tbody></table>
+</section>
+
+<h2>Risks</h2>
+<section class="of-panel">
+<ul class="plain">
+<li><b>Accounts can be bought or rented.</b> One BABT is one verified Binance account, not more.</li>
+<li><b>A BABT can be revoked and issued again.</b> If nobody removes the old entry within the newcomer's hour, one human counts twice.</li>
+<li><b>The proof hides a buyer among the frozen list, no more.</b> Money, time and one internet address for both wallets can still connect them.</li>
+<li><b>The limit is on buying, not on holding.</b> Tokens can be sent on during the sale.</li>
+<li><b>A sale can stay unfinished.</b> There is no deadline and no refund. If more than half of a list twice as long as needed fill their seats and sell through other wallets, nobody can finish it.</li>
+<li><b>OpenFour can change running launches.</b> New code behind a module key changes our list and verifier too. Our own contracts have no owner.</li>
+<li><b>Nodes lag.</b> Right after the freeze a node may still give the old answer. Ask again before showing a refusal.</li>
+<li><b>Gas.</b> The first buy of a wallet took 0.79 to 0.89 million, the last buy 3.08 million.</li>
+</ul>
+</section>
+
+<h2>Open</h2>
+<section class="of-panel">
+<ul class="plain">
+<li>No outside audit.</li>
+<li>Not registered in OpenFour's own Registry. On the main network it ran on a local fork only.</li>
+<li>No list of people on the main network yet.</li>
+<li>Names and descriptions of the two modules, and the preset file for <code>register.js</code>.</li>
+<li>Untested: a trade with the anti-sniper switch, 4Stock quotes, buying with BNB through ZapRouter.</li>
+</ul>
+</section>
+<footer>The look follows OpenFour's <code>developer/frontend-style</code>. This page is a reference for a review, not a product, and OpenFour has not approved it. It asks two public nodes of BSC testnet and nobody else.</footer>
+</main>
+<script>
+"use strict";
+const NODES = ["https://bsc-testnet-rpc.publicnode.com", "https://data-seed-prebsc-1-s1.bnbchain.org:8545"];
+const HUB = "0xfcdeae6D52491A8b5FfF846C235cB1b4bbBa08Ae", LIST = "0x207B3ae2eC3f278Bdec42fB8927B14671f412d48";
+const DATA = "0x8bc625927eD37953ACa928030E0CAE233c285a11", TRADE = "0xCe6C48298Cf62134bae0b41c22A2AC9bF0993DB7", VALIDATOR = "0x77Ed39e1D7837ccdDBb7b29266C2Dfde2660a6bE";
+// Data module and vault of the example launch
+const SEATS = "0x2103D87778b4bD7170439418037784954a61E2D1", VAULT = "0xf6f51bDF6D822067Dc1146b4Ea880F61AcCc8812";
+const DATA_KEY = "9a0a50b770655a5e13db72928e6bc869435a1789f738fd12cedb36c8b0bdd71b", TRADE_KEY = "9687f0c0f1faf176cbc8efd1faa9170eb569935bfb25bbbd159455344eb0c8a6";
+const PRESET = 20261224n, $ = (id) => document.getElementById(id), word = (n) => BigInt(n).toString(16).padStart(64, "0"), fmt = (n) => BigInt(n).toLocaleString("en");
+let wait = 15n, onList = 65n; // of December 25, 2026, until a node answers
+
+/** Several read-only questions in one request. Tries the second node when the first one fails. */
+async function ask(calls) {
+  const body = JSON.stringify(calls.map(([method, params], id) => ({ jsonrpc: "2.0", id, method, params })));
+  let last;
+  for (const url of NODES) try {
+    const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body, signal: AbortSignal.timeout(8000) });
+    const all = await r.json();
+    if (!Array.isArray(all) || all.length !== calls.length) throw Error("no full answer");
+    return calls.map((_, id) => all.find((x) => x.id === id));
+  } catch (e) { last = e; }
+  throw last;
+}
+const call = (to, data) => ["eth_call", [{ to, data }, "latest"]];
+const words = (hex) => hex.slice(2).match(/.{64}/g) || [];
+const same = (w, address) => w.slice(24) === address.slice(2).toLowerCase();
+
+async function look() {
+  $("when").textContent = "Asking a public node of the test network. Until it answers, these are the values of December 25, 2026.";
+  try {
+    const all = await ask([["eth_chainId", []], ["eth_blockNumber", []], call(HUB, "0xaabc4b3c" + word(PRESET)), call(HUB, "0x3d9673f5" + DATA_KEY), call(HUB, "0x3d9673f5" + TRADE_KEY),
+      call(LIST, "0x783f6af5"), call(LIST, "0xfa7aac43"), call(SEATS, "0x783f6af5"), call(SEATS, "0x283991ec"), call(VAULT, "0xb1c9fe6e")]);
+    if (all.some((x) => typeof x.result !== "string" || x.result.length < 3)) throw Error("an answer is missing");
+    const [chain, block, preset, data, trade, people, delay, seated, needed, phase] = all.map((x) => x.result);
+    if (BigInt(chain) !== 97n) throw Error("another chain");
+    const p = words(preset).slice(1); // id, three texts, active, createEnabled, validator, ...
+    if (BigInt("0x" + p[0]) !== PRESET) throw Error("another preset");
+    const open = BigInt("0x" + p[4]) && BigInt("0x" + p[5]), code = same(p[6], VALIDATOR) && same(words(data)[0], DATA) && same(words(trade)[0], TRADE);
+    [wait, onList] = [BigInt(delay), BigInt(people)];
+    const show = (id, text, good) => { $(id).textContent = text; $(id).className = good ? "" : "bad"; };
+    show("v-preset", open ? "open for creation" : "closed", open);
+    show("v-code", code ? "yes" : "no, changed since this page was written", code);
+    show("v-list", fmt(onList), true);
+    show("v-launch", `${BigInt(seated)} of ${BigInt(needed)} people, ${BigInt(phase) === 3n ? "on PancakeSwap" : "on the curve"}`, true);
+    $("when").textContent = `Read from the chain now, block ${fmt(block)}.`;
+    tell();
+  } catch {
+    $("when").textContent = "No public node of the test network answered. These are the values of December 25, 2026.";
+  }
+}
+
+/** A whole number from a field, or null. */
+const num = (id) => { const s = $(id).value.replace(/[\s,_]/g, ""); return /^\d{1,30}$/.test(s) ? BigInt(s) : null; };
+/** What this page can say by itself. The contract has the last word. */
+function tell(verdict) {
+  const people = num("people"), join = num("join"), sale = num("sale"), out = $("out");
+  out.replaceChildren();
+  const line = (text, kind) => { const d = document.createElement("div"); if (kind) d.className = kind; d.textContent = text; out.append(d); };
+  if (people === null || join === null || sale === null) return line("Whole numbers only.", "no");
+  if (verdict) line(...verdict);
+  if (people > 0n && sale > 0n) line(`One seat: ${fmt((sale + people - 1n) / people)} tokens. The list has to hold ${fmt(2n * people)} people at the freeze${2n * people > onList ? `, it has ${fmt(onList)}. Nothing checks that at creation.` : "."}`, 2n * people > onList ? "hold" : "");
+  if (join > 0n && join < 2n * wait) line(`The data module refuses this time at creation: 0, or ${2n * wait} seconds and more, twice the wait of a newcomer.`, "hold");
+}
+
+// validate(presetId, form) with room for maxSupply, saleAmount, people and joinSeconds
+const FORM = "0xa6768605z57.1352968z62.4z62.1cz62.2z63.240{M}{S}z46.6c6b935b8bbd4z29.190c989d5665a0e404b444b53cae9abcfb600157z125.26z62.28z62.2az62.2cz62.2ez62.3z65.6526576696577z115.54845414453z500.40{P}{J}";
+const unpack = (s) => s.replace(/z(\d+)\./g, (_, n) => "0".repeat(+n));
+$("form").addEventListener("input", () => tell());
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const people = num("people"), join = num("join"), sale = num("sale");
+  if (people === null || join === null || sale === null) return tell();
+  const button = $("ask"), unit = 10n ** 18n;
+  button.disabled = true; button.textContent = "Asking…";
+  try {
+    const data = unpack(FORM).replace("{M}", word(sale * unit * 5n / 4n)).replace("{S}", word(sale * unit)).replace("{P}", word(people)).replace("{J}", word(join));
+    const [r] = await ask([call(VALIDATOR, data)]);
+    if (!r.error) tell(["The validator accepts this.", "yes"]);
+    else {
+      // Error(string): selector, offset, length, text
+      const raw = typeof r.error.data === "string" && r.error.data.startsWith("0x08c379a0") ? r.error.data.slice(10) : "";
+      const text = raw && new TextDecoder().decode(Uint8Array.from(raw.slice(128, 128 + 2 * Number(BigInt("0x" + raw.slice(64, 128)))).match(/../g) || [], (b) => parseInt(b, 16)));
+      if (!text && !/revert/i.test(r.error.message || "")) throw Error("not an answer of the contract");
+      tell([`The validator refuses this${text ? `: "${text}"` : "."}`, "no"]);
+    }
+  } catch { tell(["No node answered, so the contract could not be asked.", "hold"]); }
+  button.disabled = false; button.textContent = "Ask the validator";
+});
+tell();
+look();
+</script>
+</body>
+</html>

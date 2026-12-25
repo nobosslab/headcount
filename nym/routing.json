@@ -1,83 +1,37 @@
 {
- "date": "2026-12-24T15:43:55.461Z",
+ "date": "2026-12-25T19:40:46.109Z",
  "node": "26.13.0",
  "given": [],
- "nymNodes": 890,
- "nymExits": 631,
- "gateways": 590,
- "gatewaysOn9001": 590,
+ "nymNodes": 885,
+ "nymExits": 626,
+ "gateways": 589,
+ "gatewaysOn9001": 589,
  "join": {
-  "exit": "85.137.170.131",
-  "tunnel": 2551,
-  "first": 10467,
-  "exitAtTheEnd": "85.137.170.131",
-  "requests": 12,
+  "exit": "128.127.180.251",
+  "tunnel": 3460,
+  "first": 9750,
+  "exitAtTheEnd": "128.127.180.251",
+  "requests": 14,
   "failed": 0,
   "own": [
    "validator.nymtech.net",
-   "nym-exit-ch01.hermes-stakepool.de"
+   "gw-uk-02.nym.aethergate.org"
   ],
   "bypass": [],
   "lookups": [
    {
     "name": "validator.nymtech.net",
-    "ms": 53,
+    "ms": 52,
     "phase": "setup"
    },
    {
-    "name": "nym-exit-ch01.hermes-stakepool.de",
-    "ms": 364,
-    "phase": "setup"
-   },
-   {
-    "name": "validator.nymtech.net",
-    "ms": 753,
+    "name": "gw-uk-02.nym.aethergate.org",
+    "ms": 366,
     "phase": "setup"
    },
    {
     "name": "validator.nymtech.net",
-    "ms": 754,
-    "phase": "setup"
-   },
-   {
-    "name": "nym-exit-ch01.hermes-stakepool.de",
-    "ms": 1019,
-    "phase": "setup"
-   }
-  ],
-  "listed": {
-   "node": 2941,
-   "name": "gw-se-02.nym.aethergate.org",
-   "country": "SE",
-   "exit": true
-  }
- },
- "buy": {
-  "exit": "128.127.180.169",
-  "tunnel": 7230,
-  "first": 9781,
-  "exitAtTheEnd": "128.127.180.169",
-  "requests": 18,
-  "failed": 0,
-  "own": [
-   "validator.nymtech.net",
-   "nym-exit-amaru.bwnym.xyz"
-  ],
-  "bypass": [],
-  "lookups": [
-   {
-    "name": "snark-artifacts.pse.dev",
-    "ms": 743,
-    "phase": "before"
-   },
-   {
-    "name": "validator.nymtech.net",
-    "ms": 56,
-    "phase": "setup"
-   },
-   {
-    "name": "nym-exit-amaru.bwnym.xyz",
-    "ms": 346,
+    "ms": 849,
     "phase": "setup"
    },
    {
@@ -86,22 +40,68 @@
     "phase": "setup"
    },
    {
-    "name": "validator.nymtech.net",
-    "ms": 851,
-    "phase": "setup"
-   },
-   {
-    "name": "nym-exit-amaru.bwnym.xyz",
-    "ms": 1106,
+    "name": "gw-uk-02.nym.aethergate.org",
+    "ms": 1104,
     "phase": "setup"
    }
   ],
-  "directFirst": 128,
+  "listed": {
+   "node": 3207,
+   "name": "uzo18.turquoiselab.io",
+   "country": "BE",
+   "exit": true
+  }
+ },
+ "buy": {
+  "exit": "185.100.84.187",
+  "tunnel": 4264,
+  "first": 15767,
+  "exitAtTheEnd": "185.100.84.187",
+  "requests": 19,
+  "failed": 0,
+  "own": [
+   "validator.nymtech.net",
+   "exit-node.finland-21.nym.cat"
+  ],
+  "bypass": [],
+  "lookups": [
+   {
+    "name": "snark-artifacts.pse.dev",
+    "ms": 1473,
+    "phase": "before"
+   },
+   {
+    "name": "validator.nymtech.net",
+    "ms": 55,
+    "phase": "setup"
+   },
+   {
+    "name": "exit-node.finland-21.nym.cat",
+    "ms": 355,
+    "phase": "setup"
+   },
+   {
+    "name": "validator.nymtech.net",
+    "ms": 881,
+    "phase": "setup"
+   },
+   {
+    "name": "validator.nymtech.net",
+    "ms": 882,
+    "phase": "setup"
+   },
+   {
+    "name": "exit-node.finland-21.nym.cat",
+    "ms": 1149,
+    "phase": "setup"
+   }
+  ],
+  "directFirst": 75,
   "caught": true,
   "listed": {
-   "node": 2759,
-   "name": "stake-02.turquoiselab.io",
-   "country": "CA",
+   "node": 3226,
+   "name": "nym-exit.ro-6.lunardao.net",
+   "country": "RO",
    "exit": true
   }
  },

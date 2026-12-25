@@ -31,7 +31,7 @@ try {
 for (const f of ["create.html", "seat.html", "flap.html", "style.css", "place.json"]) cpSync(join(root, "site", f), join(dir, f));
 writeFileSync(join(dir, "seat.html"), readFileSync(join(dir, "seat.html"), "utf8").replace("connect-src 'self'", `connect-src 'self' ${rpc}`));
 symlinkSync(join(root, "site/snark"), join(dir, "snark"));
-const chain = spawn(anvil, ["--fork-url", "https://bsc-testnet-rpc.publicnode.com", "--port", String(Number(port) + 1), "--hardfork", "cancun", "--silent"], { stdio: "ignore" });
+const chain = spawn(anvil, ["--fork-url", process.env.BSC_TESTNET_RPC_URL ?? "https://bsc-testnet-rpc.publicnode.com", "--port", String(Number(port) + 1), "--hardfork", "cancun", "--silent"], { stdio: "ignore" });
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".png": "image/png" };
 const server = createServer((q, r) => { try { const p = join(dir, new URL(q.url, "http://x").pathname); r.writeHead(200, { "content-type": TYPES[extname(p)] ?? "application/octet-stream" }).end(readFileSync(p)); } catch { r.writeHead(404).end(); } }).listen(Number(port), "127.0.0.1");
 const nap = (ms) => new Promise((r) => setTimeout(r, ms));

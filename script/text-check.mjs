@@ -1,5 +1,6 @@
 // Opens every built page (dist/ or $OUT) on a phone and a desktop, light and dark, and checks what it says and whether it fits:
 //   script/site.sh && node script/text-check.mjs [PORT]     CHROMIUM and SHOTS as in visit.mjs. Nothing is pressed or sent.
+//   FONT='"Liberation Sans"'   on Linux, whose own letters are wider than those of any phone
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join } from "node:path";
@@ -9,22 +10,23 @@ mkdirSync(shots, { recursive: true });
 let failed = 0, count = 0;
 const must = (ok, what, more = "") => { count++; if (!ok) failed++; console.log(`${ok ? "ok " : "NOT"} ${what}${ok ? "" : ` ${more}`}`); };
 
-// Claims that are not true of the demo, because its tap pays the fees of both wallets. And two that were too large.
-const FALSE = /chain (itself )?does not (say|show)|unnamed|only that person knows|nobody can (say|name)|we hold no key to either|six small tokens|on Flap's own site<\/a>|See (it|this launch) on Flap/i;
+// Claims that are not true of the demo: its tap shows which four came together, and one visitor with played people is not five people.
+// And two that were too large.
+const FALSE = /chain (itself )?does not (say|show)|unnamed|only that person knows|nobody can (say|name)|we hold no key to either|six small tokens|on Flap's own site<\/a>|See (it|this launch) on Flap|\b(five|four) people (paid|bought)\b|(launched|sold out) by (five|four) people|five seats, five people|this quick demo gives you away/i;
 const docs = existsSync(join(root, "public")) ? ["public/README.md", "public/docs"] : ["README.md", "docs"];
 const files = ["script/card.mjs", ...docs.flatMap((d) => (d.endsWith(".md") ? [d] : readdirSync(join(root, d)).map((f) => join(d, f)))), ...readdirSync(join(root, "site")).filter((f) => /\.(html|ts)$/.test(f)).map((f) => `site/${f}`)];
 for (const f of files) { const hit = readFileSync(join(root, f), "utf8").split("\n").findIndex((l) => FALSE.test(l)); must(hit < 0, `${f} claims nothing the demo breaks`, `line ${hit + 1}`); }
 
 const NEEDS = {
-  "index.html": ["zero-knowledge proof", "It gives you away. To be quick, one test wallet pays the fees of both your wallets", "our own copy of OpenFour's contracts, so that owner is us", "The token trades from the first purchase", "pay from a wallet of their own yet"],
-  "flap.html": ["one test wallet of ours pays the fees of both your wallets", "leave a day between", "Flap has not approved the launcher yet, and nobody outside has audited it"],
-  "live.html": ["How it sits on OpenFour", "our own copy of OpenFour", "Their owner is the account that deployed them, which is ours", "OpenFour has not approved the preset, and nobody outside has audited it", "one test wallet of ours pays the fees of both your wallets", "leave a day between"],
+  "index.html": ["zero-knowledge proof", "You are one of four. The page plays the three others", "so everybody sees that the four belong together, and one guess in four finds you", "our own copy of OpenFour's contracts, so that owner is us", "The token trades from the first purchase", "pay from a wallet of their own yet"],
+  "flap.html": ["Three people played by this page do the same at the same moment", "one test wallet of ours pays all the fees. So everybody sees that the four belong together, and one guess in four finds you", "leave a day between", "Flap has not approved the launcher yet, and nobody outside has audited it"],
+  "live.html": ["How it sits on OpenFour", "our own copy of OpenFour", "Their owner is the account that deployed them, which is ours", "OpenFour has not approved the preset, and nobody outside has audited it", "Three people played by this page do the same at the same moment", "one test wallet of ours pays all the fees. So everybody sees that the four belong together, and one guess in four finds you", "leave a day between"],
   "seat.html": ["One test wallet of ours pays the fees of both your wallets", "The proof does not say that both are yours".slice(4)],
   "create.html": ["nobody outside has audited it"],
-  "routing.html": ["one test wallet pays the fees of both"],
+  "routing.html": ["one guess in four finds you, mixnet or not"],
 };
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".png": "image/png" };
-const server = createServer((q, r) => { try { const p = join(dir, new URL(q.url, "http://x").pathname); r.writeHead(200, { "content-type": TYPES[extname(p)] ?? "application/octet-stream" }).end(readFileSync(p)); } catch { r.writeHead(404).end(); } }).listen(port, "127.0.0.1");
+const server = createServer((q, r) => { try { const p = join(dir, new URL(q.url, "http://x").pathname); r.writeHead(200, { "content-type": TYPES[extname(p)] ?? "application/octet-stream" }).end(p.endsWith("/style.css") && process.env.FONT ? readFileSync(p, "utf8").replace("system-ui", process.env.FONT) : readFileSync(p)); } catch { r.writeHead(404).end(); } }).listen(port, "127.0.0.1");
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
 const VIEWS = { phone: { viewport: { width: 402, height: 687 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, desk: { viewport: { width: 1280, height: 800 } } };
 try {

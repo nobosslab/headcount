@@ -1,6 +1,6 @@
 # Routing report
 
-**Result: pass.** On BNB Chain's public test network one visitor joined the list from `85.137.170.131` and bought from `128.127.180.169`, two different exits of Nym's mixnet. All 30 requests to the chain node went through the mixnet, and the check saw no other connection. In a real browser 7 of 7 ways past the mixnet were closed, and 7 of 7 got out where we had taken the protection away.
+**Result: pass.** On BNB Chain's public test network one visitor joined the list from `128.127.180.251` and bought from `185.100.84.187`, two different exits of Nym's mixnet. All 33 requests to the chain node went through the mixnet, and the check saw no other connection. In a real browser 7 of 7 ways past the mixnet were closed, and 7 of 7 got out where we had taken the protection away.
 
 Written by `script/routing-report.ts` from recorded runs, listed [at the end](#where-the-numbers-come-from). Library: `@nymproject/mix-fetch` 3.1.2. You can run the browser part yourself on the site's `routing.html`.
 
@@ -30,8 +30,8 @@ None of our pages loads fonts, analytics, wallet connectors or files from others
 
 | Half | Names |
 | --- | --- |
-| Joining | `validator.nymtech.net` 3 times, first after 0.1 s<br>`nym-exit-ch01.hermes-stakepool.de` 2 times, first after 0.4 s |
-| Buying | `validator.nymtech.net` 3 times, first after 0.1 s<br>`nym-exit-amaru.bwnym.xyz` 2 times, first after 0.3 s |
+| Joining | `validator.nymtech.net` 3 times, first after 0.1 s<br>`gw-uk-02.nym.aethergate.org` 2 times, first after 0.4 s |
+| Buying | `validator.nymtech.net` 3 times, first after 0.1 s<br>`exit-node.finland-21.nym.cat` 2 times, first after 0.4 s |
 
 `bsc-testnet-rpc.publicnode.com` and `api.ipify.org` are not among them. The library looks them up inside the tunnel. Before the clock started, the buying process also fetched the circuit files of the proof from their publisher. On the site they come from the page's own server. Chrome's own log agrees: before the frame without protection started, the page had made it look up `validator.nymtech.net`, `nomad-2.nym.works`, `api.ipify.org`, `bsc-testnet-rpc.publicnode.com`. Chrome also asked for names of its own, which are not in our pages: `www.google.com`, `clients2.google.com`, `update.googleapis.com`, `translate.googleapis.com`.
 
@@ -40,19 +40,19 @@ Joining and buying ran in two processes, one tunnel each, as they run in two pag
 
 | | Joining | Buying |
 | --- | --- | --- |
-| Address a server saw | `85.137.170.131` | `128.127.180.169` |
-| Listed Nym exit | yes, node 2941, `gw-se-02.nym.aethergate.org`, SE | yes, node 2759, `stake-02.turquoiselab.io`, CA |
+| Address a server saw | `128.127.180.251` | `185.100.84.187` |
+| Listed Nym exit | yes, node 3207, `uzo18.turquoiselab.io`, BE | yes, node 3226, `nym-exit.ro-6.lunardao.net`, RO |
 | The same address after the last transaction | yes | yes |
-| Requests to BNB Chain | 12 | 18 |
-| Entry gateway | `nym-exit-ch01.hermes-stakepool.de` | `nym-exit-amaru.bwnym.xyz` |
+| Requests to BNB Chain | 14 | 19 |
+| Entry gateway | `gw-uk-02.nym.aethergate.org` | `exit-node.finland-21.nym.cat` |
 
-Without the mixnet the service saw our own address, which we do not print. It is neither of the two. Check the exits yourself in [Nym's public list](https://validator.nymtech.net/api/v2/nym-nodes/described): it had 890 nodes on December 24, 2026, 631 of them exits. The country is what the operator states.
+Without the mixnet the service saw our own address, which we do not print. It is neither of the two. Check the exits yourself in [Nym's public list](https://validator.nymtech.net/api/v2/nym-nodes/described): it had 885 nodes on December 25, 2026, 626 of them exits. The country is what the operator states.
 
 **The page checks it too.** The library picks an exit by chance, so both halves can get the same one. The page asks for the address of each exit. If the second is the first again, it loads again and takes another one before it buys, three tries in all. Then it stops and says why. The visitor reads both addresses in one sentence.
 
 **Silent exits.** Of 12 tunnels we opened on December 24, 2026, 10 worked, 1 never answered, 1 had an exit that the chain node refused. 11 told us their address: 11 different ones, 11 of them listed exits. An exit that does not answer both questions costs a new page load as well, within the same three tries. After that the page offers the film, the practice launch or a finished launch, never a direct request.
 
-**Not covered.** Two addresses are not two operators. 2 of the 11 exits above carry names under `oceanus-nym-vpn-exit.ch`. In this run the names end in `aethergate.org` and `turquoiselab.io`. The page compares addresses only.
+**Not covered.** Two addresses are not two operators. 2 of the 11 exits above carry names under `oceanus-nym-vpn-exit.ch`. In this run the names end in `turquoiselab.io` and `lunardao.net`. The page compares addresses only.
 
 ## 3. Bypass check
 
@@ -72,7 +72,7 @@ The tunnel went on: the chain answered through it after all this in 0.3 s.
 
 What does it:
 - **Our code** wraps `fetch` and `XMLHttpRequest` and refuses a direct request to the node or to the address service. It also takes WebRTC away, because in our test WebRTC got out past every policy we set.
-- **The page's policy** names what may be contacted while the tunnel is built: its own server, `validator.nymtech.net` and port 9001 of any server, because gateways are chosen at run time. 590 of the 590 nodes in Nym's list that offer an encrypted WebSocket use that port. Until December 24 the policy allowed every `wss:` address. WebKit, the engine of Safari, takes that as leave for `https:` too: there a direct request got past the browser before the tunnel stood, and only our code refused it. This test found it.
+- **The page's policy** names what may be contacted while the tunnel is built: its own server, `validator.nymtech.net` and port 9001 of any server, because gateways are chosen at run time. 589 of the 589 nodes in Nym's list that offer an encrypted WebSocket use that port. Until December 24 the policy allowed every `wss:` address. WebKit, the engine of Safari, takes that as leave for `https:` too: there a direct request got past the browser before the tunnel stood, and only our code refused it. This test found it.
 - **A second policy** follows as soon as the tunnel stands: `connect-src 'self'`. It closes WebSockets to everybody and the list of nodes. The tunnel lives in a worker, which keeps the policy it started with.
 
 The same page in two other engines, without a network log: Firefox 162.0.1 closed 7 of 7, 7 got out of the frame, and the tunnel went on. WebKit 27.2 closed 7 of 7, 5 got out of the frame, and the tunnel went on.
@@ -111,8 +111,8 @@ The start costs more than the steps, once per page load:
 
 | Start | Mixnet, s | Direct, s |
 | --- | --- | --- |
-| Tunnel opens, joining and buying | 2.6 and 7.2 | none needed |
-| First request after that, joining and buying | 10.5 and 9.8 | 0.1 |
+| Tunnel opens, joining and buying | 3.5 and 4.3 | none needed |
+| First request after that, joining and buying | 9.8 and 15.8 | 0.1 |
 | In Chrome: tunnel opens, then the first request | 4.9, then 15.3 | not measured |
 | First request on 10 working tunnels | 11.2 (9.1 to 16.6) | not measured |
 
@@ -120,14 +120,16 @@ Whole visits in a browser through the mixnet, with both exits as the page showed
 
 | When | Page | Seconds | Requests after the second tunnel stood | Joined from | Bought from |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 15:39 UTC | Flap | 117 | 21 | `223.165.4.38` | `128.127.180.149` |
-| 2026-12-24 15:41 UTC | OpenFour | 126 | 30 | `185.175.58.224` | `185.47.252.109` |
+| 2026-12-25 19:29 UTC | Flap | 129 | 15 | `103.97.91.245` | `89.36.161.218` |
+| 2026-12-25 19:31 UTC | OpenFour | 114 | 17 | `185.254.197.240` | `128.127.180.224` |
+| 2026-12-25 19:34 UTC | Flap | 99 | 15 | `185.246.188.209` | `178.128.60.159` |
+| 2026-12-25 19:36 UTC | OpenFour | 89 | 17 | `141.227.129.27` | `37.221.208.234` |
 
 **What we did about it.** Calls of the same moment share one request. Transaction numbers and gas are known beforehand and not asked for. The other buyers get ready while the creator works.
 
 ## What the mixnet does not hide
-- **Time.** Joining and buying within minutes can be matched by the clock. The test page does that for the sake of the test. In earnest, leave a day between them.
-- **Money.** Coins sent from the verified wallet to the buying wallet connect the two on the chain. So does one payer for both: the demo's test wallet pays the fees of both wallets of a visitor, so there the chain gives them away, mixnet or not. See [privacy.md](privacy.md#what-our-demo-gives-away).
+- **Time.** Joining and buying within minutes can be matched by the clock. The test pages do that for the sake of the test, with four people at the same moment. In earnest, leave a day between them.
+- **Money.** Coins sent from the verified wallet to the buying wallet connect the two on the chain. So does one payer for both. The demo's test wallet pays for a visitor and three played people at the same moment, so there the chain leaves a guess among four, mixnet or not. See [privacy.md](privacy.md#what-our-demo-gives-away).
 - **Wallet programs.** A browser wallet sends its transactions itself, past the page. The launch pages sign with throwaway keys. `create.html` uses the creator's wallet and hides nothing.
 - **That you use Nym.** The gateway, the list of nodes and your internet provider see your address and that you use Nym.
 
@@ -135,12 +137,12 @@ Whole visits in a browser through the mixnet, with both exits as the page showed
 
 | Run | When | Command | Saved in |
 | --- | --- | --- | --- |
-| Joining and buying in two processes | 2026-12-24 15:43 UTC, Node 26.13.0 | `node script/routing-report.ts` | `nym/routing.json` |
+| Joining and buying in two processes | 2026-12-25 19:40 UTC, Node 26.13.0 | `node script/routing-report.ts` | `nym/routing.json` |
 | Seven ways out in Chrome | 2026-12-24 15:51 UTC | `node script/ways-out.mjs URL` | `nym/browser.json` |
 | The same in Firefox and WebKit | 2026-12-24 15:37 UTC and 2026-12-24 15:38 UTC | `node script/ways-out.mjs URL firefox`, and `webkit` | `nym/browser-others.json` |
 | WebKit with the older policy | 2026-12-24 15:36 UTC | the same, before the change | `nym/browser-others.json` |
 | 12 tunnels | 2026-12-24 15:34 UTC | `node script/routing-report.ts tunnels 12` | `nym/tunnels.json` |
-| Whole visits in a browser | 2026-12-24 15:39 UTC, 2026-12-24 15:41 UTC | `KEEP=nym/visits.json node script/visit.mjs URL` | `nym/visits.json` |
+| Whole visits in a browser | 2026-12-25 19:29 UTC, 2026-12-25 19:31 UTC, 2026-12-25 19:34 UTC, 2026-12-25 19:36 UTC | `KEEP=nym/visits.json node script/visit.mjs URL` | `nym/visits.json` |
 | Six steps, both ways | 2026-12-22 22:07 UTC | `node script/latency.ts 3` | `nym/latency.json` |
 
-In the browser runs the pages came from a server on our own machine, built from the files of this repository. Our own address is cut out of everything that is saved.
+In the browser runs the pages came from a server on the same machine, built from the files of this repository. Our own address is cut out of everything that is saved.

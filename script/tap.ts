@@ -4,7 +4,6 @@ import { createPublicClient, createWalletClient, formatEther, http, parseEther, 
 import { privateKeyToAccount } from "viem/accounts";
 import { bscTestnet } from "viem/chains";
 import { TAP } from "../site/live.ts";
-import { VISIT } from "../site/flap.ts";
 const amount = process.argv.splice(2)[0];
 const boss = privateKeyToAccount(readFileSync(new URL("../.testnet-key", import.meta.url), "utf8").trim() as Hex);
 const pub = createPublicClient({ chain: bscTestnet, transport: http("https://bsc-testnet-rpc.publicnode.com") });
@@ -13,5 +12,5 @@ if (amount) {
   await pub.waitForTransactionReceipt({ hash });
 }
 const [mine, tap] = await Promise.all([pub.getBalance({ address: boss.address }), pub.getBalance({ address: TAP.address })]);
-console.log(`ours ${formatEther(mine)}, tap ${TAP.address} ${formatEther(tap)} test BNB, about ${tap / VISIT} visits on Flap or ${Number(tap) / 1.71e15 | 0} on OpenFour`);
+console.log(`ours ${formatEther(mine)}, tap ${TAP.address} ${formatEther(tap)} test BNB, about ${Number(tap) / 6.2e15 | 0} visits on Flap or ${Number(tap) / 1.4e15 | 0} on OpenFour`);
 process.exit(0);

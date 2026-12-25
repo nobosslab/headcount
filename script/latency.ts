@@ -34,7 +34,7 @@ async function visit(way: keyof typeof ways) {
   if (!("refused" in second)) throw Error("second seat not refused");
 }
 // The first proof of each list size also downloads the circuit. That is not the network's time, so it is done before.
-for (const size of [9, 17, 33]) await seatProof(playedPerson(0), new Group([playedPerson(0).commitment, ...Array.from({ length: size - 1 }, (_, i) => BigInt(i + 1))]), "0x01", "0x01");
+for (const size of [9, 17, 33, 65, 129, 257, 513]) await seatProof(playedPerson(0), new Group([playedPerson(0).commitment, ...Array.from({ length: size - 1 }, (_, i) => BigInt(i + 1))]), "0x01", "0x01");
 for (let i = 0; i < rounds; i++) { await visit("direct"); await visit("mixnet"); } // one after the other, they share a tap
 writeFileSync("nym/latency.json", JSON.stringify({ date: new Date().toISOString(), rounds, tunnelMs: tunnel, waitOnTheList: 15, requests: { direct: requests, mixnet: calls.length, failed: calls.filter((c) => !c.ok).length }, flows: seen }, null, 1));
 process.exit(0);

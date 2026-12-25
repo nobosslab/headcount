@@ -23,9 +23,9 @@ One equal ticket for each person. The last one launches the token through Flap's
 | Criterion (no weights published) | Where to look |
 | --- | --- |
 | Flap Pool Launch integration | https://nobosslab.com/headcount/flap.html launches a token through the Portal while you watch, with links to its transactions and to Flap's page of that launch. https://nobosslab.com/headcount/create.html opens a launch with your own wallet. Contracts: [HeadcountLauncher.sol](src/HeadcountLauncher.sol), [HeadcountFactory.sol](src/HeadcountFactory.sol) |
-| Privacy design | [Who can see what](docs/privacy.md#who-can-see-what): the paying wallet is public, and the proof does not say who is behind it. [What our demo gives away](docs/privacy.md#what-our-demo-gives-away) |
+| Privacy design | [Who can see what](docs/privacy.md#who-can-see-what): the paying wallet is public, and the proof does not say who is behind it. In the demo four people join and pay at the same moment, one of them is you: try to find yourself. [What it still gives away](docs/privacy.md#what-our-demo-gives-away) |
 | Originality and utility | [What is new](#what-was-there-before-and-what-is-new): the number of people is the condition of the launch |
-| Working prototype | The same page: join, pay, try to pay twice, launch. [Every step on chain](docs/evidence.md) |
+| Working prototype | The same page: join, try to pay twice, pay, launch. [Every step on chain](docs/evidence.md) |
 
 Not done here: Flap has not approved the factory yet. Flap's form shows our fields but cannot send them, because the token's address has to be searched for first. https://nobosslab.com/headcount/create.html does that step for a creator with their own wallet. A creator is public in a launch, so this page uses their wallet and its node, not the mixnet. The buyers get a link to a page of their own, which goes through the mixnet and pays in test dollars only. [One launch made this way](docs/evidence.md#a-launch-opened-with-a-wallet-december-24-2026), every part played by us.
 
@@ -36,7 +36,7 @@ OpenFour asked [on X](https://x.com/OpenFour_dev/status/2134277912346186153): "C
 | Criterion | Weight | Where to look |
 | --- | --- | --- |
 | Privacy and threat model | 30% | [docs/privacy.md](docs/privacy.md): who sees what, what our demo gives away, how to count twice, how it can be misused, whom to trust |
-| Ecosystem fit | 25% | Three contracts of ours around OpenFour's own bonding curve, theirs stay unchanged. [The sources of our three](docs/evidence.md#openfour-december-22-2026) are public on Sourcify, exact matches. Binance's BABT stands for a person. The preset also ran [inside the official Core on a copy of the main network](openfour/MAINNET-FORK.md) with the addresses of real BABT holders |
+| Ecosystem fit | 25% | Three contracts of ours around OpenFour's own bonding curve, theirs stay unchanged. [The sources of our three](docs/evidence.md#openfour-december-22-2026) are public on Sourcify, exact matches. The proof verifier and the test card have none there. Binance's BABT stands for a person. The preset also ran [inside the official Core on a copy of the main network](openfour/MAINNET-FORK.md) with the addresses of real BABT holders |
 | Innovation | 20% | [What is new](#what-was-there-before-and-what-is-new), with prior work named |
 | Execution | 15% | [docs/tests.md](docs/tests.md): 41 tests inside OpenFour's own Core on a copy of the test network, 2 on the main network's. [Transactions](docs/evidence.md) |
 | User experience | 10% | https://nobosslab.com/headcount/live.html: two to three minutes, no wallet |
@@ -54,7 +54,7 @@ The proof is worth nothing if the network node sees one internet address join th
 | End-to-end on BNB Chain | 25% | https://nobosslab.com/headcount/flap.html and https://nobosslab.com/headcount/live.html: real launches, every request to the chain through the mixnet, and one sentence with the address you joined from and the one you buy from |
 | Use of the BNB stack | 20% | BNB Smart Chain, Binance's BABT, Flap, OpenFour, PancakeSwap |
 
-Not solved here: the demo's test wallet pays the fees of both wallets of a visitor, so there the chain connects them, [mixnet or not](docs/privacy.md#what-our-demo-gives-away). Two exits can belong to one operator, the page compares addresses only. Some exits never answer, the page then takes another one, three tries in all. And [some ways out stay open](docs/routing.md#3-bypass-check) to hostile code inside the page. We tried them and name them.
+Not solved here: the demo's test wallet pays for a visitor and three played people at the same moment, so there the chain leaves a guess among four, [mixnet or not](docs/privacy.md#what-our-demo-gives-away). Two exits can belong to one operator, the page compares addresses only. Some exits never answer, the page then takes another one, three tries in all. And [some ways out stay open](docs/routing.md#3-bypass-check) to hostile code inside the page. We tried them and name them.
 
 ## How it works
 
@@ -86,7 +86,7 @@ Semaphore, one person one vote by zero-knowledge proof, and BABT gates are all k
 
 [CipherRaise](https://github.com/anhquan075/cipherraise) can ask for a minimum number of wallets before a token starts. What we add:
 
-- **A number of people as the condition of the launch.** Not only a limit for each person, and not a number of wallets. It holds for the whole sale, not for its first minutes.
+- **A number of people as the condition of the launch.** Not only a limit for each person, and not a number of wallets. It holds for the whole sale, not for its first minutes. We are not alone with this: [Count the Backers](https://github.com/openai-lover/count-the-backers), published on December 25, asks for 15 different Semaphore credentials before Flap launches, and separates who pays from who counts. By its own words it ran on a local copy of the test network, with an invented list and no public token, and its page replays that run. Ours has launched through Flap's Portal on the public test network [since December 22](docs/evidence.md#flap-pool-launch-december-22-2026).
 - **A list without an administrator.** Whoever holds Binance's token joins by themselves. Nobody at our end decides who is a person.
 - **A paid answer to renewed identities.** Binance lets a user revoke a BABT and get a new one. Whoever removes the stale entry earns half of its deposit, the rest is burned, and the new one waits an hour.
 - **Two separate ways through the mixnet.** A proof is worth little if the node sees one address join and buy. Juice sends its requests through Nym's mixnet too, and refuses direct ones. Our pages open one tunnel for joining and another for buying, and never buy through the exit you joined by.
@@ -96,9 +96,10 @@ Not ours: Flap's interfaces and base contract (`src/flap/`, copied from their ex
 ## Real, played, not done
 
 - **Real on the test network:** contracts, proofs, transactions, the way through the mixnet.
-- **Played there:** Binance's part (a test card anybody can mint), the creator and three buyers of each visitor's launch. Their secrets are public in the code. In every launch so far all the wallets were ours.
+- **Played there:** Binance's part (a test card anybody can mint), the creator, whose secret is public in the code, and the three others who join and buy beside a visitor. The page makes these three new for each visit. In every launch we know of, all the people were played by us or by our page.
 - **Checked on copies of the main network only:** the real BABT contract with real holders' addresses, on Flap's Portal and in OpenFour's official Core. The holders took no part.
-- **Given away there:** one test wallet of ours pays the fees of both wallets of a visitor, about a minute apart. So in the demo everybody can connect the two on the chain, although the proof does not. [What to do in earnest](docs/privacy.md#what-our-demo-gives-away).
+- **Given away there:** one test wallet of ours pays all the fees, so everybody can see which four people came together. Which of the four is the visitor is a guess, right once in four. [What to do in earnest](docs/privacy.md#what-our-demo-gives-away).
+- **Sources on Sourcify:** the list, the Flap factory and launcher, our three OpenFour modules. **Not there:** the Semaphore verifier with its hash library, the test card, and our copy of OpenFour's own contracts.
 - **Not done:** no outside audit, no launch with real money, no approval by Flap or OpenFour, no page where buyers pay from a wallet of their own. Nobody from outside has taken part that we know of.
 
 ## Tests
