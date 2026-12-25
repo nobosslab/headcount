@@ -23,7 +23,7 @@ One equal ticket for each person. The last one launches the token through Flap's
 | Criterion (no weights published) | Where to look |
 | --- | --- |
 | Flap Pool Launch integration | https://nobosslab.com/headcount/flap.html launches a token through the Portal while you watch, with links to its transactions and to Flap's page of that launch. https://nobosslab.com/headcount/create.html opens a launch with your own wallet. Contracts: [HeadcountLauncher.sol](src/HeadcountLauncher.sol), [HeadcountFactory.sol](src/HeadcountFactory.sol) |
-| Privacy design | [Who can see what](docs/privacy.md#who-can-see-what): the paying wallet is public, and the proof does not say who is behind it. In the demo four people join and pay at the same moment, one of them is you: try to find yourself. [What it still gives away](docs/privacy.md#what-our-demo-gives-away) |
+| Privacy design | [Who can see what](docs/privacy.md#who-can-see-what): the paying wallet is public, and the proof does not say who is behind it. In the demo four people join and pay at the same moment, one of them is you: try to find yourself. Or try it on [twelve finished launches](puzzle/README.md), whose answer opens by itself on January 8. [What it still gives away](docs/privacy.md#what-our-demo-gives-away) |
 | Originality and utility | [What is new](#what-was-there-before-and-what-is-new): the number of people is the condition of the launch |
 | Working prototype | The same page: join, try to pay twice, pay, launch. [Every step on chain](docs/evidence.md) |
 

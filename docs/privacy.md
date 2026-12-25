@@ -22,6 +22,8 @@ The last two columns are the same question. In earnest means that each wallet go
 ## What our demo gives away
 On `flap.html` and `live.html` you need no wallet and no money. For every visit the page makes three more people, with secrets that stay in your tab and are gone afterwards. All four do the same at the same moment: they join, and about a minute later they pay, both times in an order drawn by lot. One test wallet, [the tap](evidence.md#the-pages-gas-tap), pays all of them the same. The page shows you all eight transactions, says that three of the four are played, and asks you to find yourself. A blind guess is right once in four.
 
+Twelve finished launches are in [puzzle/](../puzzle/README.md): four joined, four paid, who is who? The answer is sealed until January 8, 2027, also for us, and a script counts the right pairs.
+
 We look at our own visits as an outsider would, with [script/outsider.ts](../script/outsider.ts): it collects everything the eight wallets sent and got. Payer, amounts, gas price, gas limits, number and order of the steps are the same for all four. What everybody can still find out:
 
 - **Who came together.** One wallet pays the fees of all eight wallets, and the two halves lie about a minute apart. So the four who joined and the four who paid are one visit, and the rest of the list does not hide you.
