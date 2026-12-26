@@ -17,7 +17,7 @@ Ten wallets can be one person. "100 buyers" is easy to fake when a buyer is just
 
 **Try it first.** Click the five-ticket check. We played all buyers on December 25. Your browser matches the launcher, five ticket numbers, distinct marks and a Flap Portal event between ticket five and launch. The optional live check asks a BNB Chain testnet node directly for chain ID 97 and the five receipts. The node sees your IP. This is a receipt check, not an independent verification of the chain. For the practice launch, try a second wallet and watch it get refused.
 
-**Check the checks.** Run `node --test script/receipts.test.ts` with Node 24 and `bun test script/seat.test.ts` after installing the dependencies. For the browser, serve the built site on localhost port 8080, install Playwright with Chromium, then run `node script/quick-check.mjs`. Only the practice launch and public reads run. Keep site data for real testnet tickets. Your share or refund needs the paying key saved by the same browser.
+[Run the browser and receipt tests](docs/tests.md#browser-and-receipt-tests).
 
 **Who it is for.** Creators who want to say "100 different people bought this" and be believed. Buyers who are tired of one person behind fifty wallets, and do not want their verified wallet tied to every token they buy.
 

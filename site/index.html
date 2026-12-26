@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Headcount: a token launch that counts people</title>
-<meta name="description" content="Ten wallets can be one person. Each list entry buys one seat. Try a second wallet and check all five receipts of a Flap test launch.">
+<title>Headcount: a token launch with one ticket per card</title>
+<meta name="description" content="Ten wallets can be one person. In this token launch one card buys one seat, from any wallet, and a zero-knowledge proof hides which card paid. Try a second wallet.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Headcount">
-<meta property="og:title" content="Headcount · One ticket per list entry">
-<meta property="og:description" content="Ten wallets can be one person. Each list entry buys one seat. Try a second wallet and check all five receipts of a Flap test launch.">
+<meta property="og:title" content="Headcount: a token launch with one ticket per card">
+<meta property="og:description" content="Ten wallets can be one person. In this token launch one card buys one seat, from any wallet, and a zero-knowledge proof hides which card paid. Try a second wallet.">
 <meta property="og:url" content="https://nobosslab.com/headcount/">
 <meta property="og:image" content="https://nobosslab.com/headcount/card.png">
 <meta property="og:image:width" content="1200">
@@ -36,7 +36,7 @@
 <body>
 <main>
 <h1>Ten wallets can be one person.</h1>
-<p class="lead">One entry on the list buys one seat. A fresh wallet cannot buy a second. Try it, then check the five tickets that launched a token on Flap.</p>
+<p class="lead">In this token launch one card buys one seat, however many wallets you have. A zero-knowledge proof hides which card is yours. Take a test card and try a second wallet: it is refused.</p>
 
 <section class="game" aria-label="Practice launch">
   <div class="seats" id="seats"></div>
@@ -65,15 +65,15 @@
 <h2>Take a real seat</h2>
 <p>On BNB Chain's public test network, with real transactions. Two to three minutes, no wallet needed.</p>
 <table>
-<tr><th><a href="flap.html">On Flap</a></th><td>One equal ticket and one equal share for each person. The fifth ticket starts the token through Flap's Pool Launch Portal. Too few people in time: every ticket goes back. <a href="https://testnet.flap.sh/launcher/0x5942322D32598f0fDeC50DC7b01FFEC8101eB6d1?chain=bnb-testnet" target="_blank" rel="noreferrer noopener">Our first launch</a> on Flap's site.</td></tr>
-<tr><th><a href="live.html">On OpenFour</a></th><td>OpenFour is Four.meme's launch kit. The token trades from the first purchase, and one person can buy at most one share. So it sells out only when enough different people have bought. Runs on our own copy of its contracts.</td></tr>
-<tr><th><a href="create.html">Your own launch</a></th><td>With your own wallet, on Flap. You say how many different people it takes, and get a link for them.</td></tr>
+<tr><th><a href="flap.html">On Flap</a></th><td>One equal ticket and one equal share per card. The fifth ticket starts the token through Flap's Pool Launch Portal. If too few tickets sell in time, buyers can take their money back. <a href="https://testnet.flap.sh/launcher/0x5942322D32598f0fDeC50DC7b01FFEC8101eB6d1?chain=bnb-testnet" target="_blank" rel="noreferrer noopener">Our first launch</a> on Flap's site.</td></tr>
+<tr><th><a href="live.html">On OpenFour</a></th><td>OpenFour is Four.meme's launch kit. The token trades from the first purchase, and each card can buy at most one share. It sells out only when enough different cards have bought. Runs on our own copy of its contracts.</td></tr>
+<tr><th><a href="create.html">Your own launch</a></th><td>With your own wallet, on Flap. You set the ticket count and get a link to share.</td></tr>
 <tr><th><a href="routing.html">Your address</a></th><td>Taking a seat runs through Nym's mixnet. Test in your own browser who learns your internet address.</td></tr>
 <tr><th><a href="film.mp4">The film</a></th><td>Two and a quarter minutes: a visit on OpenFour, a launch on Flap, and what the demo gives away.</td></tr>
 </table>
 
 <h2>Why count people</h2>
-<p>A new wallet costs nothing, and one person can open a hundred in a minute. So a launch that needs "100 backers" is easy to fake when a backer is just an address. Asking everybody for their name would fix the count and end their privacy. Headcount counts people without asking who they are.</p>
+<p>A new wallet costs nothing, and one person can open a hundred in a minute. So a launch that needs "100 backers" is easy to fake when a backer is just an address. Asking everybody for their name would fix the count and end their privacy. Headcount gives each card one ticket and asks nobody for a name. That counts people as long as the issuer gives each person only one card.</p>
 
 <h2>How it works</h2>
 <p>On Flap. OpenFour has the same list and the same proof.</p>
@@ -81,7 +81,7 @@
 <tr><th>1. Join</th><td>Binance gives each verified user one token that cannot be sold or moved, the BABT. The wallet that holds it adds one entry to a public list, sealed at first, and leaves a small deposit. After an hour the entry opens and counts.</td></tr>
 <tr><th>2. Freeze</th><td>When a launch opens, its list is fixed. Nobody can join it after that. It must hold at least twice as many people as the launch needs.</td></tr>
 <tr><th>3. Back</th><td>The creator goes first, with their face showing. Everybody else pays one equal ticket from any wallet, with a proof that says "I am on the list and have not backed this launch". It does not say who.</td></tr>
-<tr><th>4. Launch</th><td>The last ticket creates the token on Flap and fills its trading pool in the same transaction. Too few people in time: every ticket goes back.</td></tr>
+<tr><th>4. Launch</th><td>The last ticket creates the token on Flap and fills its trading pool in the same transaction. If too few tickets sell in time, buyers can take their money back.</td></tr>
 </table>
 
 <h2>What stays hidden, and what does not</h2>
@@ -95,9 +95,9 @@
 </table>
 
 <h2>Questions</h2>
-<details><summary>Does a high number of people make a token good?</summary><p>No. It says that many different people bought, and nothing about what they bought.</p></details>
+<details><summary>Does selling many tickets make a token good?</summary><p>No. It says how many different cards bought, and nothing about what they bought.</p></details>
 <details><summary>Can someone renew their Binance token and count twice?</summary><p>Binance allows a user to revoke the token and get a new one. Everyone leaves a small deposit when joining, and whoever removes an entry whose token is gone earns half of it. The other half is burned, so a renewal is never free. The new entry has to wait an hour before it counts, so there is an hour to remove the old one. If nobody does, that person counts once more.</p></details>
-<details><summary>Can the creator back the launch many times?</summary><p>Not as one person. The creator has to take the first seat in public, and that uses up their only one. Try it above.</p></details>
+<details><summary>Can the creator back the launch many times?</summary><p>Not with one card. The creator has to take the first seat in public, and that uses up the card's only ticket. Try it above.</p></details>
 <details><summary>Who can change the contracts?</summary><p>On Flap, its Guardian account can upgrade the launcher, which Flap requires of every launch page. We hold no key to that. On OpenFour, its owner can pause a token and replace parts of running launches. Our test launch there runs on our own copy of OpenFour's contracts, so that owner is us.</p></details>
 <details><summary>Is it live?</summary><p>On BNB Chain's public test network, yes, since December 22, 2026: <a href="flap.html">on Flap's Portal</a> and <a href="live.html">on our own copy of OpenFour's contracts</a>. Not on the main network. There has been no outside audit and no launch with real money, and Flap and OpenFour have not approved it yet. No page of ours lets a buyer pay from a wallet of their own yet.</p></details>
 <details><summary>Can I open a launch of my own?</summary><p>Yes, on the test network: <a href="create.html">open your own launch</a>. You need a browser wallet and about 0.006 test BNB. <a href="https://testnet.flap.sh/create/launcher?chain=bnb-testnet&amp;factory=0x9b2Eef1071D99e05cEF361C4681CdEd11827aD6B" target="_blank" rel="noreferrer noopener">Flap's own form</a> shows the fields of our launcher but cannot send them, because the token's address has to be searched for first. Our page does that. The others join and pay through a link that you send them. The main network is not offered.</p></details>

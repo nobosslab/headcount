@@ -1,5 +1,9 @@
 # Running the tests
 
+## Browser and receipt tests
+
+Run `node --test script/receipts.test.ts` with Node 24 and `bun test script/seat.test.ts` after installing the dependencies. For the browser, serve the built site on localhost port 8080, install Playwright with Chromium, then run `node script/quick-check.mjs`. Only the practice launch and public reads run. Keep site data for real testnet tickets. Your share or refund needs the paying key saved by the same browser.
+
 ## What they run against
 "Copy" means a fork: the test loads the state of a public network and goes on from there on your computer. Nothing is sent. All proofs are real Semaphore proofs. All 119 passed on December 24, 2026, and 117 of them again in a fresh clone on December 25.
 

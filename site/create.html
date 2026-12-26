@@ -5,11 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' data: blob:">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Headcount: open your own launch on Flap</title>
-<meta name="description" content="Open a Flap Pool Launch that counts people, with your own wallet, on BNB's test network. It starts only when as many different people have paid as you ask for.">
+<meta name="description" content="Open a Flap Pool Launch with your own wallet on BNB's test network. You set how many tickets start the token, and each card can buy only one.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Headcount">
-<meta property="og:title" content="Open your own launch that counts people, not wallets">
-<meta property="og:description" content="Open a Flap Pool Launch that counts people, with your own wallet, on BNB's test network. It starts only when as many different people have paid as you ask for.">
+<meta property="og:title" content="Open your own token launch: one ticket per card">
+<meta property="og:description" content="Open a Flap Pool Launch with your own wallet on BNB's test network. You set how many tickets start the token, and each card can buy only one.">
 <meta property="og:url" content="https://nobosslab.com/headcount/create.html">
 <meta property="og:image" content="https://nobosslab.com/headcount/card.png">
 <meta property="og:image:width" content="1200">
@@ -40,13 +40,13 @@ form details{grid-column:1/-1;border:0;padding:0}
 <body>
 <main>
 <h1>Open your own launch.</h1>
-<p class="lead">You say how many different people must back your token. It starts when that many have paid one equal ticket each. If too few come in time, every ticket can be taken back. It runs on Flap, on BNB Chain's public test network, so nothing here costs real money.</p>
+<p class="lead">You say how many tickets it takes to start your token. Each card can buy one, all at the same price, and the last one starts the token. If too few come in time, every ticket can be taken back. It runs on Flap, on BNB Chain's public test network, so nothing here costs real money.</p>
 <section class="game">
   <div class="seats" id="seats"></div>
   <form id="form" hidden novalidate autocomplete="off">
     <label>Name of the token <input id="name" name="name" placeholder="Garden Club"><small id="name-note">Up to 64 plain letters.</small></label>
     <label>Symbol <input id="symbol" name="symbol" placeholder="GARDEN" autocapitalize="characters"><small id="symbol-note">Up to 16 plain letters.</small></label>
-    <label>How many different people <input id="people" name="people" inputmode="numeric" value="5"><small id="people-note"></small></label>
+    <label>How many tickets <input id="people" name="people" inputmode="numeric" value="5"><small id="people-note"></small></label>
     <label>Price of one ticket <span class="pair"><input id="ticket" name="ticket" inputmode="decimal" value="400"><select id="quote" name="quote" aria-label="Paid in"><option value="usd">test dollars</option><option value="bnb">test BNB</option></select></span><small id="ticket-note"></small></label>
     <label>The list stays open <select id="join" name="join"><option value="0">until somebody freezes it</option><option value="3600">for at least 1 hour</option><option value="86400">for at least 1 day</option><option value="259200">for at least 3 days</option><option value="604800">for at least 7 days</option><option value="2592000">for at least 30 days</option></select><small id="join-note">Your buyers must join before it is frozen. After the time you give here, you or anybody else can freeze it.</small></label>
     <label>Then people can pay for <select id="back" name="back"><option value="3600">1 hour</option><option value="86400">1 day</option><option value="259200" selected>3 days</option><option value="604800">7 days</option><option value="2592000">30 days</option></select><small id="back-note">The deadline. It starts when the list is frozen.</small></label>
@@ -64,7 +64,7 @@ form details{grid-column:1/-1;border:0;padding:0}
 <tr><th>1. Open</th><td>Flap wants a token address that ends in 7777. The page searches one, works out the address of your launch and shows both. Your wallet sends the rest to Flap's Portal. Flap takes 0.005 test BNB for it and does not give that back.</td></tr>
 <tr><th>2. Freeze</th><td>The list of people is fixed for your launch. Who is not on it by then cannot pay. It must hold twice as many people as you need. Your button, but anybody may press it.</td></tr>
 <tr><th>3. First ticket</th><td>Yours, in public. Only you can pay it, nobody can pay before it, and you have only this one. You need a place on the list for it, which the page gets you.</td></tr>
-<tr><th>4. The others</th><td id="others">You get a link for them. They join there before the freeze and pay after it, one ticket per person, until your number is reached or the time is over. They need no wallet: that page gives them test dollars and pays their fees.</td></tr>
+<tr><th>4. The others</th><td id="others">You get a link for them. They join there before the freeze and pay after it, one ticket per card, until your number is reached or the time is over. They need no wallet: that page gives them test dollars and pays their fees.</td></tr>
 <tr><th>5. The end</th><td>The last ticket makes the token and its trading pool by itself. Or the deadline passes, and every ticket can be taken back. The contract holds the money, you never do.</td></tr>
 </table>
 
