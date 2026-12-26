@@ -1,11 +1,12 @@
 # Headcount
 
-**A token launch that counts people, not wallets.** A zero-knowledge proof shows that every buyer is a different person, but not who. On Flap the token starts only when enough people have paid. On OpenFour it trades from the first purchase and sells out only then. Everybody can check the number.
+**One ticket per list entry, even with another wallet.** A zero-knowledge proof lets a buyer use one list entry once per launch. Counting people relies on card issuance. In the demo we issue test cards ourselves, with no identity check. On Flap the token starts only when enough people have paid. On OpenFour it trades from the first purchase and sells out only then. Everybody can check the number.
 
 Ten wallets can be one person. "100 buyers" is easy to fake when a buyer is just an address. Asking everybody for their name fixes that and ruins their privacy. Headcount takes a third way: each person proves "I am on the list of people and have no seat here yet", and the proof does not say which person it is.
 
 | | |
 | --- | --- |
+| **Check five tickets in seconds** | https://nobosslab.com/headcount/#receipt-check (saved receipts or a live check, no wallet) |
 | **Take a seat on Flap** | https://nobosslab.com/headcount/flap.html (test network, two to three minutes, no wallet) |
 | **Take a seat on OpenFour**, Four.meme's launch kit | https://nobosslab.com/headcount/live.html (the same, on our own copy of their contracts) |
 | **Open your own launch on Flap** | https://nobosslab.com/headcount/create.html (test network, with your own wallet and about 0.006 test BNB) |
@@ -13,6 +14,10 @@ Ten wallets can be one person. "100 buyers" is easy to fake when a buyer is just
 | Film, 2:18 | https://nobosslab.com/headcount/film.mp4 |
 | Practice launch in your browser | https://nobosslab.com/headcount (one minute, no transactions, works without the mixnet) |
 | Addresses and transactions | [docs/evidence.md](docs/evidence.md) |
+
+**Try it first.** Click the five-ticket check. We played all buyers on December 25. Your browser matches the launcher, five ticket numbers, distinct marks and a Flap Portal event between ticket five and launch. The optional live check asks a BNB Chain testnet node directly for chain ID 97 and the five receipts. The node sees your IP. This is a receipt check, not an independent verification of the chain. For the practice launch, try a second wallet and watch it get refused.
+
+**Check the checks.** Run `node --test script/receipts.test.ts` with Node 24 and `bun test script/seat.test.ts` after installing the dependencies. For the browser, serve the built site on localhost port 8080, install Playwright with Chromium, then run `node script/quick-check.mjs`. Only the practice launch and public reads run. Keep site data for real testnet tickets. Your share or refund needs the paying key saved by the same browser.
 
 **Who it is for.** Creators who want to say "100 different people bought this" and be believed. Buyers who are tired of one person behind fifty wallets, and do not want their verified wallet tied to every token they buy.
 

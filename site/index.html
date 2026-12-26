@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Headcount: a token launch that counts people</title>
-<meta name="description" content="Ten wallets can be one person. Headcount is a token launch that counts people: a zero-knowledge proof shows that every buyer is a different person, but not who.">
+<meta name="description" content="Ten wallets can be one person. Each list entry buys one seat. Try a second wallet and check all five receipts of a Flap test launch.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Headcount">
-<meta property="og:title" content="Headcount: a token launch that counts people, not wallets">
-<meta property="og:description" content="Ten wallets can be one person. Headcount is a token launch that counts people: a zero-knowledge proof shows that every buyer is a different person, but not who.">
+<meta property="og:title" content="Headcount · One ticket per list entry">
+<meta property="og:description" content="Ten wallets can be one person. Each list entry buys one seat. Try a second wallet and check all five receipts of a Flap test launch.">
 <meta property="og:url" content="https://nobosslab.com/headcount/">
 <meta property="og:image" content="https://nobosslab.com/headcount/card.png">
 <meta property="og:image:width" content="1200">
@@ -19,19 +19,40 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23e8502f'/><circle cx='11' cy='14' r='2' fill='%23fff'/><circle cx='21' cy='14' r='2' fill='%23fff'/><path d='M10 21q6 4 12 0' stroke='%23fff' stroke-width='2' fill='none'/></svg>">
 <link rel="stylesheet" href="style.css">
 <style>.say{min-height:0}.playing .say{min-height:5.6em}#real{margin-top:16px}#real p{margin:0 0 8px;font-size:16px;line-height:1.35;max-width:none}#real .row{gap:8px}#real a{font-size:16px}#start{font-size:17px;font-weight:600}
-@media (max-width:640px){#real{margin-top:14px}#real a{padding:14px 12px}}</style>
+@media (max-width:640px){#real{margin-top:14px}#real a{padding:14px 12px}}
+#receipt-check{border-block:1px solid var(--line);margin:8px 0 16px;padding:12px 0}
+#receipt-check summary{color:var(--red);font-weight:600;line-height:1.28}
+#real #receipt-check p{margin:12px 0}#real #ticket-proof a{padding:0}
+#real #receipt-check .notice{font-size:14px;color:var(--soft);margin-bottom:0}
+.tickets{padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;list-style:none}
+.tickets li{padding:8px 0;background:var(--paper);border-radius:8px;text-align:center}
+.tickets li a{display:block;color:var(--ink)}
+.tickets small{display:block;color:var(--soft);font-size:13px}
+.tickets .final{background:var(--green)}
+.tickets .final a,.tickets .final small{color:white}
+@media (max-width:500px){.tickets li a{font-size:15px!important}.tickets small{font-size:11px}}
+</style>
 </head>
 <body>
 <main>
 <h1>Ten wallets can be one person.</h1>
-<p class="lead">Headcount is a token launch that counts people and keeps their privacy. A zero-knowledge proof shows that every buyer is a different person, but not who.</p>
+<p class="lead">One entry on the list buys one seat. A fresh wallet cannot buy a second. Try it, then check the five tickets that launched a token on Flap.</p>
 
 <section class="game" aria-label="Practice launch">
   <div class="seats" id="seats"></div>
-  <p class="say" id="say" aria-live="polite">Take a seat in a practice launch. It needs five people. No wallet, no money, about a minute.</p>
+  <p class="say" id="say" aria-live="polite">Take a seat in a practice launch. It needs five list entries. No wallet, no money, about a minute.</p>
   <div class="row" id="buttons"><button id="start">Start the practice launch</button></div>
   <div id="real">
-    <p>Or a real one, on BNB Chain's test network and through Nym's mixnet:</p>
+    <details id="receipt-check">
+      <summary>Check five tickets from a finished launch</summary>
+      <p>BNB Chain test network · December 25, 2026. We played all five buyers using test cards. This checks distinct list entries. It cannot count people behind the cards.</p>
+      <ol id="ticket-links" class="tickets"></ol>
+      <p id="ticket-result" role="status"></p>
+      <p id="ticket-proof"></p>
+      <button id="read-node" type="button" class="quiet">Check live with BNB Chain</button>
+      <p class="notice">This optional check goes directly to bsc-testnet.bnbchain.org. It sees your IP and these five public transaction IDs. No wallet, signature or mixnet.</p>
+    </details>
+    <p>Or join a launch on the test network through Nym’s mixnet:</p>
     <div class="row"><a class="button" href="flap.html">On Flap</a><a class="button" href="live.html">On Four.meme's OpenFour</a></div>
   </div>
   <div class="two">
@@ -39,7 +60,7 @@
     <div><h3>What only you know</h3><ul id="secret"><li>Nothing yet.</li></ul></div>
   </div>
 </section>
-<p style="margin-top:12px;color:var(--soft);font-size:15px">The page copies BNB Chain's test network into your browser and runs our contracts there with Flap's real launch portal. The proofs are real, and your secret stays in this page. The page plays the other people, and Binance.</p>
+<p style="margin-top:12px;color:var(--soft);font-size:15px">The page copies BNB Chain's test network into your browser and runs our contracts there with Flap's real launch portal. The practice run reads public data directly from a chain node. The proofs are real. Your secret stays here. We simulate Binance cards and the other people.</p>
 
 <h2>Take a real seat</h2>
 <p>On BNB Chain's public test network, with real transactions. Two to three minutes, no wallet needed.</p>
@@ -67,10 +88,10 @@
 <table>
 <tr><td class="yes">Hidden</td><td>The proof does not say which person on the list paid which ticket, or which launches a person backs.</td></tr>
 <tr><td class="no">Visible</td><td>Who is on the list. Which wallet paid, when, and which wallet gets the tokens.</td></tr>
-<tr><td class="yes">Closed</td><td>The network node would see one address join and pay. Our test launches send both through Nym's mixnet, each on its own way.</td></tr>
+<tr><td class="yes">Closed</td><td>The buyer pages route joining and paying through different Nym exits. The practice run, receipt check and creator page use direct connections.</td></tr>
 <tr><td class="no">Your part</td><td>If you fund the paying wallet from your BABT wallet, everyone can connect the two. The same if one wallet pays the fees of both, or if you join and pay within the same minutes.</td></tr>
 <tr><td class="no">Our demo</td><td>You are one of four. The page plays the three others, who join and pay when you do. One test wallet pays all the fees, so everybody sees that the four belong together, and one guess in four finds you. In earnest, leave a day between joining and paying and fill each wallet from a different place.</td></tr>
-<tr><td class="no">Not solved</td><td>A verified account can be bought or rented. A short list hides little: if ten people could have paid a ticket, one guess in ten is right.</td></tr>
+<tr><td class="no">Not solved</td><td>The contract counts distinct entries. A verified account can be bought or rented. A short list hides little: if ten people could have paid a ticket, one guess in ten is right.</td></tr>
 </table>
 
 <h2>Questions</h2>

@@ -58,7 +58,10 @@ export async function startRound(warm?: Warm, step: (text: string) => void = () 
     /** One ticket from person i for any wallet. Throws an error with .reason when the contract refuses. */
     async back(i: number, wallet = people[i]!.wallet) {
       const p = people[i]!, isCreator = i === 0 && wallet === creator;
-      const proof = await generateProof(p.id, group, BigInt(wallet), BigInt(launcher), group.depth);
+      // The browser uses our own files. CLI exercises still use the SDK cache.
+      const files = typeof location === "undefined" ? undefined : new URL("snark", location.href).href;
+      const own = files ? { wasm: `${files}/semaphore-${group.depth}.wasm`, zkey: `${files}/semaphore-${group.depth}.zkey` } : undefined;
+      const proof = await generateProof(p.id, group, BigInt(wallet), BigInt(launcher), group.depth, own);
       const args = [BigInt(proof.nullifier), proof.points.map(BigInt)];
       const r = await chain.write(wallet, launcher, LAU.abi, isCreator ? "backAsCreator" : "back", isCreator ? args : [wallet, ...args], TICKET);
       return { nullifier: proof.nullifier, gas: r.gas };

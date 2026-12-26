@@ -80,3 +80,63 @@ $("start").onclick = () => {
     choose("Try again").then(() => location.reload());
   });
 };
+
+// A read-only second route through the first minute. The archive makes no request to a node.
+import { checkTickets, readTickets } from "./receipts.ts";
+import archive from "./flap-receipts.json" with { type: "json" };
+
+const { record, receipts } = archive;
+const output = $("ticket-result");
+const refresh = $("read-node") as HTMLButtonElement;
+const explorer = (what: "address" | "tx", value: string, label: string) => {
+  const link = document.createElement("a");
+  link.href = "https://testnet.bscscan.com/" + what + "/" + value;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = label;
+  return link;
+};
+function checked(data: Parameters<typeof checkTickets>[1], source: string) {
+  const result = checkTickets(record, data);
+  $("ticket-links").replaceChildren(...record.tickets.map(({ hash }, i) => {
+    const li = document.createElement("li"), tag = document.createElement("small");
+    tag.textContent = i === 4 ? "launch" : i === 0 ? "creator" : "ticket";
+    if (i === 4) li.className = "final";
+    li.append(explorer("tx", hash, "#" + (i + 1)), tag);
+    return li;
+  }));
+  output.className = "yes";
+  output.textContent = source + " · " + result.marks + " distinct marks. Ticket 5 and the launch share block " +
+    result.block.toLocaleString("en") + " and the same transaction.";
+  $("ticket-proof").replaceChildren("Flap’s Portal logged the ", explorer("address", record.token, "token"),
+    " between the last ticket and the launch. The ", explorer("address", record.launcher, "launcher"),
+    " reported ", (result.quote / 10n ** 18n).toLocaleString("en"), " test dollars for the ", explorer("address", result.pool, "pool"), ".");
+}
+$("receipt-check").addEventListener("toggle", () => {
+  if (output.textContent) return;
+  try { checked(receipts, "Saved receipts"); }
+  catch { output.textContent = "The saved receipts did not pass. Try the live check."; }
+});
+refresh.onclick = async () => {
+  refresh.disabled = true;
+  output.className = "";
+  output.textContent = "Reading all five transaction receipts from BNB Chain…";
+  try {
+    const rows = await readTickets(record);
+    try { checked(rows, "Checked live · testnet 97"); }
+    catch {
+      output.className = "no";
+      output.textContent = "The node’s receipts do not match this launch. Check the transaction links.";
+      $("ticket-proof").replaceChildren();
+    }
+  } catch {
+    output.className = "no";
+    output.textContent = "Could not read all five receipts live. The links above come from our saved run.";
+  } finally { refresh.disabled = false; }
+};
+
+const visitReceipts = () => {
+  if (location.hash === "#receipt-check") ($("receipt-check") as HTMLDetailsElement).open = true;
+};
+window.addEventListener("hashchange", visitReceipts);
+visitReceipts();
