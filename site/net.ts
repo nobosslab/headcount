@@ -138,12 +138,12 @@ export const forget = () => sessionStorage.removeItem(TRIES);
 /** For pages: a tunnel whose exit answers, and not the one to AVOID. Returns the address of the exit. The library picks an
  *  exit by chance, some never answer, and it can start only one tunnel per page load. So a silent exit or the wrong one costs
  *  a reload, and the page goes on by itself where it was. */
-export async function openWay(avoid?: string) {
+export async function openWay(avoid?: string | string[]) {
   await openTunnel();
   let why: Why = "silent", stop: Error;
   try {
     const [exit] = await Promise.all([exitAddress(), probe()]);
-    if (exit !== avoid) { forget(); return exit; }
+    if (Array.isArray(avoid) ? !avoid.includes(exit) : exit !== avoid) { forget(); return exit; }
     why = "same";
     stop = Object.assign(Error(`The mixnet led out at ${exit} again`), { same: exit });
   } catch (e) { stop = Object.assign(e as Error, { tunnel: true }); }
@@ -155,3 +155,16 @@ export async function openWay(avoid?: string) {
 export const another = () => `${tried?.why === "same" ? "The mixnet led out at the same address as when you joined." : "That way out of the mixnet did not answer."} Trying another one, ${again + 1} of ${MOST}…`;
 /** For viem. The retries are above, not here. */
 export const mixnet = (): Transport => custom({ request: ({ method, params }: { method: string; params?: unknown[] }) => ask(method, params) }, { retryCount: 0 });
+
+/** A full testnet transaction pool can clear within a few blocks. For the own-wallet page only,
+ * repeat the very same signed bytes through the current tunnel up to three times. No new nonce or fee. */
+export async function buyerRequest({ method, params }: { method: string; params?: unknown[] }, delay = 2000) {
+  for (let i = 0; ; i++) {
+    try { return await ask(method, params); }
+    catch (e: any) {
+      if (method !== "eth_sendRawTransaction" || !/txpool is full/i.test(e.message) || i === 3) throw e;
+      await new Promise((done) => setTimeout(done, delay * (1 + i)));
+    }
+  }
+}
+export const buyerMixnet = (): Transport => custom({ request: (r: { method: string; params?: unknown[] }) => buyerRequest(r) }, { retryCount: 0 });

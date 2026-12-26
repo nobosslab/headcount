@@ -20,7 +20,7 @@ export const WAYS = `You can still watch <a href="film.mp4">the film of a whole 
 
 /** Opens a way through the mixnet and returns the address of its exit, never the one to AVOID. When an exit was given up the
  *  page has loaded again, so it says so and offers something else. */
-export const way = (text: string, avoid?: string) => { say(again ? `${another()} ${WAYS}` : text); return openWay(avoid); };
+export const way = (text: string, avoid?: string | string[]) => { say(again ? `${another()} ${WAYS}` : text); return openWay(avoid); };
 /** One sentence with both addresses, measured through both tunnels. */
 export const places = (kept: { exit: string }, exit: string) => `You joined from <code>${kept.exit}</code> and buy from <code>${exit}</code>, two different exits of the mixnet.`;
 

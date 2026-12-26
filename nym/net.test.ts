@@ -109,3 +109,19 @@ test("of the visitor's own address only the first half is shown", () => {
   expect(net.cut("203.0.113.77")).toBe("203.0.…");
   expect(net.cut("2001:db8:1:2::5")).toBe("2001:db8:…");
 });
+
+test("a full test pool retries identical buyer bytes through Nym, bounded and only on a send", async () => {
+  sent.length = 0;
+  const seen: any[] = [];
+  reply = (b) => {
+    seen.push(b.params);
+    return seen.length === 2 ? { id: b.id, result: "ok" } : { id: b.id, error: { message: "txpool is full" } };
+  };
+  const request = { method: "eth_sendRawTransaction", params: ["0x0123"] };
+  expect(await net.buyerRequest(request, 0)).toBe("ok");
+  expect(seen).toEqual([request.params, request.params]);
+  await expect(net.buyerRequest(request, 0)).rejects.toThrow("txpool is full");
+  expect(sent.length).toBe(6);
+  await expect(net.buyerRequest({ method: "eth_chainId" }, 0)).rejects.toThrow("txpool is full");
+  expect(sent).toEqual(Array(7).fill(net.RPC));
+});

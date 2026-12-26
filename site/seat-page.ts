@@ -43,6 +43,8 @@ function listed(me: Kept) {
 
 async function start(): Promise<unknown> {
   if (launcher === "0x") { say(`This page needs the link of a launch. Ask its creator for it. ${DEMO}`); await choose("Open a launch of my own"); location.href = "create.html"; return; }
+  ($("buyer") as HTMLAnchorElement).href = "buyer.html#" + launcher;
+  $("personal").hidden = false;
   let mine = stored();
   // All launches share one storage record. Take its lock before reading it for an update. Keep it through
   // the receipt, never through a reload or a button press. A second click must not queue a later payment.

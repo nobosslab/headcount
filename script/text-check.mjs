@@ -18,9 +18,10 @@ const files = ["script/card.mjs", ...docs.flatMap((d) => (d.endsWith(".md") ? [d
 for (const f of files) { const hit = readFileSync(join(root, f), "utf8").split("\n").findIndex((l) => FALSE.test(l)); must(hit < 0, `${f} claims nothing the demo breaks`, `line ${hit + 1}`); }
 
 const NEEDS = {
-  "index.html": ["zero-knowledge proof", "You are one of four. The page plays the three others", "so everybody sees that the four belong together, and one guess in four finds you", "our own copy of OpenFour's contracts, so that owner is us", "The token trades from the first purchase", "pay from a wallet of their own yet"],
+  "index.html": ["zero-knowledge proof", "You are one of four. The page plays the three others", "so everybody sees that the four belong together, and one guess in four finds you", "our own copy of OpenFour's contracts, so that owner is us", "The token trades from the first purchase", "Sign offline and cover your own fees"],
   "flap.html": ["Three people played by this page do the same at the same moment", "one test wallet of ours pays all the fees. So everybody sees that the four belong together, and one guess in four finds you", "leave a day between", "Flap has not approved the launcher yet, and nobody outside has audited it"],
   "live.html": ["How it sits on OpenFour", "our own copy of OpenFour", "Their owner is the account that deployed them, which is ours", "OpenFour has not approved the preset, and nobody outside has audited it", "Three people played by this page do the same at the same moment", "one test wallet of ours pays all the fees. So everybody sees that the four belong together, and one guess in four finds you", "leave a day between"],
+  "buyer.html": ["Never put a key into this page", "Your self-funded transaction will stand out", "Your browser knows both wallets"],
   "seat.html": ["One test wallet of ours pays the fees of both your wallets", "The proof does not say that both are yours".slice(4)],
   "create.html": ["nobody outside has audited it"],
   "routing.html": ["one guess in four finds you, mixnet or not"],
@@ -56,8 +57,8 @@ try {
       if (name !== "index.html") continue;
       const first = await page.evaluate(() => {
         const inside = (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.width > 0; }, lead = document.querySelector(".lead");
-        return { lead: inside(lead) && /privacy/.test(lead.innerText) && /zero-knowledge/.test(lead.innerText), start: inside(document.getElementById("start")), real: [...document.querySelectorAll("#real a")].map((a) => [a.getAttribute("href"), inside(a), Math.round(a.getBoundingClientRect().height)]),
-          start_red: getComputedStyle(document.getElementById("start")).backgroundColor !== getComputedStyle(document.querySelector("#real a")).backgroundColor, stools: [...document.querySelectorAll(".seat span")].map((s) => s.innerText) };
+        return { lead: inside(lead) && /hides which card/.test(lead.innerText) && /zero-knowledge/.test(lead.innerText), start: inside(document.getElementById("start")), real: [...document.querySelectorAll("#real a.button")].map((a) => [a.getAttribute("href"), inside(a), Math.round(a.getBoundingClientRect().height)]),
+          start_red: getComputedStyle(document.getElementById("start")).backgroundColor !== getComputedStyle(document.querySelector("#real a.button")).backgroundColor, stools: [...document.querySelectorAll(".seat span")].map((s) => s.innerText) };
       });
       must(first.lead, `${at}: privacy and zero-knowledge stand on the first screen`); must(first.start && first.start_red, `${at}: so does the practice launch, and it is the main button`);
       must(first.real.length === 2 && first.real.every(([href, there, high]) => /^(flap|live)\.html$/.test(href) && there && high >= 40), `${at}: and both real launches, as buttons`, JSON.stringify(first.real));

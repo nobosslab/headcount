@@ -171,7 +171,7 @@ ${Object.values(COMPARED).map((f) => flow(f, "Only when you press the button in 
 | \`${node}\` | clearnet | The practice launch copies the test network into the browser. If a name server blocks this address, as Quad9 and AdGuard do, the page asks \`bsc-testnet.bnbchain.org\`, then \`bsc-testnet.drpc.org\`. It sends no transaction and has nothing to do with the list. It works without the mixnet on purpose |
 | \`bsc-testnet.bnbchain.org\` | clearnet | The front page opens saved receipts locally. The optional live check sends five transaction hashes and a chain ID request to this node. It sees your IP. |
 
-None of our pages loads fonts, analytics, wallet connectors or files from others. In \`seat.html\` a buyer has three page loads and three tunnels: look at the launch, join, look again and pay. The exit for joining is never the one of the two others. It runs the same network code as the two launches measured below and was not measured for this report. Links to the block explorer and to Flap's site open only when you click them, directly and in a new tab: BscScan or Flap then sees your address and what you look at. Use them from Tor or the Nym VPN if that matters.
+The [buyer with their own test wallets](buyer.md) uses the same browser transport. The buyer downloads a self-contained signer directly from the site and opens that file offline. The measurements below predate that feature. The app loads its own proof files and no external fonts, analytics or wallet connectors. In \`seat.html\` a buyer has three page loads and three tunnels: look at the launch, join, look again and pay. The exit for joining is never the one of the two others. It runs the same network code as the two launches measured below and was not measured for this report. Links to the block explorer and to Flap's site open only when you click them, directly and in a new tab: BscScan or Flap then sees your address and what you look at. Use them from Tor or the Nym VPN if that matters.
 
 **Name lookups.** Before a tunnel stands, the device asks its own name server for two Nym hosts: the list of nodes and the entry gateway. Your internet provider can see that. These are all the names the system was asked for:
 
@@ -263,7 +263,7 @@ ${full.map((v) => `| ${at(v.date)} | ${title[v.page] ?? v.page} | ${v.seconds} |
 ## What the mixnet does not hide
 - **Time.** Joining and buying within minutes can be matched by the clock. The test pages do that for the sake of the test, with four people at the same moment. In earnest, leave a day between them.
 - **Money.** Coins sent from the verified wallet to the buying wallet connect the two on the chain. So does one payer for both. The demo's test wallet pays for a visitor and three played people at the same moment, so there the chain leaves a guess among four, mixnet or not. See [privacy.md](privacy.md#what-our-demo-gives-away).
-- **Wallet programs.** A browser wallet sends its transactions itself, past the page. The launch pages sign with throwaway keys. \`create.html\` uses the creator's wallet and hides nothing.
+- **Wallet programs.** A browser wallet sends its transactions itself, past the page. The wallet-free launch pages sign with throwaway keys. [Bring two test wallets](buyer.md) to sign offline instead. \`create.html\` uses the creator's wallet and hides nothing.
 - **That you use Nym.** The gateway, the list of nodes and your internet provider see your address and that you use Nym.
 
 ## Where the numbers come from

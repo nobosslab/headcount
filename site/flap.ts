@@ -38,8 +38,8 @@ export const configData = (c: Config) => encodeAbiParameters(CONFIG, [c]);
 export type Finished = { launcher: Hex; token: Hex; time: number; onList: number; tickets: { wallet: Hex; hash: Hex }[] };
 type Launch = { launcher: Hex; group: Group; hash: Hex; onList: number };
 
-export function flap(place: Place, transport: Transport, poll = 1500, files?: string) {
-  const game = live(place, transport, poll, files), { pub, read, post, settled, change, dollars, nap } = game;
+export function flap(place: Place, transport: Transport, poll = 1500, files?: string, confirmSetup = false) {
+  const game = live(place, transport, poll, files, confirmSetup), { pub, read, post, settled, change, dollars, nap } = game;
   const events = (eventName: string, logs: any) => parseEventLogs({ abi: launcherAbi, eventName: eventName as any, logs }) as any[];
   return {
     ...game,
@@ -55,11 +55,11 @@ export function flap(place: Place, transport: Transport, poll = 1500, files?: st
         change([creator.address, "flapCreator"], ...buyers.map((b) => [b.address, "lastTicket"] as [Hex, "lastTicket"])),
       ]);
       const data = configData({ name: "Headcount Test", symbol: "HEADS", meta: "", salt, quoteToken: USD, people: BigInt(PEOPLE), ticket: TICKET, joinSeconds: 0n, backSeconds: 3600n });
-      const [made, froze] = await Promise.all([
-        post(creator, PORTAL, portalAbi, "newLauncher", [place.factory, data], 800_000n, fee).then((h) => settled(h, "newLauncher")),
-        post(creator, launcher, launcherAbi, "open", [], 250_000n).then((h) => settled(h, "open")),
-        dollars(creator, launcher, TICKET), ...buyers.map((b) => dollars(b, launcher, TICKET)),
-      ]) as [any, any];
+      const create = post(creator, PORTAL, portalAbi, "newLauncher", [place.factory, data], 800_000n, fee).then((h) => settled(h, "newLauncher"));
+      if (confirmSetup) await create;
+      const freeze = post(creator, launcher, launcherAbi, "open", [], 250_000n).then((h) => settled(h, "open"));
+      if (confirmSetup) await freeze;
+      const [made, froze] = await Promise.all([create, freeze, dollars(creator, launcher, TICKET), ...buyers.map((b) => dollars(b, launcher, TICKET))]);
       const [opened] = events("Opened", froze.logs);
       if (!opened) throw Error("Flap's Portal did not create the launch");
       for (let i = 0; i < 4; i++) {

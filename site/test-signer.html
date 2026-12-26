@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Headcount · Offline test signer</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{max-width:680px;margin:40px auto;padding:0 20px;color:#1f2330;background:#f6f1e7;font:17px/1.5 system-ui,sans-serif}
+h1,h2{font-family:Georgia,serif;line-height:1.04}h1{font-size:44px;margin:0}h2{font-size:24px;margin-top:1.6em}
+button{color:white;background:#236344;border:none;border-radius:8px;font:inherit;padding:9px 14px;cursor:pointer}
+input{max-width:100%;margin-bottom:1em}output,pre,textarea{display:block;width:100%;word-break:break-word;white-space:pre-wrap;background:#fffdf8;border:1px solid #d9cfbd;border-radius:8px;font:15px/1.45 monospace;padding:.75em;margin:10px 0}
+output:empty,pre:empty,[hidden]{display:none}#error{color:#a1270c;font-weight:600}small{display:block}
+</style>
+</head>
+<body>
+<h1>Offline test signer</h1>
+<p>Headcount · BNB Chain testnet 97</p>
+<p id="error" role="alert">Download this file first. Open your copy offline in a separate window.</p>
+<main id="panel" hidden>
+<p><strong>Use disposable test keys only.</strong> Never choose a key you use for real funds or another network. This file works without a connection. Check its source before use.</p>
+<h2>1. Choose one test key</h2>
+<p>Use a plain file containing a 0x-prefixed 32-byte test key. Or make a new one and save the file. It is unencrypted. Keep it private.</p>
+<input type="file" id="key" aria-label="Load disposable test key">
+<button id="new">Make and save a test key</button>
+<output id="account" aria-live="polite"></output>
+<h2>2. Review a request from the buyer page</h2>
+<label for="request">Paste the request here. Match the launch and amounts yourself. This signer cannot check the chain.</label>
+<textarea rows="3" id="request" autocomplete="off" spellcheck="false"></textarea>
+<pre id="preview"></pre>
+<button id="sign" hidden>Sign these transactions</button>
+<div id="done" hidden>
+<h2>3. Return only this reply</h2>
+<label for="reply">Anyone with this reply can submit the signed transactions. Take it back to the buyer page.</label>
+<textarea rows="4" readonly id="reply" spellcheck="false"></textarea>
+<button id="copy">Select reply</button>
+</div>
+</main>
+<script>/* OFFLINE_BUNDLE */</script>
+</body>
+</html>

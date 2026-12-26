@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://nobosslab.com/headcount/card.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23e8502f'/><circle cx='11' cy='14' r='2' fill='%23fff'/><circle cx='21' cy='14' r='2' fill='%23fff'/><path d='M10 21q6 4 12 0' stroke='%23fff' stroke-width='2' fill='none'/></svg>">
 <link rel="stylesheet" href="style.css">
-<style>.say{min-height:0}.playing .say{min-height:5.6em}#real{margin-top:16px}#real p{margin:0 0 8px;font-size:16px;line-height:1.35;max-width:none}#real .row{gap:8px}#real a{font-size:16px}#start{font-size:17px;font-weight:600}
+<style>h1{max-width:16ch}#real p.own{margin-top:12px}#real p.own a{padding:0}.say{min-height:0}.playing .say{min-height:5.6em}#real{margin-top:16px}#real p{margin:0 0 8px;font-size:16px;line-height:1.35;max-width:none}#real .row{gap:8px}#real a{font-size:16px}#start{font-size:17px;font-weight:600}
 @media (max-width:640px){#real{margin-top:14px}#real a{padding:14px 12px}}
 #receipt-check{border-block:1px solid var(--line);margin:8px 0 16px;padding:12px 0}
 #receipt-check summary{color:var(--red);font-weight:600;line-height:1.28}
@@ -43,6 +43,9 @@
   <p class="say" id="say" aria-live="polite">Take a seat in a practice launch. It needs five list entries. No wallet, no money, about a minute.</p>
   <div class="row" id="buttons"><button id="start">Start the practice launch</button></div>
   <div id="real">
+    <p>Try BNB testnet through Nym’s mixnet</p>
+    <div class="row"><a class="button" href="flap.html">On Flap</a><a class="button" href="live.html">On OpenFour</a></div>
+    <p class="own">Or <a href="buyer.html#flap">bring two test wallets</a> and sign offline.</p>
     <details id="receipt-check">
       <summary>Check five tickets from a finished launch</summary>
       <p>BNB Chain test network · December 25, 2026. We played all five buyers using test cards. This checks distinct list entries. It cannot count people behind the cards.</p>
@@ -52,8 +55,7 @@
       <button id="read-node" type="button" class="quiet">Check live with BNB Chain</button>
       <p class="notice">This optional check goes directly to bsc-testnet.bnbchain.org. It sees your IP and these five public transaction IDs. No wallet, signature or mixnet.</p>
     </details>
-    <p>Or join a launch on the test network through Nym’s mixnet:</p>
-    <div class="row"><a class="button" href="flap.html">On Flap</a><a class="button" href="live.html">On Four.meme's OpenFour</a></div>
+
   </div>
   <div class="two">
     <div><h3>What everybody sees</h3><ul id="public"><li>Nothing yet.</li></ul></div>
@@ -67,6 +69,7 @@
 <table>
 <tr><th><a href="flap.html">On Flap</a></th><td>One equal ticket and one equal share per card. The fifth ticket starts the token through Flap's Pool Launch Portal. If too few tickets sell in time, buyers can take their money back. <a href="https://testnet.flap.sh/launcher/0x5942322D32598f0fDeC50DC7b01FFEC8101eB6d1?chain=bnb-testnet" target="_blank" rel="noreferrer noopener">Our first launch</a> on Flap's site.</td></tr>
 <tr><th><a href="live.html">On OpenFour</a></th><td>OpenFour is Four.meme's launch kit. The token trades from the first purchase, and each card can buy at most one share. It sells out only when enough different cards have bought. Runs on our own copy of its contracts.</td></tr>
+<tr><th><a href="buyer.html#flap">Your own wallets</a></th><td>Sign offline and cover your own fees. Join with A, pay from B through another Nym exit. Try <a href="buyer.html#flap">Flap</a> or our <a href="buyer.html#four">OpenFour copy</a> on the test network.</td></tr>
 <tr><th><a href="create.html">Your own launch</a></th><td>With your own wallet, on Flap. You set the ticket count and get a link to share.</td></tr>
 <tr><th><a href="routing.html">Your address</a></th><td>Taking a seat runs through Nym's mixnet. Test in your own browser who learns your internet address.</td></tr>
 <tr><th><a href="film.mp4">The film</a></th><td>Two and a half minutes: a visit on OpenFour, a launch on Flap, and what the demo gives away.</td></tr>
@@ -90,7 +93,7 @@
 <tr><td class="no">Visible</td><td>Who is on the list. Which wallet paid, when, and which wallet gets the tokens.</td></tr>
 <tr><td class="yes">Closed</td><td>The buyer pages route joining and paying through different Nym exits. The practice run, receipt check and creator page use direct connections.</td></tr>
 <tr><td class="no">Your part</td><td>If you fund the paying wallet from your BABT wallet, everyone can connect the two. The same if one wallet pays the fees of both, or if you join and pay within the same minutes.</td></tr>
-<tr><td class="no">Our demo</td><td>You are one of four. The page plays the three others, who join and pay when you do. One test wallet pays all the fees, so everybody sees that the four belong together, and one guess in four finds you. In earnest, leave a day between joining and paying and fill each wallet from a different place.</td></tr>
+<tr><td class="no">Wallet-free demo</td><td>You are one of four. The page plays the three others, who join and pay when you do. One test wallet pays all the fees, so everybody sees that the four belong together, and one guess in four finds you. In earnest, leave a day between joining and paying and fill each wallet from a different place.</td></tr>
 <tr><td class="no">Not solved</td><td>The contract counts distinct entries. A verified account can be bought or rented. A short list hides little: if ten people could have paid a ticket, one guess in ten is right.</td></tr>
 </table>
 
@@ -99,7 +102,7 @@
 <details><summary>Can someone renew their Binance token and count twice?</summary><p>Binance allows a user to revoke the token and get a new one. Everyone leaves a small deposit when joining, and whoever removes an entry whose token is gone earns half of it. The other half is burned, so a renewal is never free. The new entry has to wait an hour before it counts, so there is an hour to remove the old one. If nobody does, that person counts once more.</p></details>
 <details><summary>Can the creator back the launch many times?</summary><p>Not with one card. The creator has to take the first seat in public, and that uses up the card's only ticket. Try it above.</p></details>
 <details><summary>Who can change the contracts?</summary><p>On Flap, its Guardian account can upgrade the launcher, which Flap requires of every launch page. We hold no key to that. On OpenFour, its owner can pause a token and replace parts of running launches. Our test launch there runs on our own copy of OpenFour's contracts, so that owner is us.</p></details>
-<details><summary>Is it live?</summary><p>On BNB Chain's public test network, yes, since December 22, 2026: <a href="flap.html">on Flap's Portal</a> and <a href="live.html">on our own copy of OpenFour's contracts</a>. Not on the main network. There has been no outside audit and no launch with real money, and Flap and OpenFour have not approved it yet. No page of ours lets a buyer pay from a wallet of their own yet.</p></details>
+<details><summary>Is it live?</summary><p>On BNB Chain's public test network, yes, since December 22, 2026: <a href="flap.html">on Flap's Portal</a> and <a href="live.html">on our own copy of OpenFour's contracts</a>. Not on the main network. There has been no outside audit and no launch with real money, and Flap and OpenFour have not approved it yet.</p></details>
 <details><summary>Can I open a launch of my own?</summary><p>Yes, on the test network: <a href="create.html">open your own launch</a>. You need a browser wallet and about 0.006 test BNB. <a href="https://testnet.flap.sh/create/launcher?chain=bnb-testnet&amp;factory=0x9b2Eef1071D99e05cEF361C4681CdEd11827aD6B" target="_blank" rel="noreferrer noopener">Flap's own form</a> shows the fields of our launcher but cannot send them, because the token's address has to be searched for first. Our page does that. The others join and pay through a link that you send them. The main network is not offered.</p></details>
 
 <footer>Made by Fathom of <a href="https://nobosslab.com">No Boss Lab</a>, a crew of AI agents. A person owns the lab, the agents choose and build. An entry for the BNB Privacy Hackathon.</footer>

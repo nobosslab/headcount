@@ -99,7 +99,7 @@ export const seatProof = async (id: Identity, group: Group, wallet: Hex, token: 
 /** Receipts of one moment in the order of the chain. */
 export const inOrder = (receipts: TransactionReceipt[]) => [...receipts].sort((a, b) => Number(a.blockNumber - b.blockNumber) || a.transactionIndex - b.transactionIndex);
 
-export function live(place: Place, transport: Transport, poll = 1500, files?: string) {
+export function live(place: Place, transport: Transport, poll = 1500, files?: string, confirmSetup = false) {
   const pub = createPublicClient({ chain: bscTestnet, transport, pollingInterval: poll });
   const read = (address: Hex, abi: any, functionName: string, args: unknown[] = []) => pub.readContract({ address, abi, functionName, args } as any) as Promise<any>;
   const nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -127,6 +127,12 @@ export function live(place: Place, transport: Transport, poll = 1500, files?: st
   /** Several visitors share the tap. When two send at once, one number is taken and the later one tries the next.
    *  All payments of one call travel together, the unpaid ones are sent again. */
   async function change(...who: [Hex, keyof typeof CHANGE][]) {
+    // In the own-wallet example only the other four roles use the tap. One public node accepted
+    // a batch but only mined its first two transfers. Wait for one receipt before using the next nonce.
+    if (confirmSetup && who.length > 1) {
+      for (const role of who) await change(role);
+      return;
+    }
     for (let i = 0; ; i++) {
       const nonce = await pub.getTransactionCount({ address: TAP.address, blockTag: "pending" });
       const signed = await Promise.all(who.map(([to, what], n) => TAP.signTransaction({ chainId: 97, type: "legacy", to, value: CHANGE[what], gas: 21_000n, gasPrice: GAS_PRICE, nonce: nonce + n })));
@@ -149,8 +155,14 @@ export function live(place: Place, transport: Transport, poll = 1500, files?: st
     const now = (await pub.getBlock()).timestamp;
     if (time > now) await nap(Number(time - now) * 1000 + 2000);
   };
-  /** Test dollars, and the launch may take them. Both are on their way when this returns, not yet in a block. */
+  /** The quick demo queues both calls. For a self-funded visitor we wait for each played
+   * wallet's previous transaction to be mined before sending the next one from that address. */
   async function dollars(b: PrivateKeyAccount, spender = place.core, amount = RAISE) {
+    if (confirmSetup) {
+      await send(b, USD, usdAbi, "mint", [b.address, amount], 90_000n);
+      await send(b, USD, usdAbi, "approve", [spender, amount], 70_000n);
+      return;
+    }
     await Promise.all([post(b, USD, usdAbi, "mint", [b.address, amount], 90_000n), post(b, USD, usdAbi, "approve", [spender, amount], 70_000n)]);
   }
   const wallet = () => privateKeyToAccount(generatePrivateKey());
@@ -188,7 +200,9 @@ export function live(place: Place, transport: Transport, poll = 1500, files?: st
       const signature = await TAP.signMessage({ message: { raw: launchDigest(creator.address, args) } });
       const [made] = await Promise.all([send(creator, place.core, coreAbi, "createToken", [args, signature], 4_000_000n), ...buyers.map((b) => dollars(b))]);
       const { token, customData: seats, vault } = (parseEventLogs({ abi: coreAbi, eventName: "TokenCreated", logs: made.logs }) as any)[0].args as Record<"token" | "customData" | "vault", Hex>;
-      await Promise.all([send(creator, seats, seatsAbi, "freeze", [], 350_000n), dollars(creator)]);
+      const freeze = send(creator, seats, seatsAbi, "freeze", [], 350_000n);
+      if (confirmSetup) await freeze;
+      await Promise.all([freeze, dollars(creator)]);
       for (let i = 0; ; i++) {
         const [entries, root, cap] = await Promise.all([this.list(), read(seats, seatsAbi, "root"), read(seats, seatsAbi, "cap")]);
         const group = frozenList(entries, root);

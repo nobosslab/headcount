@@ -291,7 +291,7 @@ function status(launcher: Hex, s: State, mine: boolean) {
   table([
     ["Launch", `<strong><bdi>${safe(s.name)}</bdi></strong> (<bdi>${safe(s.symbol)}</bdi>), by ${mine ? "you" : scan(s.creator)}`],
     ["On Flap", `<strong>${out(flapPage(launcher), "Flap's own page of this launch")}</strong>`],
-    ...(s.launched ? [] : [["For the others", `<a href="${seatPage(launcher)}" target="_blank">${seatPage(launcher)}</a><br>${BigInt(s.quoteToken) ? "They join and pay there, without a wallet." : "They can join there, but not pay: that page has test dollars only."}`] as [string, string]]),
+    ...(s.launched ? [] : [["For the others", `<a href="${seatPage(launcher)}" target="_blank">${seatPage(launcher)}</a><br>${BigInt(s.quoteToken) ? "They can bring two test wallets and sign offline for tickets up to 2,000 test dollars or use the wallet-free demo." : "They can join there, but not pay: that page has test dollars only."}`] as [string, string]]),
     ["Address", scan(launcher, `<code>${launcher}</code>`)],
     ["List", s.root ? `<span class="yes">Frozen</span> with ${s.peopleOnList} people` : `${s.list} people now, needs ${s.peopleNeeded * 2n}`],
     ["Tickets", `${s.backers} of ${s.peopleNeeded}, ${amount(s.ticket)} ${paidIn(s.quoteToken)} each`],

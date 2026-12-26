@@ -9,6 +9,7 @@ Ten wallets can be one person. "100 buyers" is easy to fake when a buyer is just
 | **Check five tickets in seconds** | https://nobosslab.com/headcount/#receipt-check (saved receipts or a live check, no wallet) |
 | **Take a seat on Flap** | https://nobosslab.com/headcount/flap.html (test network, two to three minutes, no wallet) |
 | **Take a seat on OpenFour**, Four.meme's launch kit | https://nobosslab.com/headcount/live.html (the same, on our own copy of their contracts) |
+| **Bring two test wallets** | Sign offline and cover your own fees on [Flap](https://nobosslab.com/headcount/buyer.html#flap) or the [OpenFour copy](https://nobosslab.com/headcount/buyer.html#four). [Steps and limits](docs/buyer.md) |
 | **Open your own launch on Flap** | https://nobosslab.com/headcount/create.html (test network, with your own wallet and about 0.006 test BNB) |
 | **On Flap's site** | [our first launch](https://testnet.flap.sh/launcher/0x5942322D32598f0fDeC50DC7b01FFEC8101eB6d1?chain=bnb-testnet) and [the form of our launcher](https://testnet.flap.sh/create/launcher?chain=bnb-testnet&factory=0x9b2Eef1071D99e05cEF361C4681CdEd11827aD6B) |
 | Film, 2:31 | https://nobosslab.com/headcount/film.mp4 |
@@ -50,7 +51,7 @@ Architecture, limits, played parts and next step are below.
 
 ## For the judges of Nym
 
-The proof is worth nothing if the network node sees one internet address join the list and then buy. So on every page where people take a seat (`flap.html`, `live.html`, `seat.html`) each request to BNB Chain goes through the mixnet, and joining and buying open a tunnel each. The page asks for the address of both exits, shows them, and does not buy through the exit you joined by. One page does not use the mixnet: `create.html`, where a creator opens a launch with their own wallet and that wallet's node. A creator is public in a launch on purpose.
+The proof is worth nothing if the network node sees one internet address join the list and then buy. So on every page where people take a seat (`flap.html`, `live.html`, `seat.html`, `buyer.html`) each request to BNB Chain goes through the mixnet, and joining and buying open a tunnel each. The page asks for the address of both exits, shows them, and does not buy through the exit you joined by. One page does not use the mixnet: `create.html`, where a creator opens a launch with their own wallet and that wallet's node. A creator is public in a launch on purpose.
 
 | Criterion | Weight | Where to look |
 | --- | --- | --- |
@@ -65,7 +66,7 @@ Not solved here: the demo's test wallet pays for a visitor and three played peop
 
 1. **Join.** Binance gives each verified user one token that cannot be moved, the [BABT](https://bscscan.com/address/0x2B09d47D550061f995A3b5C6F0Fd58005215D7c8). Its holder adds one entry to a public list, sealed at first, and leaves a small deposit. The entry opens and counts after an hour. No administrator: the contract asks the BABT contract, nobody else.
 2. **Freeze.** The list of a launch is fixed before buying starts. It must be at least twice as long as the number of people the launch needs.
-3. **Sit.** The creator buys first, in public. Everybody else buys from any wallet with a zero-knowledge proof ([Semaphore v4](https://semaphore.pse.dev)). The contracts allow any wallet. Our pages so far buy with throwaway wallets, none lets a buyer use their own. A second wallet of the same person carries the same mark and is refused.
+3. **Sit.** The creator buys first, in public. Everybody else buys from any wallet with a zero-knowledge proof ([Semaphore v4](https://semaphore.pse.dev)). The contracts allow any wallet. The quick demo makes throwaway wallets. [Sign offline](docs/buyer.md) to use your own test wallets and cover your fees. A second wallet of the same person carries the same mark and is refused.
 4. **Launch.** On Flap the last ticket starts the token. On OpenFour the curve cannot sell out before enough people sit, because one seat holds at most its share.
 
 Joining and buying each use their own connection through [Nym's mixnet](https://nym.com), so the network node does not see that both come from the same place. Only the creator's page goes without it.
@@ -101,11 +102,13 @@ Not ours: Flap's interfaces and base contract (`src/flap/`, copied from their ex
 ## Real, played, not done
 
 - **Real on the test network:** contracts, proofs, transactions, the way through the mixnet.
-- **Played there:** Binance's part (a test card anybody can mint), the creator, whose secret is public in the code, and the three others who join and buy beside a visitor. The page makes these three new for each visit. In every launch we know of, all the people were played by us or by our page.
+- **Played in the wallet-free examples:** Binance's part (a test card anybody can mint), the creator, whose secret is public in the code, and the three others who join and buy beside a visitor. The page makes these three new for each visit. In every launch we know of, all the people were played by us or by our page.
 - **Checked on copies of the main network only:** the real BABT contract with real holders' addresses, on Flap's Portal and in OpenFour's official Core. The holders took no part.
-- **Given away there:** one test wallet of ours pays all the fees, so everybody can see which four people came together. Which of the four is the visitor is a guess, right once in four. [What to do in earnest](docs/privacy.md#what-our-demo-gives-away).
+- **Given away in the wallet-free examples:** one test wallet of ours pays all the fees, so everybody can see which four people came together. Which of the four is the visitor is a guess, right once in four. [What to do in earnest](docs/privacy.md#what-our-demo-gives-away).
 - **Sources on Sourcify:** the list, the Flap factory and launcher, our three OpenFour modules. **Not there:** the Semaphore verifier with its hash library, the test card, and our copy of OpenFour's own contracts.
-- **Not done:** no outside audit, no launch with real money, no approval by Flap or OpenFour, no page where buyers pay from a wallet of their own. Nobody from outside has taken part that we know of.
+- **Not done:** no outside audit, no launch with real money, no approval by Flap or OpenFour. Nobody from outside has taken part that we know of.
+
+**With your own wallets.** In [the offline signing path](docs/buyer.md) buyers pay gas from two addresses they fund separately. For a five-seat example the other four addresses are still played by the page. That makes the self-funded buyer stand out. A creator can also invite independent buyers on Flap without any played seats.
 
 ## Tests
 
