@@ -40,6 +40,9 @@ try {
         await Promise.race([b.waitFor({ timeout: 75000 }), pg.getByRole('button', { name: 'Try again', exact: true }).waitFor({ timeout: 75000 }).then(async () => { throw Error(await pg.textContent('#say')); })]);
         console.log(label, Math.round((Date.now() - start) / 100) / 10 + 's');
         assert.match(await pg.textContent('.mode'), /Flap practice.*Simulated.*Free/);
+        if (label === 'Take a seat') assert.match(await pg.textContent('#say'), /0\.6 simulated BNB/);
+        if (label === 'Take a second seat') assert.match(await pg.textContent('#say'), /shared funding/);
+        if (label === 'Play again') assert.match(await pg.locator('#say a').getAttribute('href'), /^film\.mp4#t=38/);
         assert.equal(await pg.locator('#slow').isVisible(), false);
         assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
         if (['Let the creator try', 'Play again'].includes(label)) await pg.locator('.game').screenshot({ path: folder + '/' + (label.startsWith('Let') ? 'refused' : 'complete') + '.png' });

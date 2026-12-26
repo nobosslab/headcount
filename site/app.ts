@@ -33,7 +33,7 @@ async function play() {
   round = await startRound(warm as any, (text) => say(`Preparing practice · ${text}…`));
   const { people } = round;
   for (let i = 0; i < ON_LIST; i++) if (i !== YOU) await round.join(i);
-  everybody(`${ON_LIST - 1} cards on the list, including the creator’s.`);
+  everybody(`${ON_LIST - 1} cards joined before yours, including the creator’s.`);
   say("Join with test card 12. On a public launch, everyone sees the wallet that holds your card.");
   await ask("Join the list");
   busy("Joining…", "Adding your test card in this browser…");
@@ -41,7 +41,7 @@ async function play() {
   everybody(`Card wallet <code>${short(people[YOU]!.verified)}</code> joined.`);
   only("Your entry secret stays here.");
 
-  say("12 cards can compete for 5 seats. Skip the hour’s wait and watch the creator take seat one publicly.");
+  say("12 cards for 5 seats. We skipped the hour’s wait to join. Close the list and watch the creator buy first in public.");
   await ask("Freeze the list");
   busy("Freezing the list…", "Closing the practice list to new cards…");
   await round.open();
@@ -51,7 +51,7 @@ async function play() {
   const mark = (id: typeof creator.nullifier) => `<code>${short(BigInt(id).toString(16).padStart(64, "0"))}</code>`;
   everybody(`List closed. Creator took seat one with mark ${mark(creator.nullifier)}.`);
 
-  say("Use a second test wallet. Its address is public. The proof hides which of the 11 remaining cards you used.");
+  say("Pay 0.6 simulated BNB from a second public wallet. If all five tickets sell, a fifth of the sale is yours.");
   await ask("Take a seat");
   busy("Checking your ticket…", "Making your proof in this browser…");
   const mine = await round.back(YOU);
@@ -59,14 +59,14 @@ async function play() {
   everybody(`Wallet <code>${short(people[YOU]!.wallet)}</code> took seat two with mark ${mark(mine.nullifier)}.`);
   only(`You took seat two. Wallets <code>${short(people[YOU]!.wallet)}</code> and <code>${short(people[YOU]!.verified)}</code> are both yours.`);
 
-  say("Seat two is yours. Try another wallet with the same card.");
-  const cheat = await ask("Take a second seat", "Skip this check");
+  say("You got seat two. The proof hides your card. Both wallets are public. Timing or shared funding can link them. Try this card with a new wallet.");
+  const cheat = await ask("Take a second seat", "Skip both retry examples");
   if (cheat === 0) {
     busy("Checking again…", "Making a new proof for the new wallet…");
     if (!(await refusal(round.back(YOU, people[9]!.wallet)))) throw Error("the second ticket was not refused");
     turnAway(2);
     everybody(`<span class="no">Refused</span> · wallet <code>${short(people[9]!.wallet)}</code> repeated mark ${mark(mine.nullifier)}.`);
-    say('<span class="no">Refused.</span> Same card, same mark for this sale. A new wallet can’t take another seat. Can the creator?');
+    say('<span class="no">Refused.</span> The repeated mark links both attempts in this sale. Can the creator buy twice?');
     await ask("Let the creator try");
     busy("Checking the creator…", "Testing the creator’s card with a new wallet…");
     if (!(await refusal(round.back(0, people[10]!.wallet)))) throw Error("the creator got a second ticket");
@@ -85,7 +85,7 @@ async function play() {
   everybody(`<span class="yes">Launched</span> by the fifth ticket, token <code>${short(token)}</code>. 3 test BNB went into its pool.`);
   const share = await round.claim(people[YOU]!.wallet);
   everybody(`Seat two claimed ${(share / 10n ** 18n).toLocaleString("en")} tokens, one equal share.`);
-  say('<span class="yes">Launched on Flap in practice.</span> Five tickets, five equal shares. One is yours. On our OpenFour copy, ticket one starts trading. Each card gets one seat there too.');
+  say('<span class="yes">Flap practice complete.</span> Five tickets, five equal shares. One is yours. <a href="film.mp4#t=38.6">Watch our OpenFour example</a> (0:38).<span class="part small">Our OpenFour copy trades from ticket one. With 100,000 tokens for five seats, each gets 20,000. Buy 12,000 and that wallet can buy 8,000 more. A new wallet with that card gets no second seat.</span>');
   await ask("Play again");
   location.reload();
 }

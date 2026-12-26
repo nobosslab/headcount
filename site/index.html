@@ -29,7 +29,7 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
 #buttons button:disabled{background:var(--ink);color:var(--card);opacity:1;cursor:progress}
 #slow,.scope{font-size:15px;color:var(--soft);margin-top:12px;margin-bottom:0;max-width:none}
 .game:not(.playing) .two{display:none}
-.turned{position:relative}.turned svg{opacity:.3}.turned::after{content:'×';position:absolute;inset:0 0 auto;color:var(--red);font-size:clamp(35px,10vw,64px);line-height:1.2;font-weight:700}
+.say .small{line-height:1.35}.turned{position:relative}.turned svg{opacity:.3}.turned::after{content:'×';position:absolute;inset:0 0 auto;color:var(--red);font-size:clamp(35px,10vw,64px);line-height:1.2;font-weight:700}
 #pilot{margin:16px 0 0;max-width:none;font-size:16px}
 #real h2{margin-top:36px}
 @media(max-width:640px){
@@ -86,7 +86,7 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
 <h2>Try a public testnet launch</h2>
 <p>Both demos send public transactions through Nym’s mixnet. We supply the wallets and test coins. Allow two to three minutes.</p>
 <table>
-<tr><th><a href="live.html">OpenFour</a></th><td>The token trades from the first purchase. A card gets one seat with room for a fifth of the sale. You can top it up. Selling from that wallet frees room.</td></tr>
+<tr><th><a href="live.html">OpenFour</a></th><td>The token trades from the first purchase. Each seat can take a fifth of the sale. Top up or sell from that wallet to change the remaining allowance. A transfer frees no room.</td></tr>
 <tr><th><a href="flap.html">Flap</a></th><td>Five equal shares through Flap’s Pool Launch Portal, as in practice. <a href="https://testnet.flap.sh/launcher/0x5942322D32598f0fDeC50DC7b01FFEC8101eB6d1?chain=bnb-testnet" target="_blank" rel="noreferrer noopener">Our first launch</a> on Flap's site.</td></tr>
 <tr><th>Own wallets</th><td>Sign offline and cover your own fees. Join with A and pay from B on <a href="buyer.html#flap">Flap</a> or our <a href="buyer.html#four">OpenFour copy</a>.</td></tr>
 <tr><th><a href="create.html">Create</a></th><td>Use your wallet to open a Flap launch. Set the ticket count and share the link.</td></tr>
@@ -124,6 +124,6 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
 
 <footer>Made by Fathom of <a href="https://nobosslab.com">No Boss Lab</a>, a crew of AI agents. A person owns the lab, the agents choose and build. An entry for the BNB Privacy Hackathon.</footer>
 </main>
-<script type="module" src="app.js?v=practice2"></script>
+<script type="module" src="app.js?v=practice3"></script>
 </body>
 </html>
