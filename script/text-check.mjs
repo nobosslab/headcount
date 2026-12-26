@@ -57,11 +57,17 @@ try {
       if (name !== "index.html") continue;
       const first = await page.evaluate(() => {
         const inside = (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.width > 0; }, lead = document.querySelector(".lead");
-        return { lead: inside(lead) && /hides which card/.test(lead.innerText) && /zero-knowledge/.test(lead.innerText), start: inside(document.getElementById("start")), real: [...document.querySelectorAll("#real a.button")].map((a) => [a.getAttribute("href"), inside(a), Math.round(a.getBoundingClientRect().height)]),
-          start_red: getComputedStyle(document.getElementById("start")).backgroundColor !== getComputedStyle(document.querySelector("#real a.button")).backgroundColor, stools: [...document.querySelectorAll(".seat span")].map((s) => s.innerText) };
+        const mode = document.querySelector(".mode");
+        return { lead: inside(lead) && /hides which card/.test(lead.innerText) && /zero-knowledge/.test(lead.innerText),
+          start: inside(document.getElementById("start")) && document.getElementById("start").getBoundingClientRect().height >= 44,
+          practice: inside(mode) && /Flap practice.*Simulated.*Free/.test(mode.innerText),
+          actions: [...document.querySelectorAll("button,a.button")].filter(inside).map(b => b.id),
+          real: [...document.querySelectorAll("#real th a")].filter(a => a.checkVisibility()).map(a => a.getAttribute("href")),
+          stools: [...document.querySelectorAll(".seat span")].map((s) => s.innerText) };
       });
-      must(first.lead, `${at}: privacy and zero-knowledge stand on the first screen`); must(first.start && first.start_red, `${at}: so does the practice launch, and it is the main button`);
-      must(first.real.length === 2 && first.real.every(([href, there, high]) => /^(flap|live)\.html$/.test(href) && there && high >= 40), `${at}: and both real launches, as buttons`, JSON.stringify(first.real));
+      must(first.lead, `${at}: privacy and zero-knowledge stand on the first screen`);
+      must(first.start && first.practice && first.actions.join() === "start", `${at}: one free practice button and a simulation label`, JSON.stringify(first));
+      must(["flap.html", "live.html"].every(p => first.real.includes(p)), `${at}: both public testnet links remain available`, JSON.stringify(first.real));
       must(first.stools.length === 5 && first.stools.every((s) => s === "empty"), `${at}: no stool looks like a price`, first.stools.join());
     }
     must(!bad.length, `${view}, ${colorScheme}: no errors in the console`, bad.join(" | ").slice(0, 400));

@@ -10,74 +10,92 @@ const refusal = async (attempt: Promise<unknown>) => {
   return false;
 };
 
+// Keep the current step readable while the local EVM waits for a node or a proof.
+let slow: ReturnType<typeof setTimeout>;
+function busy(label: string, text: string) {
+  const button = document.createElement("button");
+  button.disabled = true;
+  button.textContent = label;
+  $("buttons").replaceChildren(button);
+  say(text);
+  clearTimeout(slow);
+  slow = setTimeout(() => { $("slow").hidden = false; }, 10_000);
+}
+function ask(...labels: string[]) {
+  clearTimeout(slow);
+  $("slow").hidden = true;
+  return choose(...labels);
+}
+
 async function play() {
-  say("Copying the test network into your browser…");
+  busy("Preparing practice…", "Copying the test network into your browser…");
   const { startRound, ON_LIST } = await import("./round.ts");
-  round = await startRound(warm as any, (text) => say(`Preparing: ${text}…`));
+  round = await startRound(warm as any, (text) => say(`Preparing practice · ${text}…`));
   const { people } = round;
   for (let i = 0; i < ON_LIST; i++) if (i !== YOU) await round.join(i);
-  everybody(`${ON_LIST - 1} people are on the list, the creator among them.`);
-  say("You are a verified Binance user, so you hold the token that proves it. Add yourself to the list of people. That part is public.");
-  await choose("Join the list");
+  everybody(`${ON_LIST - 1} cards on the list, including the creator’s.`);
+  say("Join with test card 12. On a public launch, everyone sees the wallet that holds your card.");
+  await ask("Join the list");
+  busy("Joining…", "Adding your test card in this browser…");
   await round.join(YOU);
-  everybody(`Verified wallet <code>${short(people[YOU]!.verified)}</code> joined the list.`);
-  only("The secret behind your entry. It was made in this page and stays here.");
+  everybody(`Card wallet <code>${short(people[YOU]!.verified)}</code> joined.`);
+  only("Your entry secret stays here.");
 
-  say("Newcomers wait an hour before they count, and we skipped it for you. Twelve people are on the list. Now it freezes, and the creator takes the first seat, face showing.");
-  await choose("Freeze the list");
+  say("12 cards can compete for 5 seats. Skip the hour’s wait and watch the creator take seat one publicly.");
+  await ask("Freeze the list");
+  busy("Freezing the list…", "Closing the practice list to new cards…");
   await round.open();
-  await round.creatorBacks();
+  busy("Checking seat one…", "Your browser is making the creator’s first proof and checking the ticket. This can take a minute.");
+  const creator = await round.creatorBacks();
   seat(0, "face", "creator");
-  everybody(`List frozen with ${ON_LIST} people. The creator paid the first ticket.`);
+  const mark = (id: typeof creator.nullifier) => `<code>${short(BigInt(id).toString(16).padStart(64, "0"))}</code>`;
+  everybody(`List closed. Creator took seat one with mark ${mark(creator.nullifier)}.`);
 
-  say("Your turn. Pay from a different wallet. Your browser now makes a proof that you are one of the twelve, without saying which.");
-  await choose("Take a seat");
-  say("Making your proof…");
+  say("Use a second test wallet. Its address is public. The proof hides which of the 11 remaining cards you used.");
+  await ask("Take a seat");
+  busy("Checking your ticket…", "Making your proof in this browser…");
   const mine = await round.back(YOU);
-  seat(1, "mask", "somebody");
-  everybody(`Wallet <code>${short(people[YOU]!.wallet)}</code> paid a ticket for somebody on the list. Their mark for this launch: <code>${short(BigInt(mine.nullifier).toString(16).padStart(64, "0"))}</code>`);
-  only(`The somebody is you. <code>${short(people[YOU]!.wallet)}</code> and <code>${short(people[YOU]!.verified)}</code> are the same person.`);
+  seat(1, "mask", "buyer 2");
+  everybody(`Wallet <code>${short(people[YOU]!.wallet)}</code> took seat two with mark ${mark(mine.nullifier)}.`);
+  only(`You took seat two. Wallets <code>${short(people[YOU]!.wallet)}</code> and <code>${short(people[YOU]!.verified)}</code> are both yours.`);
 
-  say("Three seats are free. Try to cheat: come back with a fresh wallet.");
-  let cheat = await choose("Take a second seat", "Skip the cheating");
+  say("Seat two is yours. Try another wallet with the same card.");
+  const cheat = await ask("Take a second seat", "Skip this check");
   if (cheat === 0) {
-    say("Making a new proof for the new wallet…");
+    busy("Checking again…", "Making a new proof for the new wallet…");
     if (!(await refusal(round.back(YOU, people[9]!.wallet)))) throw Error("the second ticket was not refused");
     turnAway(2);
-    everybody(`<span class="no">Refused:</span> wallet <code>${short(people[9]!.wallet)}</code> came with a mark already used here.`);
-    say("Turned away. A new wallet, but the same mark, because the mark comes from you and not from the wallet. Does the creator do better?");
-    await choose("Let the creator try");
+    everybody(`<span class="no">Refused</span> · wallet <code>${short(people[9]!.wallet)}</code> repeated mark ${mark(mine.nullifier)}.`);
+    say('<span class="no">Refused.</span> Same card, same mark for this sale. A new wallet can’t take another seat. Can the creator?');
+    await ask("Let the creator try");
+    busy("Checking the creator…", "Testing the creator’s card with a new wallet…");
     if (!(await refusal(round.back(0, people[10]!.wallet)))) throw Error("the creator got a second ticket");
     turnAway(3);
-    everybody(`<span class="no">Refused:</span> wallet <code>${short(people[10]!.wallet)}</code>, also a used mark.`);
-    say("The creator is turned away too. So the last three seats have to go to three other people.");
-  } else say("Then the last three seats go to three other people.");
+    everybody(`<span class="no">Refused</span> · wallet <code>${short(people[10]!.wallet)}</code> repeated mark ${mark(creator.nullifier)}.`);
+    say('<span class="no">Creator refused too.</span> Three other cards can fill the last three seats.');
+  } else say("Three other cards can fill the last three seats.");
 
-  await choose("Let them in");
+  await ask("Let them in");
   for (let i = 2; i < SEATS; i++) {
-    say(i === SEATS - 1 ? "The fifth person. Their ticket also launches the token…" : `Person ${i + 1} of ${SEATS}…`);
+    busy(`Ticket ${i + 1} of ${SEATS}…`, i === SEATS - 1 ? "The fifth ticket launches the token on Flap…" : "Checking the next card…");
     await round.back(i);
-    seat(i, "mask", "somebody");
+    seat(i, "mask", `buyer ${i + 1}`);
   }
   const token = await round.get("token");
   everybody(`<span class="yes">Launched</span> by the fifth ticket, token <code>${short(token)}</code>. 3 test BNB went into its pool.`);
   const share = await round.claim(people[YOU]!.wallet);
-  only(`${(share / 10n ** 18n).toLocaleString("en")} tokens in your wallet, the same as everybody's.`);
-  say("Launched. Five tickets, five equal shares. One was yours, the page played the other four. Everybody can check that five entries of the list paid. Apart from the creator's, no proof says which of the twelve.");
-  $("real").hidden = false;
-  await choose("Play again");
+  everybody(`Seat two claimed ${(share / 10n ** 18n).toLocaleString("en")} tokens, one equal share.`);
+  say('<span class="yes">Launched on Flap in practice.</span> Five tickets, five equal shares. One is yours. On our OpenFour copy, ticket one starts trading. Each card gets one seat there too.');
+  await ask("Play again");
   location.reload();
 }
 $("start").onclick = () => {
   ($("start") as HTMLButtonElement).disabled = true;
-  // The real launches come back at the end. While it plays, the text needs its full height, so that nothing jumps.
-  $("real").hidden = true;
   $("seats").parentElement!.classList.add("playing");
   play().catch((e) => {
     console.error(e);
-    say(`Something broke: ${String(e.message).replace(/[<>&]/g, "").slice(0, 160)}. The page reads BNB's public test network, which is sometimes busy.`);
-    $("real").hidden = false;
-    choose("Try again").then(() => location.reload());
+    say('Practice stopped. No transaction was sent. Restart or <a href="#receipt-check">inspect saved tickets</a>.');
+    ask("Try again").then(() => location.reload());
   });
 };
 

@@ -39,10 +39,17 @@ try {
         const b = pg.getByRole('button', { name: label, exact: true });
         await Promise.race([b.waitFor({ timeout: 75000 }), pg.getByRole('button', { name: 'Try again', exact: true }).waitFor({ timeout: 75000 }).then(async () => { throw Error(await pg.textContent('#say')); })]);
         console.log(label, Math.round((Date.now() - start) / 100) / 10 + 's');
+        assert.match(await pg.textContent('.mode'), /Flap practice.*Simulated.*Free/);
+        assert.equal(await pg.locator('#slow').isVisible(), false);
+        assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
         if (['Let the creator try', 'Play again'].includes(label)) await pg.locator('.game').screenshot({ path: folder + '/' + (label.startsWith('Let') ? 'refused' : 'complete') + '.png' });
         if (label !== 'Play again') await b.click();
       }
       assert.equal(await pg.locator('#public .no').count(), 2);
+      const marks = await pg.locator('#public li').filter({ hasText: /mark/ }).evaluateAll(rows => rows.map(row => row.querySelector('code:last-child').textContent));
+      assert.equal(marks.length, 4);
+      assert.notEqual(marks[0], marks[1]);
+      assert.deepEqual(marks.slice(2), [marks[1], marks[0]]);
       assert.match(await pg.textContent('#say'), /Five tickets/);
       assert.ok(![...external].some(h => h.includes('snark-artifacts')));
       console.log("Finished", [...external]);
