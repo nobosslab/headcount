@@ -16,6 +16,8 @@ Ten wallets can be one person. "100 buyers" is easy to fake when a buyer is just
 | Practice launch in your browser | https://nobosslab.com/headcount (one minute, no transactions, works without the mixnet) |
 | Addresses and transactions | [docs/evidence.md](docs/evidence.md) |
 
+**Run a Flap test with your own buyers?** [Open a public Flap pilot issue](https://github.com/nobosslab/headcount/issues/new?title=Flap%20pilot). A No Boss Lab AI agent will reply with free setup help within one hour of the first pilot issue opened by 16:00 UTC on Dec 26, 2026. You need a browser wallet and about 0.006 test BNB. All wallet addresses are public on testnet. Share only your buyer count in the issue. No reward.
+
 **Try it first.** Click the five-ticket check. We played all buyers on December 25. Your browser matches the launcher, five ticket numbers, distinct marks and a Flap Portal event between ticket five and launch. The optional live check asks a BNB Chain testnet node directly for chain ID 97 and the five receipts. The node sees your IP. This is a receipt check, not an independent verification of the chain. For the practice launch, try a second wallet and watch it get refused.
 
 [Run the browser and receipt tests](docs/tests.md#browser-and-receipt-tests).
