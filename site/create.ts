@@ -1,6 +1,6 @@
 // A launch opened by a creator's own wallet: what create.html asks the chain and sends. Everything goes through the
 // wallet's provider and its node. The creator is public in a launch, so there is nothing to hide from that node here.
-import { createPublicClient, createWalletClient, custom, encodeFunctionData, formatUnits, isAddressEqual, parseAbi, parseUnits, recoverMessageAddress, zeroAddress, type Hex } from "viem";
+import { createPublicClient, createWalletClient, custom, encodeFunctionData, formatUnits, getAddress, isAddressEqual, parseAbi, parseUnits, recoverMessageAddress, zeroAddress, type Hex } from "viem";
 import { bscTestnet } from "viem/chains";
 import { Identity } from "@semaphore-protocol/identity";
 import { configData, type Config } from "./flap.ts";
@@ -65,11 +65,20 @@ export function check(f: Form, facts: Facts): { problems: Partial<Record<keyof F
   return { problems, config: { name, symbol, meta, quoteToken: f.quote === "usd" ? USD : zeroAddress, people, ticket, joinSeconds, backSeconds } };
 }
 
-export function creator(provider: Provider, account: Hex, place: Place, files?: string, poll = 1500) {
+export function creator(provider: Provider, supplied: Hex, place: Place, files?: string, poll = 1500) {
+  // The text that derives a new identity must be identical across wallet displays and reloads.
+  const account = getAddress(supplied);
   const pub = createPublicClient({ chain: bscTestnet, transport: custom(provider as any), pollingInterval: poll });
-  /** viem asks for the network right before it sends, but leaves it out of the transaction. Flap's Portal has the same address on
-   *  the main network, so the transaction names its network too, and a wallet that was changed in between can refuse it. */
-  const named: Provider = { request: (a) => provider.request(a.method === "eth_sendTransaction" ? { ...a, params: [{ ...a.params[0], chainId: `0x${bscTestnet.id.toString(16)}` }] } : a) };
+  // viem can retry an unsupported eth_sendTransaction as wallet_sendTransaction.
+  // Flap uses the same Portal address on mainnet. Check both attempts and pin the chain in the request.
+  const named: Provider = { async request(a) {
+    if (a.method !== "eth_sendTransaction" && a.method !== "wallet_sendTransaction") return provider.request(a);
+    const [active] = await provider.request({ method: "eth_accounts" });
+    const chain = await provider.request({ method: "eth_chainId" });
+    if (Number(chain) !== bscTestnet.id || !active || !isAddressEqual(active, account))
+      throw Error(CHANGED_WALLET);
+    return provider.request({ ...a, params: [{ ...a.params[0], chainId: `0x${bscTestnet.id.toString(16)}` }] });
+  } };
   const wallet = createWalletClient({ account, chain: bscTestnet, transport: custom(named as any, { retryCount: 0 }) });
   const nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
   const read = (address: Hex, abi: any, functionName: string, args: unknown[] = []) => pub.readContract({ address, abi, functionName, args } as any) as Promise<any>;
@@ -102,12 +111,26 @@ export function creator(provider: Provider, account: Hex, place: Place, files?: 
   const card = () => read(place.card, cardAbi, "tokenIdOf", [account]).catch((e) => { if (e.walk?.((x: any) => x.name === "ContractFunctionRevertedError")) return 0n; throw e; }) as Promise<bigint>;
   const UNSTEADY = "This wallet does not sign the same way every time, so it would lose your secret. Please take an ordinary wallet with its own key.";
   /** Only a plain signature is the same every time. Wallets that are contracts themselves sign differently, and would lose the secret. */
-  async function sign() {
-    const message = secretText(account), signature = await wallet.signMessage({ message });
+  async function sign(spelling = account) {
+    const message = secretText(spelling), signature = await wallet.signMessage({ message });
     if (!isAddressEqual(await recoverMessageAddress({ message, signature }).catch(() => zeroAddress), account)) throw Error(UNSTEADY);
     return new Identity(signature);
   }
   const identity = async () => (me ??= await sign());
+  // Earlier versions signed the exact spelling from the provider. Only try the older forms for
+  // an existing entry or request. Only keep an identity after checking against that public record.
+  async function matching(matches: (id: Identity) => boolean, step?: (text: string) => void) {
+    const id = await identity();
+    if (matches(id)) return id;
+    const older = new Set<Hex>([account.toLowerCase() as Hex, supplied]);
+    older.delete(account);
+    if (older.size) step?.("The wallet may ask you once or twice more to sign the same text, with other capital letters in your address. This is free.");
+    for (const spelling of older) {
+      const old = await sign(spelling);
+      if (matches(old)) return me = old;
+    }
+    return undefined;
+  }
 
   const self = {
     pub, account, exists,
@@ -130,14 +153,22 @@ export function creator(provider: Provider, account: Hex, place: Place, files?: 
       return { card: id, entry: entry as bigint, admitFrom: admitFrom as bigint, seal: sealed as Hex };
     },
     /** Whether the entry on the list belongs to the secret this wallet signs. */
-    knows: async (entry: bigint) => (await identity()).commitment === entry,
+    recognised: (entry: bigint) => me?.commitment === entry,
+    knows: async (entry: bigint, step?: (text: string) => void) => !!await matching((id) => id.commitment === entry, step),
     /** The creator's own place, because only people on the list can pay a ticket. Goes on where it stopped. */
-    async join(step: (text: string) => void) {
+    async join(step: (text: string) => void, restart?: () => Promise<boolean>) {
       step("Your wallet asks for a signature. It makes your secret for the list, and it is free.");
-      const id = await identity();
       let s = await self.standing();
-      if (s.entry) { if (s.entry === id.commitment) return s.entry; throw Error("Your place on the list was made with another secret, so this page cannot use it."); }
-      if (!steady && s.seal !== seal(id.commitment, s.card)) {
+      if (s.entry) { if (await self.knows(s.entry, step)) return s.entry; throw Error("Your place on the list was made with another secret, so this page cannot use it."); }
+      let id = s.admitFrom ? await matching((old) => seal(old.commitment, s.card) === s.seal, step) : await identity();
+      const replacing = !id;
+      if (!id) {
+        if (!restart || !await restart()) return null;
+        const latest = await self.standing();
+        if (s.card !== latest.card || s.seal !== latest.seal || s.admitFrom !== latest.admitFrom || latest.entry) return null;
+        id = await identity();
+      }
+      if (!steady && (!s.admitFrom || replacing)) {
         // Wallets that split their key between several devices give a valid signature, but another one each time. Found out before anything is paid.
         step("Your wallet asks for the same signature once more. Some wallets sign differently each time and would lose your secret, so the page compares.");
         if ((await sign()).commitment !== id.commitment) { me = undefined; throw Error(UNSTEADY); }
@@ -186,9 +217,10 @@ export function creator(provider: Provider, account: Hex, place: Place, files?: 
     /** The creator's ticket, always the first and always public. */
     async first(launcher: Hex, s: State, step: (text: string) => void) {
       step("Your wallet asks for the same signature as before. It makes your secret again, so nothing had to be stored.");
-      const id = await identity(), group = frozenList(await read(place.registry, listAbi, "entriesBetween", [0n, 100_000n]), s.root);
+      const group = frozenList(await read(place.registry, listAbi, "entriesBetween", [0n, 100_000n]), s.root);
       if (!group) throw Error("The frozen list could not be read. Please try again.");
-      if (group.indexOf(id.commitment) < 0) throw Object.assign(Error("The frozen list has no entry with this secret."), { stranger: true });
+      const id = await matching((old) => group.indexOf(old.commitment) >= 0, step);
+      if (!id) throw Object.assign(Error("The frozen list has no entry with this secret."), { stranger: true });
       const dollars = !isAddressEqual(s.quoteToken, zeroAddress);
       if (dollars && !isAddressEqual(s.quoteToken, USD)) throw Error("This launch takes another token than test dollars. This page cannot pay with that.");
       if (dollars) {
@@ -206,7 +238,10 @@ export function creator(provider: Provider, account: Hex, place: Place, files?: 
 }
 
 /** Why something did not work, for people. */
+const CHANGED_WALLET = "The wallet or network changed. Reconnect the same account on BNB Chain testnet.";
 export function reason(e: any): string {
+  if (e?.walk?.((cause: any) => cause.message === CHANGED_WALLET || cause.name === "ChainMismatchError") ||
+      e?.message === CHANGED_WALLET || e?.details === CHANGED_WALLET || e?.name === "ChainMismatchError") return CHANGED_WALLET;
   const code = e?.walk?.((x: any) => typeof x.code === "number")?.code ?? e?.code;
   if (code === 4001 || /user (rejected|denied)|rejected by user/i.test(`${e?.message} ${e?.details}`)) return "refused";
   const name = e?.walk?.((x: any) => x.data?.errorName)?.data.errorName as string | undefined;

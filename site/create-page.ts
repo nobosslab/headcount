@@ -116,21 +116,23 @@ function note(facts: Facts, problems: Partial<Record<keyof Form, string>> = {}) 
   }
 }
 
-/** Entries on the list whose secret this wallet has signed here before. An entry is public, its secret is never kept. */
-const entries = () => store.get<Record<Hex, string>>("entries") ?? {};
-const remember = (app: App, entry: bigint) => store.set("entries", { ...entries(), [app.account]: String(entry) });
-const join = async (app: App) => remember(app, await app.join(say));
+// A public entry in local storage cannot prove that the current wallet can still use it.
+const join = async (app: App) => {
+  await app.join(say, async () => {
+    say("Your pending entry was made with another secret, perhaps in another wallet app. You can open this page there, or start the entry again here. That costs only the network fee, and the wait starts anew.");
+    return (await choose("Start again", "Later")) === 0;
+  });
+};
 /** The creator's place on the list. True when it is there. */
 async function place(app: App, why: string, later = false) {
   for (let text = why; ;) {
     const { entry } = await app.standing();
-    if (entry && entries()[app.account] === String(entry)) return true;
+    if (entry && app.recognised(entry)) return true;
     if (entry) {
       say("You are on the list already. A free signature shows whether this page can use that place for your ticket.");
       await choose("Sign");
       try {
-        if (!(await app.knows(entry))) { say("Your place on the list was made with another secret, so this page cannot pay your ticket with it. Please connect another wallet."); await choose("Look again"); continue; }
-        remember(app, entry);
+        if (!(await app.knows(entry, say))) { say("Your place on the list was made with another secret, so this page cannot pay your ticket with it. Please connect another wallet."); await choose("Look again"); continue; }
         return true;
       } catch (e) { const r = reason(e); say(r === "refused" ? NO : safe(r)); await choose("Again"); continue; }
     }
@@ -318,7 +320,7 @@ async function main() {
     history.replaceState(null, "", location.pathname);
   }
   const p = store.get<Pending>("pending");
-  const at = (p?.account === account && await waiting(app, p)) || await design(app);
+  const at = (p?.account?.toLowerCase() === app.account.toLowerCase() && await waiting(app, p)) || await design(app);
   return launch(app, at as Hex);
 }
 main().catch(async (e) => {
