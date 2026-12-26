@@ -34,6 +34,7 @@ npx forge test --match-contract Deposit               # the list, its deposit an
 FOUNDRY_PROFILE=openfour npx forge test --fuzz-runs 4 # OpenFour door and its review, 41. Two more need BSC_ARCHIVE_RPC_URL
 (cd openfour/startup && npx hardhat test test/People.modules.test.js)   # the three modules alone, 38
 bun test nym/net.test.ts script/crowd.test.ts         # no request past the mixnet, the choice of the exit, 10. A fair lot, 3
+bun test script/review.test.ts                        # openfour/review/index.html asks a node only after a click and shows no false yes, 16
 ```
 
 `test_fixed_*` were faults, `test_ok_*` are attacks that failed, `test_finding_*` and `test_deposit_finding_*` show limits that remain, see [privacy.md](privacy.md).

@@ -104,7 +104,7 @@ footer { margin-top: 40px; font-size: 12px; }
 <main class="of-main">
 <ul class="chips"><li>Temporary page for review</li><li>Reads only</li><li>Test network</li><li>Not reviewed by OpenFour</li><li>No outside audit</li></ul>
 <h1 class="of-title">Headcount: the curve sells out only when enough different people have bought</h1>
-<p class="of-lede">A preset for OpenFour's Bonding V1. The first buy of a wallet carries a zero-knowledge proof: "I am on the list of people and have no seat in this launch". It does not say who. One person here is one Binance Account Bound Token (BABT). This page shows the steps that the shared create and trade pages do not have. It connects no wallet and sends nothing. <a href="https://nobosslab.com/headcount/live.html" target="_blank" rel="noopener noreferrer">The demo that really does them</a> · <a href="https://github.com/nobosslab/headcount/blob/main/openfour/REVIEW-PACK.md" target="_blank" rel="noopener noreferrer">Review pack with all details</a></p>
+<p class="of-lede">A preset for OpenFour's Bonding V1. The first buy of a wallet carries a zero-knowledge proof: "I am on the list of people and have no seat in this launch". It does not say who. One person here is one Binance Account Bound Token (BABT). This page shows the steps that the shared create and trade pages do not have. It connects no wallet and sends no transaction. <a href="https://nobosslab.com/headcount/live.html" target="_blank" rel="noopener noreferrer">The demo that really does them</a> · <a href="https://github.com/nobosslab/headcount/blob/main/openfour/REVIEW-PACK.md" target="_blank" rel="noopener noreferrer">Review pack with all details</a></p>
 
 <section class="of-panel of-panel-brand" aria-label="State on the chain">
   <dl class="of-grid live">
@@ -114,6 +114,8 @@ footer { margin-top: 40px; font-size: 12px; }
     <div><dt>Our example launch</dt><dd id="v-launch">5 of 5 people, on PancakeSwap</dd></div>
   </dl>
   <p id="when" aria-live="polite">Values of December 25, 2026.</p>
+  <p>Nothing is sent until you press this button or "Ask the validator". Then your browser directly asks a public BSC testnet node, or a second one if the first fails. Each node asked sees your IP address.</p>
+  <button class="of-btn of-btn-primary" id="refresh" type="button">Read the chain now</button>
 </section>
 
 <h2>The way through a launch</h2>
@@ -236,7 +238,7 @@ footer { margin-top: 40px; font-size: 12px; }
 <li>Untested: a trade with the anti-sniper switch, 4Stock quotes, buying with BNB through ZapRouter.</li>
 </ul>
 </section>
-<footer>The look follows OpenFour's <code>developer/frontend-style</code>. This page is a reference for a review, not a product, and OpenFour has not approved it. It asks two public nodes of BSC testnet and nobody else.</footer>
+<footer>The look follows OpenFour's <code>developer/frontend-style</code>. This page is a reference for a review, not a product, and OpenFour has not approved it. Its two buttons ask a PublicNode server and, if that fails, a BNB Chain server. The page asks no other server.</footer>
 </main>
 <script>
 "use strict";
@@ -255,42 +257,61 @@ async function ask(calls) {
   let last;
   for (const url of NODES) try {
     const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw Error("node unavailable");
     const all = await r.json();
     if (!Array.isArray(all) || all.length !== calls.length) throw Error("no full answer");
-    return calls.map((_, id) => all.find((x) => x.id === id));
+    const rows = calls.map((_, id) => all.find((x) => x?.id === id));
+    if (rows.some((x) => x?.jsonrpc !== "2.0" || (("result" in x) === ("error" in x)))) throw Error("bad batch");
+    return rows;
   } catch (e) { last = e; }
   throw last;
 }
 const call = (to, data) => ["eth_call", [{ to, data }, "latest"]];
 const words = (hex) => hex.slice(2).match(/.{64}/g) || [];
-const same = (w, address) => w.slice(24) === address.slice(2).toLowerCase();
-
+const phases = ["created", "on the curve", "migration pending", "on PancakeSwap", "terminal", "sold out"];
+let source = "values of December 25, 2026.";
 async function look() {
-  $("when").textContent = "Asking a public node of the test network. Until it answers, these are the values of December 25, 2026.";
+  const button = $("refresh");
+  if (button.disabled) return;
+  button.disabled = true;
+  $("when").textContent = "Reading from the test network. Still shown: " + source;
   try {
     const all = await ask([["eth_chainId", []], ["eth_blockNumber", []], call(HUB, "0xaabc4b3c" + word(PRESET)), call(HUB, "0x3d9673f5" + DATA_KEY), call(HUB, "0x3d9673f5" + TRADE_KEY),
       call(LIST, "0x783f6af5"), call(LIST, "0xfa7aac43"), call(SEATS, "0x783f6af5"), call(SEATS, "0x283991ec"), call(VAULT, "0xb1c9fe6e")]);
-    if (all.some((x) => typeof x.result !== "string" || x.result.length < 3)) throw Error("an answer is missing");
+    if (all.some((x) => x.error || typeof x.result !== "string" || !/^0x[0-9a-f]+$/i.test(x.result))) throw Error("bad answer");
     const [chain, block, preset, data, trade, people, delay, seated, needed, phase] = all.map((x) => x.result);
-    if (BigInt(chain) !== 97n) throw Error("another chain");
-    const p = words(preset).slice(1); // id, three texts, active, createEnabled, validator, ...
-    if (BigInt("0x" + p[0]) !== PRESET) throw Error("another preset");
-    const open = BigInt("0x" + p[4]) && BigInt("0x" + p[5]), code = same(p[6], VALIDATOR) && same(words(data)[0], DATA) && same(words(trade)[0], TRADE);
+    if (BigInt(chain) !== 97n || !BigInt(block) || all.slice(3).some((x) => x.result.length !== 66)) throw Error("bad state");
+    const [offset, ...p] = words(preset.toLowerCase());
+    if (offset !== word(32) || (preset.length - 2) % 64 || p.length < 15 || p[0] !== word(PRESET) ||
+        [p[4], p[5]].some((x) => x !== word(1) && x !== word(0))) throw Error("bad preset");
+    const open = p[4] === word(1) && p[5] === word(1);
+    // Compare the keys selected by the preset too. The old keys could still point to our modules.
+    const code = p[6] === word(VALIDATOR) && p[10] === TRADE_KEY && p[13] === DATA_KEY &&
+      words(data.toLowerCase())[0] === word(DATA) && words(trade.toLowerCase())[0] === word(TRADE);
+    const state = phases[Number(BigInt(phase))];
+    if (!state) throw Error("unknown phase");
     [wait, onList] = [BigInt(delay), BigInt(people)];
     const show = (id, text, good) => { $(id).textContent = text; $(id).className = good ? "" : "bad"; };
     show("v-preset", open ? "open for creation" : "closed", open);
     show("v-code", code ? "yes" : "no, changed since this page was written", code);
     show("v-list", fmt(onList), true);
-    show("v-launch", `${BigInt(seated)} of ${BigInt(needed)} people, ${BigInt(phase) === 3n ? "on PancakeSwap" : "on the curve"}`, true);
-    $("when").textContent = `Read from the chain now, block ${fmt(block)}.`;
+    show("v-launch", `${BigInt(seated)} of ${BigInt(needed)} people, ${state}`, true);
+    source = `values of block ${fmt(block)}.`;
+    $("when").textContent = `Read from a public BSC testnet node. It reported block ${fmt(block)}.`;
     tell();
   } catch {
-    $("when").textContent = "No public node of the test network answered. These are the values of December 25, 2026.";
-  }
+    $("when").textContent = "Reading failed. Still shown: " + source;
+  } finally { button.disabled = false; }
 }
 
 /** A whole number from a field, or null. */
 const num = (id) => { const s = $(id).value.replace(/[\s,_]/g, ""); return /^\d{1,30}$/.test(s) ? BigInt(s) : null; };
+const unit = 10n ** 18n;
+function seatLimit(sale, people) {
+  const cap = (sale * unit + people - 1n) / people;
+  const fraction = String(cap % unit).padStart(18, "0").replace(/0+$/, "");
+  return fmt(cap / unit) + (fraction ? "." + fraction : "");
+}
 /** What this page can say by itself. The contract has the last word. */
 function tell(verdict) {
   const people = num("people"), join = num("join"), sale = num("sale"), out = $("out");
@@ -298,24 +319,31 @@ function tell(verdict) {
   const line = (text, kind) => { const d = document.createElement("div"); if (kind) d.className = kind; d.textContent = text; out.append(d); };
   if (people === null || join === null || sale === null) return line("Whole numbers only.", "no");
   if (verdict) line(...verdict);
-  if (people > 0n && sale > 0n) line(`One seat: ${fmt((sale + people - 1n) / people)} tokens. The list has to hold ${fmt(2n * people)} people at the freeze${2n * people > onList ? `, it has ${fmt(onList)}. Nothing checks that at creation.` : "."}`, 2n * people > onList ? "hold" : "");
+  if (people > 0n && sale > 0n) line(`One seat: ${seatLimit(sale, people)} tokens. The list has to hold ${fmt(2n * people)} people at the freeze${2n * people > onList ? `, it has ${fmt(onList)}. Nothing checks that at creation.` : "."}`, 2n * people > onList ? "hold" : "");
   if (join > 0n && join < 2n * wait) line(`The data module refuses this time at creation: 0, or ${2n * wait} seconds and more, twice the wait of a newcomer.`, "hold");
 }
 
 // validate(presetId, form) with room for maxSupply, saleAmount, people and joinSeconds
 const FORM = "0xa6768605z57.1352968z62.4z62.1cz62.2z63.240{M}{S}z46.6c6b935b8bbd4z29.190c989d5665a0e404b444b53cae9abcfb600157z125.26z62.28z62.2az62.2cz62.2ez62.3z65.6526576696577z115.54845414453z500.40{P}{J}";
 const unpack = (s) => s.replace(/z(\d+)\./g, (_, n) => "0".repeat(+n));
-$("form").addEventListener("input", () => tell());
+$("refresh").onclick = look;
+let revision = 0;
+$("form").addEventListener("input", () => { revision++; tell(); });
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const people = num("people"), join = num("join"), sale = num("sale");
   if (people === null || join === null || sale === null) return tell();
-  const button = $("ask"), unit = 10n ** 18n;
+  const button = $("ask"), requested = revision;
+  if (button.disabled) return;
+  tell();
   button.disabled = true; button.textContent = "Asking…";
   try {
     const data = unpack(FORM).replace("{M}", word(sale * unit * 5n / 4n)).replace("{S}", word(sale * unit)).replace("{P}", word(people)).replace("{J}", word(join));
-    const [r] = await ask([call(VALIDATOR, data)]);
-    if (!r.error) tell(["The validator accepts this.", "yes"]);
+    const [chain, contract, r] = await ask([["eth_chainId", []], ["eth_getCode", [VALIDATOR, "latest"]], call(VALIDATOR, data)]);
+    if (revision !== requested) return;
+    if (chain.result !== "0x61" || typeof contract.result !== "string" || !/^0x(?:[a-f0-9]{2})+$/i.test(contract.result))
+      throw Error("missing testnet validator");
+    if (r.result === "0x") tell(["The validator does not refuse these values. Creation has other checks.", "yes"]);
     else {
       // Error(string): selector, offset, length, text
       const raw = typeof r.error.data === "string" && r.error.data.startsWith("0x08c379a0") ? r.error.data.slice(10) : "";
@@ -323,11 +351,11 @@ $("form").addEventListener("submit", async (e) => {
       if (!text && !/revert/i.test(r.error.message || "")) throw Error("not an answer of the contract");
       tell([`The validator refuses this${text ? `: "${text}"` : "."}`, "no"]);
     }
-  } catch { tell(["No node answered, so the contract could not be asked.", "hold"]); }
-  button.disabled = false; button.textContent = "Ask the validator";
+  } catch {
+    if (revision === requested) tell(["No usable answer from BSC testnet. Your values are not judged. Try again.", "hold"]);
+  } finally { button.disabled = false; button.textContent = "Ask the validator"; }
 });
 tell();
-look();
 </script>
 </body>
 </html>

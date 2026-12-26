@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { formatEther, http, parseEther, toHex } from "viem";
 import { Identity } from "@semaphore-protocol/identity";
-import { flap, mineSalt, VISIT } from "../site/flap.ts";
+import { flap, mineSalt, REST, VISIT } from "../site/flap.ts";
 import { CHANGE, PEOPLE, playedPerson, proveTwice, shuffle, TAP, type Person } from "../site/live.ts";
 import { outsider } from "./outsider.ts";
 
@@ -19,6 +19,7 @@ must(await game.enough(), `${formatEther(VISIT)} test BNB in the tap are enough 
 
 const people = Array.from({ length: 4 }, (): Person => ({ id: new Identity(), wallet: game.wallet() })), [me] = people as [Person], creator = game.wallet();
 const joined = await game.joinAll(people), buyers = shuffle(people).map((p) => ({ ...p, wallet: game.wallet() })), them = buyers.map((b) => b.wallet);
+must(await game.enough(REST) && !(await game.enough()), "when the four have joined, the rest is enough to go on, and too little for another visit");
 const launch = await game.open(creator, await mineSalt(), them);
 must(people.every((p) => launch.group.indexOf(p.id.commitment) >= 0), `launch ${launch.launcher} opens, ${launch.group.size} entries, the four among them`);
 must((await game.refusal(launch, me.id, them[0]!.address)) === "CreatorFirst", "nobody comes before the creator");

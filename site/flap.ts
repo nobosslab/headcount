@@ -4,7 +4,7 @@ import { decodeErrorResult, encodeAbiParameters, encodeFunctionData, parseAbi, p
 import type { PrivateKeyAccount } from "viem/accounts";
 import type { Identity } from "@semaphore-protocol/identity";
 import type { Group } from "@semaphore-protocol/group";
-import { CHANGE, frozenList, inOrder, live, PEOPLE, prove, SECOND, TAP, USD, usdAbi, type Place, type Proof } from "./live.ts";
+import { CHANGE, frozenList, GAS_PRICE, inOrder, live, PEOPLE, prove, SECOND, TAP, USD, usdAbi, type Place, type Proof } from "./live.ts";
 import { mineSalt, PORTAL } from "./salt.ts";
 export { mineSalt, PORTAL };
 
@@ -21,6 +21,8 @@ const launcherAbi = parseAbi([
 export const TICKET = parseEther("400");
 /** Test BNB the tap has to hold for a whole visit, with its own nine payments. About a quarter comes back at the end. */
 export const VISIT = 4n * CHANGE.join + CHANGE.flapCreator + 4n * CHANGE.lastTicket + parseEther("0.00002");
+/** What is still to pay when the four have joined. */
+export const REST = VISIT - 4n * (CHANGE.join + 21_000n * GAS_PRICE);
 /** Flap's own page of a launch. */
 export const flapPage = (launcher: Hex) => `https://testnet.flap.sh/launcher/${launcher}?chain=bnb-testnet`;
 
@@ -41,8 +43,9 @@ export function flap(place: Place, transport: Transport, poll = 1500, files?: st
   const events = (eventName: string, logs: any) => parseEventLogs({ abi: launcherAbi, eventName: eventName as any, logs }) as any[];
   return {
     ...game,
-    /** A whole launch costs four times an OpenFour one, most of it Flap's fee. So the page looks before it starts. */
-    enough: async () => (await pub.getBalance({ address: TAP.address })) >= VISIT,
+    /** A whole launch costs four times an OpenFour one, most of it Flap's fee. So the page looks before it starts,
+     *  and again for the REST when the four have joined. */
+    enough: async (need = VISIT) => (await pub.getBalance({ address: TAP.address })) >= need,
     /** The creator opens a launch through Flap's Portal and freezes the list. Both travel together with the tickets'
      *  dollars: Flap's address for the new launch is known beforehand. The tap pays all buyers the same. */
     async open(creator: PrivateKeyAccount, salt: Hex, buyers: PrivateKeyAccount[]): Promise<Launch> {

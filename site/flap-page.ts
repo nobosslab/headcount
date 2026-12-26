@@ -1,7 +1,7 @@
 // The Flap launch: flap.html
 import { mixnet } from "./net.ts";
 import { getAddress } from "viem";
-import { flap, flapPage, mineSalt, type Finished } from "./flap.ts";
+import { flap, flapPage, mineSalt, REST, type Finished } from "./flap.ts";
 import { playedPerson, prove, proveTwice, TAP } from "./live.ts";
 import { $, choose, everybody, only, say, seat, turnAway } from "./ui.ts";
 import { again, answer, files, getPlace, join, joined, kept, lesson, link, newOrder, places, run, travelled, wallets, way, WAYS, type Four, type Hex } from "./visit.ts";
@@ -55,8 +55,8 @@ async function tickets(four: Four) {
   say("Next, somebody opens a launch on Flap. The token starts only when five different people have paid one ticket each.");
   if (!again) await choose("Let the creator start");
   const exit = await way("Opening a second way through the mixnet…", four.exit);
+  if (!(await game.enough(REST))) return nearlyEmpty(); // the four stay in this tab, a new page load goes on with them
   sessionStorage.removeItem(KEY);
-  if (!(await game.enough())) return nearlyEmpty();
   say("The creator opens the launch through Flap's Portal, and the list freezes…");
   const launch = await game.open(creator, await salt, them);
   everybody(`Launch ${link("address", launch.launcher)} opened through Flap's Portal: ${link("tx", launch.hash)}. ${launch.onList} people stand on its frozen list.`);
