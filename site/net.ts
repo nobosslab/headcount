@@ -11,9 +11,12 @@ export type Call = { what: string; ms: number; ok: boolean };
 export const calls: Call[] = [];
 export const refused: string[] = [];
 
+import { protectPage } from "./page-policy.ts";
+
 /** A direct request to a routed host is a bug. It is refused and counted, never sent. WebRTC is off from the start: in our
  *  test it got out past every browser policy we set. Returns the ways past the guard, for the test of the browser's own policy. */
 export function installGuard(scope: typeof globalThis = globalThis) {
+  if (scope.document) protectPage(scope, tag => refused.push(tag));
   const direct = scope.fetch;
   const check = (url: string) => {
     const host = new URL(url, "https://page.invalid").hostname;
@@ -125,15 +128,18 @@ export const forget = () => sessionStorage.removeItem(TRIES);
  *  exit by chance, some never answer, and it can start only one tunnel per page load. So a silent exit or the wrong one costs
  *  a reload, and the page goes on by itself where it was. */
 export async function openWay(avoid?: string | string[]) {
-  await openTunnel();
-  let why: Why = "silent", stop: Error;
+  let why: Why = "silent", stop: Error, open = false;
+  const began = Date.now();
   try {
+    await openTunnel();
+    open = true;
     const [exit] = await Promise.all([exitAddress(), probe()]);
     if (Array.isArray(avoid) ? !avoid.includes(exit) : exit !== avoid) { forget(); return exit; }
     why = "same";
     stop = Object.assign(Error(`The mixnet led out at ${exit} again`), { same: exit });
   } catch (e) { stop = Object.assign(e as Error, { tunnel: true }); }
-  if (again + 1 >= MOST) throw stop;
+  // A start that fails at once is chance too, for example a short list of nodes. One that takes this long is a network that lets nothing through.
+  if (again + 1 >= MOST || (!open && Date.now() - began > 20_000)) throw stop;
   sessionStorage.setItem(TRIES, JSON.stringify({ n: again + 1, why }));
   location.reload();
   return new Promise<never>(() => {});

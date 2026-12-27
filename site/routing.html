@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; frame-src 'self'; connect-src 'self' data: blob: wss://*:9001 https://validator.nymtech.net">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; frame-src 'self'; connect-src 'self' data: blob: wss://*:9001 https://validator.nymtech.net; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Headcount: routing report</title>
-<meta name="description" content="Run the test in your own browser: every request to BNB Chain goes through Nym's mixnet, and seven other ways out are closed.">
+<meta name="description" content="Compare a testnet read through Nym with direct controls. Check seven ways out, a new frame and a preconnect link.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Headcount">
 <meta property="og:title" content="Who sees your address when you buy a token?">
-<meta property="og:description" content="Run the test in your own browser: every request to BNB Chain goes through Nym's mixnet, and seven other ways out are closed.">
+<meta property="og:description" content="Compare a testnet read through Nym with direct controls. Check seven ways out, a new frame and a preconnect link.">
 <meta property="og:url" content="https://nobosslab.com/headcount/routing.html">
 <meta property="og:image" content="https://nobosslab.com/headcount/card.png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <h1>Who sees your address?</h1>
 <p class="lead">A proof hides which person backed a launch. It does not hide the internet address the request came from. If you join the list and back a launch from the same address, the server in between can put the two together. So Headcount sends both through Nym's mixnet.</p>
 <section class="game">
-  <p class="say" id="say" aria-live="polite">This test sends real requests from your browser to BNB Chain's test network, through the mixnet. No wallet needed. It also tries seven ways past the mixnet, here and in an empty frame without protection. That frame contacts BNB Chain and two address services directly, so that you can compare. It takes about a minute.</p>
+  <p class="say" id="say" aria-live="polite">This test sends real requests from your browser to BNB Chain's test network, through the mixnet. No wallet needed. It tests whether this page refuses new frames and connection hints. It also tries seven standard connections here and in a separate frame without protection. That frame contacts BNB Chain and two address services directly, so that you can compare. It takes about a minute.</p>
   <div class="row"><button id="start">Run the test</button></div>
   <table id="results" hidden></table>
   <div id="tried" hidden>
@@ -37,7 +37,7 @@
 <h2>What closes the ways out</h2>
 <table>
 <tr><th>Before the tunnel</th><td>The page may reach its own server, Nym's list of nodes, and port 9001 of any server, where Nym's gateways listen. Our code refuses direct requests to the chain node, and WebRTC is switched off.</td></tr>
-<tr><th>After it stands</th><td>The page adds a stricter policy: nothing but its own server. No request, no WebSocket, no image to anybody else. The tunnel lives in a worker that started before, so it goes on.</td></tr>
+<tr><th>After it stands</th><td>The page adds a stricter policy: nothing but its own server. Ordinary page requests and images cannot reach another host. The control frame has its own policy. The tunnel lives in a worker that started before, so it goes on.</td></tr>
 <tr><th>Joining and buying</th><td>Every page where you take a seat asks an address service through each tunnel. If the way out is the same as the one you joined by, the page takes another one before it buys, three tries in all. Then it stops.</td></tr>
 </table>
 <h2>Every connection this page makes</h2>
@@ -47,8 +47,8 @@
 <tr><td class="no">The time</td><td>If you join and back within the same minute, the timing can give you away. Let a day pass.</td></tr>
 <tr><td class="no">The money</td><td>Coins sent from your verified wallet to the paying wallet connect the two on the chain itself. So does one payer for both. In our two played launches one test wallet pays the fees for you and three played people at the same moment, so there one guess in four finds you, mixnet or not. One buyer alone can be obvious. <a href="buyer.html">Sign offline</a> with separately funded test addresses to avoid sharing that payer. Timing can still link them.</td></tr>
 <tr><td class="no">That you use Nym</td><td>Your device looks up the names of two Nym hosts, the list of nodes and your gateway. Your internet provider can see that, but not where the requests go.</td></tr>
-<tr><td class="no">What we cannot close</td><td>A link opens directly when you click it. A script could also start WebRTC in an empty frame, or add a tag that makes the browser connect ahead of time. The launch pages contain neither.</td></tr>
-<tr><td class="no">Where you sign</td><td>Wallet-free examples sign in the page. With your own test wallets, sign in the downloaded file and bring back only the signed reply. The <a href="buyer.html">buyer page</a> sends requests to join and pay through Nym. Practice, the live receipt check and the <a href="create.html">creator page</a> connect directly.</td></tr>
+<tr><td class="no">What we cannot close</td><td>Links you click open directly. In Chrome on December 24 a new frame used WebRTC and a preconnect link got out. This client now refuses both elements before creation. The two local checks use no URL. Only a separate network log can check what left. The guard covers our page code and cannot contain hostile scripts or extensions.</td></tr>
+<tr><td class="no">Where you sign</td><td>Wallet-free examples sign in the page. With your own test wallets, sign in the downloaded file and bring back only the signed reply. The <a href="buyer.html">buyer page</a> sends requests to join and pay through Nym. Practice and the live receipt check connect directly. A browser extension can contact its own node. Read the <a href="create.html">creator instructions</a> before starting.</td></tr>
 </table>
 <footer><a href="./">Back to Headcount</a> · <a href="flap.html">A launch on Flap</a> · <a href="live.html">A launch on OpenFour</a></footer>
 </main>

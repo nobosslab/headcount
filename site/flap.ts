@@ -1,10 +1,12 @@
 // One real Flap Pool Launch on BNB's public test network, played from the page through Flap's own Portal and our
 // HeadcountLauncher. The list, the tap and the transport are the same as for the OpenFour launch in live.ts.
-import { decodeErrorResult, encodeAbiParameters, encodeFunctionData, parseAbi, parseEther, parseEventLogs, type Hex, type Transport } from "viem";
+import { decodeErrorResult, encodeFunctionData, parseAbi, parseEther, parseEventLogs, type Hex, type Transport } from "viem";
 import type { PrivateKeyAccount } from "viem/accounts";
 import type { Identity } from "@semaphore-protocol/identity";
 import type { Group } from "@semaphore-protocol/group";
 import { CHANGE, frozenList, GAS_PRICE, inOrder, live, PEOPLE, prove, SECOND, TAP, USD, usdAbi, type Place, type Proof } from "./live.ts";
+import { configData } from "./launch-config.ts";
+export { configData, type Config } from "./launch-config.ts";
 import { mineSalt, PORTAL } from "./salt.ts";
 export { mineSalt, PORTAL };
 
@@ -25,14 +27,6 @@ export const VISIT = 4n * CHANGE.join + CHANGE.flapCreator + 4n * CHANGE.lastTic
 export const REST = VISIT - 4n * (CHANGE.join + 21_000n * GAS_PRICE);
 /** Flap's own page of a launch. */
 export const flapPage = (launcher: Hex) => `https://testnet.flap.sh/launcher/${launcher}?chain=bnb-testnet`;
-
-export type Config = { name: string; symbol: string; meta: string; salt: Hex; quoteToken: Hex; people: bigint; ticket: bigint; joinSeconds: bigint; backSeconds: bigint };
-const CONFIG = [{ type: "tuple", components: [
-  { name: "name", type: "string" }, { name: "symbol", type: "string" }, { name: "meta", type: "string" }, { name: "salt", type: "bytes32" }, { name: "quoteToken", type: "address" },
-  { name: "people", type: "uint256" }, { name: "ticket", type: "uint256" }, { name: "joinSeconds", type: "uint256" }, { name: "backSeconds", type: "uint256" },
-] }] as const;
-/** What our factory wants behind Flap's Portal. */
-export const configData = (c: Config) => encodeAbiParameters(CONFIG, [c]);
 
 /** A launch that is over: who sent which ticket, and the token. site/flap-last.json keeps one for the page. */
 export type Finished = { launcher: Hex; token: Hex; time: number; onList: number; tickets: { wallet: Hex; hash: Hex }[] };

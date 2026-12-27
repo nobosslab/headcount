@@ -19,7 +19,18 @@ export function distinct(a: Hex, b?: Hex) {
 export function buyer(transport: Transport, files: string, say: (text: string) => void, poll = 800) {
   const net = place as Place, service = flap(net, transport, poll, files, true), four = live(net, transport, poll, files, true);
   const { pub, read, settled, nap } = service;
-  const app = (address: Hex) => creator({ request: (r) => pub.request(r as any) }, address, net, files, poll);
+  // The legacy adapter also has wallet methods. Give its views a read-only
+  // channel over the existing tunnel and never expose its signing methods.
+  const app = (address: Hex) => {
+    const { facts, proofDepth, standing, state, ours, exists, predict, data, rehearse } = creator({
+      async request(r) {
+        if (!/^eth_(call|chainId|blockNumber|getCode|getBalance|gasPrice|estimateGas|getBlockByNumber|getBlockByHash)$/.test(r.method))
+          throw Error("The launch view only reads the chain.");
+        return pub.request(r as any);
+      },
+    }, address, net, files, poll);
+    return { facts, proofDepth, standing, state, ours, exists, predict, data, rehearse };
+  };
   async function check(address: Hex, min: bigint) {
     distinct(address);
     const [chain, pending, mined, balance] = await Promise.all([pub.getChainId(), pub.getTransactionCount({ address, blockTag: "pending" }),
@@ -29,12 +40,13 @@ export function buyer(transport: Transport, files: string, say: (text: string) =
     if (balance < min) throw Error("This address needs at least " + formatEther(min) + " test BNB. Fund it separately and try again.");
     return pending;
   }
-  async function act(address: Hex, action: Action, sign: Sign, record: (r: Receipt) => void) {
+  async function act(address: Hex, action: Action, sign: Sign, record: (r: Receipt) => void, review?: () => Promise<void>) {
     const order: Order = { ...action, chain: 97, address, nonce: 0 };
     const { total } = plan(order);
     order.nonce = await check(address, total);
     const raws = await verifyOrder(order, await sign(order));
-    if (order.nonce !== await check(address, total)) throw Error("The address changed while signing. Please check the account and try again.");
+    await review?.(); // terms or deadlines can change while the signer is offline
+    if (order.nonce !== await check(address, total)) throw Error("The nonce changed while signing. Please check the account and try again.");
     const start = Date.now();
     for (const [i, raw] of raws.entries()) {
       say("Sending through Nym and checking receipt " + (i + 1) + " of " + raws.length + "…");
@@ -78,6 +90,13 @@ export function buyer(transport: Transport, files: string, say: (text: string) =
       await nap(poll);
     }
     throw Error("Your receipt arrived. The node has not shown the entry yet. Reload to check.");
+  }
+  async function proofFor(id: Identity, address: Hex, launch: Hex, root: bigint) {
+    const group = frozenList(await service.list(), root);
+    if (!group || group.indexOf(id.commitment) < 0) throw Error("Your entry is missing from this frozen list. Check the launch or join before it freezes.");
+    say("Making a membership proof for this address in your browser…");
+    const [mark, points] = await prove(id, group, address, launch, files);
+    return { mark: String(mark), points: points.map(String) };
   }
   /** One existing card for the creator and three existing cards played by the page. A and B are never handed to the tap. */
   async function start(kind: "four" | "flap"): Promise<Target> {
@@ -126,11 +145,8 @@ export function buyer(transport: Transport, files: string, say: (text: string) =
     const action = view.step, launch = target.launch;
     if (action === "claim" || action === "refund") return act(b, { action, launch }, sign, record);
     if (action !== "four" && action !== "flap") throw Error("This launch is not taking payments now. Check its status.");
-    const group = frozenList(await service.list(), view.root);
-    if (!group || group.indexOf(id.commitment) < 0) throw Error("Your entry is missing from this frozen list. Check the launch or join before it freezes.");
-    say("Making a membership proof for this paying address in your browser…");
-    const [mark, points] = await prove(id, group, b, launch, files);
-    return act(b, { action, launch, amount: String(view.amount), mark: String(mark), points: points.map(String) }, sign, record);
+    const proof = await proofFor(id, b, launch, view.root);
+    return act(b, { action, launch, amount: String(view.amount), ...proof }, sign, record);
   }
-  return { check, join, start, inspect, next, nap };
+  return { check, join, start, inspect, next, nap, view: app, act, proofFor };
 }

@@ -1,5 +1,5 @@
-// A launch opened by a creator's own wallet: what create.html asks the chain and sends. Everything goes through the
-// wallet's provider and its node. The creator is public in a launch, so there is nothing to hide from that node here.
+// Shared chain views and legacy EIP-1193 client. The shipped creator page uses
+// the views over Nym and only the typed offline orders in creator-entry.ts for writes.
 import { createPublicClient, createWalletClient, custom, encodeFunctionData, formatUnits, getAddress, isAddressEqual, parseAbi, parseUnits, recoverMessageAddress, zeroAddress, type Hex } from "viem";
 import { bscTestnet } from "viem/chains";
 import { Identity } from "@semaphore-protocol/identity";
@@ -7,8 +7,8 @@ import { configData, type Config } from "./flap.ts";
 import { DEPOSIT, frozenList, GAS_PRICE, prove, seal, USD, type Place } from "./live.ts";
 import { PORTAL } from "./salt.ts";
 
-/** The contract's own limits (HeadcountLauncher.initialize), and the longest list our circuit files can prove. */
-export const LIMITS = { name: 64, symbol: 16, meta: 256, people: 3, listFactor: 2, window: 30 * 86400, list: 256 };
+/** Contract text and deadline limits, plus the 128-seat limit of this form. */
+export const LIMITS = { name: 64, symbol: 16, meta: 256, people: 3, listFactor: 2, window: 30 * 86400, seats: 128 };
 /** The part of an injected wallet we use (EIP-1193). */
 export type Provider = { request(a: { method: string; params?: any }): Promise<any>; on?(event: string, f: (x: any) => void): void };
 
@@ -21,7 +21,7 @@ const FIELDS = ["name", "symbol", "creator", "launchSalt", "quoteToken", "people
 const TYPES: Record<string, string> = { name: "string", symbol: "string", creator: "address", launchSalt: "bytes32", quoteToken: "address", creatorSeated: "bool", launched: "bool", token: "address" };
 const launcherAbi = parseAbi([...FIELDS.map((f) => `function ${f}() view returns (${TYPES[f] ?? "uint256"})`), "function tickets(address) view returns (uint256)", "function open()",
   "function backAsCreator(uint256 nullifier, uint256[8] points) payable", "function claim(address wallet)", "function refund(address wallet)", ...errors] as any) as any;
-const listAbi = parseAbi(["function people() view returns (uint256)", "function deposit() view returns (uint256)", "function commitmentOf(uint256) view returns (uint256)", "function requestOf(uint256) view returns (bytes32 seal, uint256 admitFrom)", "function join(bytes32) payable", "function admit(uint256, uint256)",
+const listAbi = parseAbi(["function snapshot() view returns (uint256,uint256,uint256)", "function people() view returns (uint256)", "function deposit() view returns (uint256)", "function commitmentOf(uint256) view returns (uint256)", "function requestOf(uint256) view returns (bytes32 seal, uint256 admitFrom)", "function join(bytes32) payable", "function admit(uint256, uint256)",
   "struct Entry { uint256 commitment; uint128 joined; uint128 left; }", "function entriesBetween(uint256 from, uint256 to) view returns (Entry[])", "error TooEarly(uint256 admitFrom)", "error AlreadyJoined(uint256 tokenId)", "error WrongDeposit(uint256 needed)", "error WrongSeal(bytes32 seal)", "error NoRequest(uint256 tokenId)"]);
 const cardAbi = parseAbi(["function mint(address to) returns (uint256)", "function tokenIdOf(address) view returns (uint256)"]);
 const usdAbi = parseAbi(["function mint(address,uint256)", "function approve(address,uint256) returns (bool)", "function balanceOf(address) view returns (uint256)", "function allowance(address,address) view returns (uint256)"]);
@@ -53,10 +53,10 @@ export function check(f: Form, facts: Facts): { problems: Partial<Record<keyof F
   const joinSeconds = BigInt(f.join), backSeconds = BigInt(f.back);
   if (joinSeconds < 0n || joinSeconds > LIMITS.window) problems.join = "At most 30 days.";
   if (backSeconds <= 0n || backSeconds > LIMITS.window) problems.back = "More than nothing and at most 30 days.";
-  const people = /^\d{1,9}$/.test(f.people.trim()) ? BigInt(f.people.trim()) : 0n, most = BigInt(LIMITS.list / LIMITS.listFactor);
+  const people = /^\d{1,9}$/.test(f.people.trim()) ? BigInt(f.people.trim()) : 0n, most = BigInt(LIMITS.seats);
   if (!people) problems.people = "Please write a whole number.";
   else if (people < LIMITS.people) problems.people = `At least ${LIMITS.people}. Below that a proof hides nothing.`;
-  else if (people > most) problems.people = `At most ${most} here. The page can prove a place on lists of up to ${LIMITS.list} people, and the list must be twice as long as this number.`;
+  else if (people > most) problems.people = `At most ${most} here. The registry must hold at least twice as many entries as the number of seats.`;
   else if (!joinSeconds && people * 2n > facts.list) problems.people = `The list has ${facts.list} people now, enough for ${facts.list / 2n}. Take fewer, or give people time to join.`;
   const typed = f.ticket.trim(), ticket = /^\d{1,15}(\.\d{1,18})?$/.test(typed) ? parseUnits(typed, 18) : 0n, raise = people * ticket, least = facts.least[f.quote];
   if (!ticket) problems.ticket = "Please write an amount above zero, with a dot for decimals and no commas.";
@@ -145,6 +145,8 @@ export function creator(provider: Provider, supplied: Hex, place: Place, files?:
       const [least, leastBnb] = rest.map((r) => (r.createFloorUsdWad * 11n * 10n ** 18n + 10n * r.quoteUsdWad - 1n) / (10n * r.quoteUsdWad)) as [bigint, bigint];
       return { fee, gasPrice: gasPrice > GAS_PRICE ? gasPrice : GAS_PRICE, list, deposit, balance, now, least: { usd: least, bnb: leastBnb } };
     },
+    /** Active membership may shrink while the tree retains its depth. */
+    proofDepth: async () => (await read(place.registry, listAbi, "snapshot"))[1] as bigint,
     /** Where this creator stands: no card, no entry, waiting, or on the list. */
     async standing() {
       const id = await card();

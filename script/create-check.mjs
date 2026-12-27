@@ -1,4 +1,5 @@
-// Plays create.html and seat.html in clean browsers against a throwaway copy of the test network, and builds both for it:
+// Legacy injected-wallet regression suite for create.ts and the shared form, plus the hosted seat path.
+// The production creator uses the offline entry. Exercise it with buyer-page.sh.
 //   node script/create-check.mjs [PORT] [WORD]     WORD runs only the parts whose name holds it. Nothing is sent out.
 // Only Nym's library is replaced (script/fake-mix.ts), because the mixnet cannot reach a copy on your own computer. CHROMIUM and SHOTS as in visit.mjs.
 import { execFileSync, spawn } from "node:child_process";
@@ -22,6 +23,7 @@ const root = new URL("../", import.meta.url).pathname, anvil = join(root, "node_
 const dir = mkdtempSync(join(tmpdir(), "headcount-")), work = join(root, `site/.check-${process.pid}`); mkdirSync(work);
 try {
   for (const f of readdirSync(join(root, "site")).filter((f) => /\.(ts|json)$/.test(f))) cpSync(join(root, "site", f), join(work, f));
+  cpSync(join(work, "creator-fixture.ts"), join(work, "creator-entry.ts"));
   writeFileSync(join(work, "fake-mix.ts"), readFileSync(join(root, "script/fake-mix.ts"), "utf8").replace("RPC_OF_THE_COPY", rpc));
   const net = readFileSync(join(work, "net.ts"), "utf8").replace('import("@nymproject/mix-fetch")', 'import("./fake-mix.ts")');
   if (!net.includes("fake-mix")) throw Error("the library was not replaced");

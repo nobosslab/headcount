@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' data: blob: wss://*:9001 https://validator.nymtech.net; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' data: blob: wss://*:9001 https://validator.nymtech.net; form-action 'none'; base-uri 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Headcount · Bring two test wallets</title>
 <meta property="og:title" content="Headcount · Bring two test wallets">
@@ -25,7 +25,7 @@ h1{max-width:16ch}
 #preview,textarea,input{font:15px/1.45 ui-monospace,Menlo,monospace;width:100%;display:block;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:8px;padding:.7em;margin:8px 0 14px}
 #preview{background:#f6f1e7}#copy{margin:0 0 12px}
 #wrong{display:block;color:var(--red);margin:8px 0}
-#destination{overflow-wrap:anywhere;max-width:none}
+#canonical,#destination{overflow-wrap:anywhere;max-width:none}
 #fees{color:var(--soft);font-size:15px}
 @media (max-width:640px){.say{font-size:18px}}
 </style>
@@ -39,7 +39,7 @@ h1{max-width:16ch}
 <ol id="instructions">
 <li><a download="test-signer.html" href="test-signer.html">Save the offline signer</a> and open the downloaded file separately. Use two disposable test keys there. You can make new ones or use your own. Never use keys that hold real money. <strong>Never put a key into this page.</strong></li>
 <li>Fund A with 0.000085 test BNB and B with 0.0007 test BNB on BNB testnet 97. Use separate sources and leave time between joining and buying. The funding, timing and wallet history can still connect them.</li>
-<li>Enter a public address below. For each request, copy it to the offline signer, check the amounts and addresses, then bring back the signed reply. Keep this browser profile and its data for your membership secret and ticket history.</li>
+<li>Check the full address shown as you type. Confirm A, then open a separate tunnel and confirm B after joining. For each request, copy it to the offline signer, check the amounts and addresses, then bring back the signed reply. Keep this browser profile and its data for your membership secret and ticket history. Expect two signer approvals to join, one to pay and, on Flap, one to claim or refund. Each request can cover several transactions.</li>
 </ol>
 <section class="game">
   <div id="seats" class="seats"></div>
@@ -47,7 +47,8 @@ h1{max-width:16ch}
   <p id="fees"></p>
   <div id="which" hidden>
     <label id="prompt" for="address"></label>
-    <input id="address" type="text" spellcheck="false" autocomplete="off" placeholder="0x… public address" maxlength="80">
+    <input id="address" type="text" spellcheck="false" autocomplete="off" placeholder="0x… public address" maxlength="80" aria-describedby="canonical wrong">
+    <p id="canonical" aria-live="polite"></p>
   </div>
   <div id="signing" hidden>
     <pre id="preview"></pre>
@@ -59,6 +60,10 @@ h1{max-width:16ch}
   </div>
   <span id="wrong" role="alert"></span>
   <div class="row" id="buttons"></div>
+  <details><summary>My visit in this tab</summary>
+    <p id="trial">Waiting to start.</p>
+    <p>These counts stay in this tab. The page sends no tally. One invitation per fresh tab. A trip can carry several requests. A rejected transaction can still get a network reply. If you leave early, count your visit as unfinished.</p>
+  </details>
   <div class="two">
     <div><h3>Signed transactions</h3><ul id="public"><li>Nothing yet.</li></ul></div>
     <div><h3>In this browser</h3><ul id="secret"><li>Nothing yet.</li></ul></div>
@@ -66,7 +71,7 @@ h1{max-width:16ch}
 </section>
 <h2>What this hides</h2>
 <p>The membership proof leaves out A. The chain sees B pay. The signer needs no network and the page has no wallet extension to call. The Nym gateway sees your internet address. The chain node sees a mixnet exit. Your browser knows both wallets and holds the secret that connects your proof to A. Anyone who can read its saved data can learn that link.</p>
-<p>On the five-seat examples we still play the other four roles. They share a fee payer and you stand out. For a launch run by someone else, open the seat link they sent and choose “Bring my own test wallets” before joining. The test card issuer checks no identity. Every dollar and token here is for testing only.</p>
+<p>On the five-seat examples we still play the other four roles. They share a fee payer and you stand out. For a launch run by someone else, open their own-wallet link directly. From a seat link, choose “Bring my own test wallets” before joining. The test card issuer checks no identity. Every dollar and token here is for testing only.</p>
 <p>A link appears when a transaction is signed. Check for a successful receipt before counting it. Looking up an address or transaction on an explorer is a direct visit and can give you away. <a href="routing.html">See the routing comparison</a> or <a href="https://github.com/nobosslab/headcount/blob/main/docs/buyer.md" rel="noreferrer">review the steps and code</a>.</p>
 <footer><a href="./">Headcount</a> · <a href="buyer.html#flap">Flap</a> · <a href="buyer.html#four">OpenFour copy</a> · <a href="create.html">Open a Flap launch</a> · <span id="traffic">0 requests so far</span></footer>
 </main>

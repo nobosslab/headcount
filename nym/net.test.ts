@@ -105,6 +105,21 @@ test("an exit whose address cannot be learned is given up like a silent one, not
   }
   expect(tab["headcount-tries"]).toBe('{"n":2,"why":"silent"}');
 });
+test("a tunnel that fails to start is tried again, three times in all", async () => {
+  const tab: Record<string, string> = {};
+  up = false;
+  try {
+    for (const n of [0, 1]) {
+      const p = await load(tab);
+      expect(p.net.again).toBe(n);
+      expect(await soon(p.net.openWay())).toBe("waits");
+      expect(p.did.reloads).toBe(1);
+    }
+    const last = await load(tab);
+    await expect(last.net.openWay()).rejects.toMatchObject({ tunnel: true });
+    expect(last.did.reloads).toBe(0);
+  } finally { up = true; }
+});
 test("of the visitor's own address only the first half is shown", () => {
   expect(net.cut("203.0.113.77")).toBe("203.0.…");
   expect(net.cut("2001:db8:1:2::5")).toBe("2001:db8:…");

@@ -106,10 +106,27 @@ export function live(place: Place, transport: Transport, poll = 1500, files?: st
   const nonces = new Map<string, number>();
   /** What the tap paid to each wallet here. The page shows it: one payer for two wallets connects them. */
   const fees = new Map<string, Fee>();
+  /** What the quick demo signed and the node took. The pool of the test network is full at times: it turns a payment away or loses
+   *  one it had taken, and then every later number of that wallet waits for nothing. The same signed bytes go out again, never a
+   *  new number or fee. The own-wallet pages wait for each receipt and have their own rule, see buyerRequest in net.ts. */
+  const taken = new Map<Hex, Hex>();
+  async function push(serializedTransaction: Hex) {
+    const end = Date.now() + 40_000, hash = keccak256(serializedTransaction);
+    for (let again = false; ; again = true, await nap(2 * poll)) {
+      try { await pub.sendRawTransaction({ serializedTransaction }); }
+      catch (e: any) {
+        if (!confirmSetup && Date.now() < end && /txpool is full/i.test(e.message)) continue;
+        if (!again || !/already known/i.test(e.message)) throw e; // known by its hash, so an earlier try had arrived
+      }
+      if (!confirmSetup) taken.set(hash, serializedTransaction);
+      return hash;
+    }
+  }
   /** Only the receipt is asked for. Over the mixnet every question costs a second or more. */
   async function settled(hash: Hex, what: string) {
-    for (const end = Date.now() + 120_000; Date.now() < end;) {
+    for (let end = Date.now() + 120_000, look = 1; Date.now() < end; look++) {
       await nap(poll);
+      if (look % 20 === 0 && taken.has(hash)) await pub.sendRawTransaction({ serializedTransaction: taken.get(hash)! }).catch(() => {}); // "already known" is the usual answer
       const r = await pub.getTransactionReceipt({ hash }).catch((e) => { if (e.name === "TransactionReceiptNotFoundError") return null; throw e; });
       if (r?.status === "reverted") throw Error(`${what} failed on chain: ${hash}`);
       if (r) return r;
@@ -120,7 +137,7 @@ export function live(place: Place, transport: Transport, poll = 1500, files?: st
   async function raw(from: PrivateKeyAccount, to: Hex, data: Hex | undefined, gas: bigint, value: bigint) {
     const nonce = nonces.get(from.address) ?? 0;
     nonces.set(from.address, nonce + 1);
-    return pub.sendRawTransaction({ serializedTransaction: await from.signTransaction({ chainId: 97, type: "legacy", to, value, data, gas, gasPrice: GAS_PRICE, nonce }) });
+    return push(await from.signTransaction({ chainId: 97, type: "legacy", to, value, data, gas, gasPrice: GAS_PRICE, nonce }));
   }
   const post = (from: PrivateKeyAccount, to: Hex, abi: any, functionName: string, args: unknown[], gas: bigint, value = 0n) => raw(from, to, encodeFunctionData({ abi, functionName, args } as any), gas, value);
   const send = async (from: PrivateKeyAccount, to: Hex, abi: any, functionName: string, args: unknown[], gas: bigint, value = 0n) => settled(await post(from, to, abi, functionName, args, gas, value), functionName);
@@ -136,7 +153,7 @@ export function live(place: Place, transport: Transport, poll = 1500, files?: st
     for (let i = 0; ; i++) {
       const nonce = await pub.getTransactionCount({ address: TAP.address, blockTag: "pending" });
       const signed = await Promise.all(who.map(([to, what], n) => TAP.signTransaction({ chainId: 97, type: "legacy", to, value: CHANGE[what], gas: 21_000n, gasPrice: GAS_PRICE, nonce: nonce + n })));
-      const sent = await Promise.allSettled(signed.map((serializedTransaction) => pub.sendRawTransaction({ serializedTransaction })));
+      const sent = await Promise.allSettled(signed.map(push));
       const paid = sent.flatMap((x) => (x.status === "fulfilled" ? [x.value] : []));
       sent.forEach((x, n) => { if (x.status === "fulfilled") fees.set(who[n]![0], { hash: x.value, at: Date.now() }); });
       const errors = sent.flatMap((x) => (x.status === "rejected" ? [x.reason as Error] : []));

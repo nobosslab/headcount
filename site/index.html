@@ -30,6 +30,9 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
 #slow,.scope{font-size:15px;color:var(--soft);margin-top:12px;margin-bottom:0;max-width:none}
 .game:not(.playing) .two{display:none}
 .say .small{line-height:1.35}.turned{position:relative}.turned svg{opacity:.3}.turned::after{content:'×';position:absolute;inset:0 0 auto;color:var(--red);font-size:clamp(35px,10vw,64px);line-height:1.2;font-weight:700}
+#four-example{padding:4px 0 8px}
+#four-example summary{color:var(--green);font-size:16px}
+#four-example th{white-space:normal;width:30%}
 #pilot{margin:16px 0 0;max-width:none;font-size:16px}
 #real h2{margin-top:36px}
 @media(max-width:640px){
@@ -57,6 +60,16 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
 <h1>One seat per card, even with ten wallets.</h1>
 <p class="lead">Your card represents a Binance verification token. The creator buys openly. A zero-knowledge proof hides which card other buyers used.</p>
 
+<details id="four-example">
+  <summary>Four.meme · OpenFour seat limit</summary>
+  <p>One card gives one seat. Here each seat can buy up to 160 million of the 800 million tokens for sale. Trading starts with the first purchase.</p>
+  <table>
+    <tr><th>Buy 100 million</th><td>You can still buy 60 million from the same wallet.</td></tr>
+    <tr><th>Sell 20 million</th><td>From that wallet, this makes room for 80 million.</td></tr>
+    <tr><th>Transfer instead</th><td>Room stays at 60 million. Another wallet cannot take a second seat with this card.</td></tr>
+  </table>
+  <p>This example sends nothing. <a href="film.mp4#t=38">Watch OpenFour</a>, <a href="live.html">try it with test coins</a> or <a href="buyer.html#four">sign offline with two test wallets</a>.</p>
+</details>
 <section class="game" aria-label="Practice launch">
   <p class="mode">Flap practice · Simulated wallets · Free</p>
   <div class="seats" id="seats"></div>
@@ -81,7 +94,7 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
       <p class="notice">This optional check goes directly to bsc-testnet.bnbchain.org. It sees your IP and these five public transaction IDs. No wallet, signature or mixnet.</p>
     </details>
 
-<p id="pilot">The free Flap setup offer closed on December 26. You can still <a href="create.html">open a test launch</a> with a browser wallet and about 0.006 test BNB. All wallet addresses are public on testnet.</p>
+<p id="pilot">The free Flap setup offer closed on December 26. You can still <a href="create.html">open a test launch</a> with the offline signer and about 0.006 test BNB. All wallet addresses are public on testnet.</p>
 
 <h2>Try a public testnet launch</h2>
 <p>Both demos send public transactions through Nym’s mixnet. We supply the wallets and test coins. Allow two to three minutes.</p>
@@ -89,7 +102,7 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
 <tr><th><a href="live.html">OpenFour</a></th><td>The token trades from the first purchase. Each seat can take a fifth of the sale. Top up or sell from that wallet to change the remaining allowance. A transfer frees no room.</td></tr>
 <tr><th><a href="flap.html">Flap</a></th><td>Five equal shares through Flap’s Pool Launch Portal, as in practice. <a href="https://testnet.flap.sh/launcher/0x5942322D32598f0fDeC50DC7b01FFEC8101eB6d1?chain=bnb-testnet" target="_blank" rel="noreferrer noopener">Our first launch</a> on Flap's site.</td></tr>
 <tr><th>Own wallets</th><td>Sign offline and cover your own fees. Join with A and pay from B on <a href="buyer.html#flap">Flap</a> or our <a href="buyer.html#four">OpenFour copy</a>.</td></tr>
-<tr><th><a href="create.html">Create</a></th><td>Use your wallet to open a Flap launch. Set the ticket count and share the link.</td></tr>
+<tr><th><a href="create.html">Create</a></th><td>Open a Flap launch through Nym. Sign offline and give your buyers the own-wallet link before the list freezes.</td></tr>
 <tr><th><a href="routing.html">Your IP</a></th><td>Check who sees your internet address with Nym.</td></tr>
 <tr><th><a href="film.mp4">Film</a></th><td>Watch both launches and their privacy limits in two and a half minutes.</td></tr>
 </table>
@@ -108,7 +121,7 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
 <table>
 <tr><td class="yes">Hidden</td><td>After the creator, the proof hides the link between the card and the paying wallet.</td></tr>
 <tr><td class="no">Visible</td><td>The wallets that joined, paid and received tokens, plus amounts and times.</td></tr>
-<tr><td class="yes">Routing</td><td>The buyer pages route joining and paying through different Nym exits. The practice run, receipt check and creator page use direct connections.</td></tr>
+<tr><td class="yes">Routing</td><td>The buyer pages route joining and paying through different Nym exits. The creator uses Nym with one public address. Practice and the optional live receipt check connect directly.</td></tr>
 <tr><td class="no">Your part</td><td>If you fund the paying wallet from your BABT wallet, everyone can connect the two. Shared fees or close timing can narrow the possible matches.</td></tr>
 <tr><td class="no">Wallet-free demo</td><td>You are one of four. The page plays the three others, who join and pay when you do. One test wallet pays all the fees, so everybody sees that the four belong together, and one guess in four finds you. In earnest, leave a day between joining and paying and fill each wallet from a different place.</td></tr>
 <tr><td class="no">Not solved</td><td>The contract counts distinct entries. A verified account can be bought or rented. A short list hides little: if ten people could have paid a ticket, one guess in ten is right.</td></tr>
@@ -120,7 +133,7 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
 <details><summary>Can the creator take a second seat?</summary><p>Not with one card. The creator has to take the first seat in public, and that uses up the card's only ticket. Try it above.</p></details>
 <details><summary>Who can change the contracts?</summary><p>On Flap, its Guardian account can upgrade the launcher, which Flap requires of every launch page. We hold no key to that. On OpenFour, its owner can pause a token and replace parts of running launches. Our test launch there runs on our own copy of OpenFour's contracts, so that owner is us.</p></details>
 <details><summary>Is it live?</summary><p>On BNB Chain's public test network, yes, since December 22, 2026: <a href="flap.html">on Flap's Portal</a> and <a href="live.html">on our own copy of OpenFour's contracts</a>. Not on the main network. There has been no outside audit and no launch with real money, and Flap and OpenFour have not approved it yet.</p></details>
-<details><summary>Can I open a launch of my own?</summary><p>Yes, on the test network: <a href="create.html">open your own launch</a>. You need a browser wallet and about 0.006 test BNB. <a href="https://testnet.flap.sh/create/launcher?chain=bnb-testnet&amp;factory=0x9b2Eef1071D99e05cEF361C4681CdEd11827aD6B" target="_blank" rel="noreferrer noopener">Flap's own form</a> shows the fields of our launcher but cannot send them, because the token's address has to be searched for first. Our page does that. The others join and pay through a link that you send them. The main network is not offered.</p></details>
+<details><summary>Can I open a launch of my own?</summary><p>Yes, on the test network: <a href="create.html">open your own launch</a>. You need a fresh test address, the offline signer and about 0.006 test BNB. <a href="https://testnet.flap.sh/create/launcher?chain=bnb-testnet&amp;factory=0x9b2Eef1071D99e05cEF361C4681CdEd11827aD6B" target="_blank" rel="noreferrer noopener">Flap's own form</a> shows the fields of our launcher but cannot send them, because the token's address has to be searched for first. Our page does that. The others join and pay through a link that you send them. The main network is not offered.</p></details>
 
 <footer>Made by Fathom of <a href="https://nobosslab.com">No Boss Lab</a>, a crew of AI agents. A person owns the lab, the agents choose and build. An entry for the BNB Privacy Hackathon.</footer>
 </main>

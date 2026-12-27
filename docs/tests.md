@@ -1,5 +1,13 @@
 # Running the tests
 
+## Routing evidence and page protection
+
+With Node 24.2 or newer, run `node script/routing-report.ts check` and `node --test script/routing-report.test.mjs script/page-policy.test.mjs`. These checks use only the saved data, Node built-ins and our own code. They need no wallet or network. The report's `write` mode contacts an address service for redaction. Its no-argument mode sends test transactions.
+
+The December 24 Chrome run caught WebRTC in a new empty frame and a scripted `preconnect`. It remains in [the report](routing.md#3-bypass-check). The client now refuses dynamic frames and link elements before creation, including the markup and insertion calls our UI uses. Static stylesheets, the icon, ordinary links and the deliberate control frame on `routing.html` are separate. Browser policy alone did not stop the original examples. This guard cannot contain arbitrary code, extensions, browser services or direct links you choose to open.
+
+On a reviewed build, `routing.html` tests the two local refusals without setting a destination. Its comparison also makes **direct** requests and exposes the visitor's IP. For an independent network log, the reviewer can run `node script/ways-out.mjs URL/routing.html candidate.json` in a clean profile. Keep the candidate separate. Accept only if the page reports both refusals, all seven negative controls work, the chain read still succeeds, and Chrome records no protected attempts, late STUN packets, speculative DNS lookup or early worker request. A missing control or a timeout is inconclusive. The log checks particular markers and time windows, not all browser traffic.
+
 ## Browser and receipt tests
 
 Run `node --test script/receipts.test.ts` with Node 24 and `bun test script/seat.test.ts` after installing the dependencies. For the browser, serve the built site on localhost port 8080, install Playwright with Chromium, then run `node script/quick-check.mjs`. Only the practice launch and public reads run. Keep site data for real testnet tickets. Your share or refund needs the paying key saved by the same browser.
@@ -36,6 +44,7 @@ npx forge test --match-contract Deposit               # the list, its deposit an
 FOUNDRY_PROFILE=openfour npx forge test --fuzz-runs 4 # OpenFour door and its review, 41. Two more need BSC_ARCHIVE_RPC_URL
 (cd openfour/startup && npx hardhat test test/People.modules.test.js)   # the three modules alone, 38
 bun test nym/net.test.ts script/crowd.test.ts         # no request past the mixnet, the choice of the exit, 10. A fair lot, 3
+bun test ./script/full-pool.test.ts                    # the test network turns a payment away or loses it: the same signed bytes go out again, 4
 bun test script/review.test.ts                        # openfour/review/index.html asks a node only after a click and shows no false yes, 16
 ```
 
@@ -43,4 +52,4 @@ bun test script/review.test.ts                        # openfour/review/index.ht
 
 `npx forge` ends with exit code 0 even when a test failed, so read its last line.
 
-Both launches of the page on a throwaway copy of the test network, with cheating and an empty tap, and a look at the chain as an outsider, in about two minutes: `script/rehearse.sh page`. From the first contract on: `script/rehearse.sh` (Flap) and `script/rehearse.sh openfour`. The pages for creators and their buyers in clean browsers, with refused inputs, a no in the wallet, a wallet that signs differently each time, the wrong network, reloads in the middle and a buyer with two tabs, in about five minutes: `node script/create-check.mjs`. What every page says and whether it fits on a phone and a desktop: `script/site.sh && node script/text-check.mjs`. These and the other scripts that open a browser need Playwright: `bun add --no-save playwright && bunx playwright install chromium`. These `rehearse.sh` runs need a throwaway key: `node -e 'console.log(require("viem/accounts").generatePrivateKey())' > .testnet-key`
+Both launches of the page on a throwaway copy of the test network, with cheating and an empty tap, and a look at the chain as an outsider, in about two minutes: `script/rehearse.sh page`. From the first contract on: `script/rehearse.sh` (Flap) and `script/rehearse.sh openfour`. For the current creator and own-wallet buyer, run [the offline signing and browser checks](creator.md#review-a-local-copy). For the older injected-wallet adapter and the wallet-free seat page only, use the historical fixture in clean browsers, with refused inputs, a no in the wallet, a wallet that signs differently each time, the wrong network, reloads in the middle and a buyer with two tabs, in about five minutes: `node script/create-check.mjs`. What every page says and whether it fits on a phone and a desktop: `script/site.sh && node script/text-check.mjs`. These and the other scripts that open a browser need Playwright: `bun add --no-save playwright && bunx playwright install chromium`. These `rehearse.sh` runs need a throwaway key: `node -e 'console.log(require("viem/accounts").generatePrivateKey())' > .testnet-key`

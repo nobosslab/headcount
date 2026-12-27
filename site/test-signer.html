@@ -34,14 +34,14 @@ output:empty,pre:empty,[hidden]{display:none}#error{color:#a1270c;font-weight:60
 <input type="file" id="key" aria-label="Load disposable test key">
 <button id="new">Make and save a test key</button>
 <output id="account" aria-live="polite"></output>
-<h2>2. Review a request from the buyer page</h2>
+<h2>2. Review a buyer or creator request</h2>
 <label for="request">Paste the request here. Match the launch and amounts yourself. This signer cannot check the chain.</label>
 <textarea rows="3" id="request" autocomplete="off" spellcheck="false"></textarea>
 <pre id="preview"></pre>
 <button id="sign" hidden>Sign these transactions</button>
 <div id="done" hidden>
 <h2>3. Return only this reply</h2>
-<label for="reply">Anyone with this reply can submit the signed transactions. Take it back to the buyer page.</label>
+<label for="reply">Anyone with this reply can submit the signed transactions. Return it only to the same buyer or creator page.</label>
 <textarea rows="4" readonly id="reply" spellcheck="false"></textarea>
 <button id="copy">Select reply</button>
 </div>

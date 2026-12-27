@@ -2,7 +2,7 @@
 
 **Node check · Pass · 2026-12-27 04:50 UTC.** Our test visitor joined on BNB Chain testnet through `223.165.4.38` and bought through `57.131.13.70`. The two Nym exits were different. We recorded 41 requests to the chain node over the mixnet. The connection log showed no other outbound connection during the application steps.
 
-The Node test waits for each setup receipt. If the test node reports a full transaction pool, the buyer transport can resubmit the same signed bytes through the same tunnel up to three times. The fee and nonce stay the same. The quick demo still batches setup payments.
+The Node test waits for each setup receipt. If the test node reports a full transaction pool, the buyer transport can resubmit the same signed bytes through the same tunnel up to three times. The fee and nonce stay the same. The quick demo sends its setup payments together and repeats the same signed bytes for up to 40 seconds while the pool is full.
 
 **Browser check · 2026-12-24 15:51 UTC.** Chrome blocked 7 of 7 standard attempts outside the mixnet. **Two additional attempts got out** through WebRTC in a new empty frame and a script-added `preconnect` link. The early worker reported “refused”. In the unprotected control frame, 7 of 7 standard attempts connected.
 
@@ -11,7 +11,7 @@ The Node test waits for each setup receipt. If the test node reports a full tran
 ## Why it matters here
 A zero-knowledge proof hides which person bought. It does not hide the address the request came from. If the same address joins the list and buys a seat, the network node can connect the two, and the proof was for nothing. So there is no direct way to the node in the launch pages, not even when the mixnet fails.
 
-The launch pages in this report are the three where people take a seat: `flap.html`, `live.html` and `seat.html`. The page where a creator opens a launch, `create.html`, does not use the mixnet. A launch shows who made it, so there is nothing to hide from the node, and its buyers never pass through that page.
+The browser measurements cover the launch examples. They predate both the offline buyer and the routed creator. The earlier creator used a wallet’s own node. In this version [the creator](creator.md) uses Nym for chain requests and signs offline. No new creator measurement is included here.
 
 ## 1. Outbound flows
 
@@ -21,7 +21,7 @@ The launch pages in this report are the three where people take a seat: `flap.ht
 | `api.ipify.org` | **mixnet** | Asked once per tunnel which address it sees, so that the way out for joining can be compared with the one for buying. Learns the exit, not who asks |
 | `validator.nymtech.net` | clearnet | Nym's list of nodes, read before a tunnel can exist. Learns that somebody uses Nym, not what for |
 | `a Nym entry gateway` | clearnet | First hop of the mixnet itself, encrypted. Learns the address, not the destination |
-| the node of the creator's own wallet | clearnet | Only in `create.html`. The page asks the wallet, the wallet asks the node it is set to. That node learns the creator's address on the internet and which launch it is. The page itself contacts nobody but its own server, and its policy allows nothing else. A wallet that does not know the test network is offered `bsc-testnet-rpc.publicnode.com` |
+| creator’s testnet node | mixnet | The creator page checks chain 97, reads Flap’s terms and sends reviewed signed transactions through the same tunnel. It stops if that route fails. The creator and first ticket are public |
 | the page's own server | clearnet | The page itself and the circuit files of the proof. Learns that somebody opened the page, that a proof is about to be made and how long the list is. Our host is Cloudflare, whose header asks the browser to report files that failed to load to `a.nel.cloudflare.com` |
 | `bsc-testnet-rpc.publicnode.com` | clearnet | Only when you press the button in `routing.html`, from an empty frame without protection. Six harmless requests, to show that they do get out without the protection. The node sends two of them on to bsc.publicnode.com. Learns the visitor's address, and that somebody ran the test |
 | `api.ipify.org` | clearnet | Only when you press the button in `routing.html`, from an empty frame without protection. Which address a server sees without the mixnet |
@@ -136,7 +136,7 @@ Whole visits in a browser through the mixnet, with both exits as the page showed
 ## What the mixnet does not hide
 - **Time.** Joining and buying within minutes can be matched by the clock. The test pages do that for the sake of the test, with four people at the same moment. In earnest, leave a day between them.
 - **Money.** Coins sent from the verified wallet to the buying wallet connect the two on the chain. So does one payer for both. The demo's test wallet pays for a visitor and three played people at the same moment, so there the chain leaves a guess among four, mixnet or not. See [privacy.md](privacy.md#what-our-demo-gives-away).
-- **Wallet programs.** A browser wallet sends its transactions itself, past the page. The wallet-free launch pages sign with throwaway keys. [Bring two test wallets](buyer.md) to sign offline instead. `create.html` uses the creator's wallet and hides nothing.
+- **Wallet programs.** The wallet-free examples sign with throwaway keys. [Buyers with two test wallets](buyer.md) and [creators](creator.md) sign in a downloaded file. Their online pages send the signed bytes through Nym. A browser extension can make its own connections outside the page.
 - **That you use Nym.** The gateway, the list of nodes and your internet provider see your address and that you use Nym.
 
 ## Where the numbers come from

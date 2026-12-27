@@ -1,17 +1,21 @@
-// "Open your own launch": create.html. The state of a launch is read from the chain each time, so a reload loses nothing.
+// A reload rechecks the chain. Keep this browser’s data for the creator’s membership.
 import type { Hex } from "viem";
-import { bscTestnet } from "viem/chains";
-import { amount, check, creator, leastTicket, LIMITS, reason, type Facts, type Form, type Provider, type State } from "./create.ts";
+import { connectCreator, offline } from "./creator-entry.ts";
+import { CREATE_FEE } from "./orders.ts";
+import { amount, check, leastTicket, LIMITS, reason, type Facts, type Form, type State } from "./create.ts";
 import { flapPage, type Config } from "./flap.ts";
-import type { Place } from "./live.ts";
 import { mineSalt, tokenAt } from "./salt.ts";
 import { $, chairs, choose, say, short } from "./ui.ts";
 
-type App = ReturnType<typeof creator>;
-type Wallet = { info: { name: string; rdns: string }; provider: Provider };
+type App = Awaited<ReturnType<typeof connectCreator>>;
 /** On its way to the chain. Written before the wallet is asked, so that a reload finds it. */
 type Pending = { account: Hex; launcher: Hex; name: string; hash?: Hex };
 const nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const validAddress = (v: unknown): v is Hex => typeof v === "string" && /^0x[0-9a-f]{40}$/i.test(v);
+const launches = () => {
+  const all = store.get<{ launcher: Hex; name: string }[]>("launches");
+  return Array.isArray(all) ? all.filter(x => validAddress(x?.launcher) && typeof x.name === "string") : [];
+};
 const safe = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const out = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noreferrer noopener">${text}</a>`;
 const scan = (at: Hex, text = `<code>${short(at)}</code>`) => out(`https://testnet.bscscan.com/address/${at}`, text);
@@ -19,7 +23,7 @@ const day = (t: bigint) => new Date(Number(t) * 1000).toLocaleString("en", { dat
 const paidIn = (quote: Hex) => (BigInt(quote) ? "test dollars" : "test BNB");
 /** Where other people join the list and pay for this launch. */
 const seatPage = (launcher: Hex) => new URL(`seat.html#${launcher}`, location.href).href;
-const NO = "You said no in the wallet, so nothing was sent.";
+const NO = offline ? "This request was cancelled. Earlier transactions still count." : "You said no in the wallet, so nothing was sent.";
 const store = {
   get: <T>(key: string): T | null => { try { return JSON.parse(localStorage.getItem(`headcount-create-${key}`)!); } catch { return null; } },
   set: (key: string, value: unknown) => { try { value === null ? localStorage.removeItem(`headcount-create-${key}`) : localStorage.setItem(`headcount-create-${key}`, JSON.stringify(value)); } catch { /* a private window without storage */ } },
@@ -36,6 +40,9 @@ const show = (...ids: string[]) => {
 const table = (rows: [string, string][]) => { $("facts").innerHTML = rows.map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join(""); };
 /** The search runs in a worker. Browsers inside wallets may refuse that, then the page searches itself. */
 const search = () => new Promise<Hex>((done) => {
+  // The strict page policy accepts blob workers after Nym starts. The salt search
+  // is local and can also run cooperatively here without relaxing the policy.
+  if (offline) { void mineSalt().then(done); return; }
   const here = () => { void mineSalt().then(done); };
   try {
     const w = new Worker("create-worker.js", { type: "module" });
@@ -43,62 +50,6 @@ const search = () => new Promise<Hex>((done) => {
     w.onerror = (e) => { e.preventDefault(); w.terminate(); here(); };
   } catch { here(); }
 });
-
-async function wallets(): Promise<Wallet[]> {
-  const found = new Map<string, Wallet>();
-  addEventListener("eip6963:announceProvider", (e: any) => { if (e.detail?.provider?.request && e.detail.info) found.set(e.detail.info.uuid ?? e.detail.info.rdns, e.detail); });
-  dispatchEvent(new Event("eip6963:requestProvider"));
-  await nap(300);
-  const old = (window as any).ethereum as Provider | undefined;
-  if (!found.size && old?.request) found.set("old", { info: { name: "your wallet", rdns: "old" }, provider: old });
-  return [...found.values()].slice(0, 6);
-}
-
-async function connect(): Promise<{ provider: Provider; account: Hex }> {
-  for (let all = await wallets(), text = ""; ; all = await wallets()) {
-    if (!all.length) {
-      say(`There is no wallet in this browser. To open a launch you need one, for example MetaMask, and about 0.006 test BNB. BNB Chain's ${out("https://www.bnbchain.org/en/testnet-faucet", "faucet")} gives test BNB away, but wants to see a little real BNB on the address. On a phone, open this page in the browser inside your wallet. Without a wallet you can <a href="flap.html">take a seat in a launch</a>.`);
-      await choose("Look for a wallet again");
-      continue;
-    }
-    const before = store.get<string>("wallet"), known = all.find((w) => w.info.rdns === before);
-    if (known) {
-      const [account] = await known.provider.request({ method: "eth_accounts" }).catch(() => []) as Hex[];
-      if (account) return { provider: known.provider, account };
-    }
-    say(text || "Connect the wallet that will be the creator. Everybody will see its address. You need about 0.006 test BNB, 0.005 of it is Flap's fee.");
-    const w = all[await choose(...all.map((x) => `Connect ${x.info.name}`))]!;
-    say("Your wallet asks whether this page may see your address…");
-    try {
-      const [account] = await w.provider.request({ method: "eth_requestAccounts" }) as Hex[];
-      if (!account) throw Error("The wallet gave no address.");
-      store.set("wallet", w.info.rdns);
-      return { provider: w.provider, account };
-    } catch (e: any) {
-      const why = reason(e);
-      text = why === "refused" ? "You said no in the wallet, so this page cannot see your address. Nothing happened." : e?.code === -32002 ? "Your wallet is asking already. Open it and answer there, then press the button again." : `The wallet did not connect: ${safe(why)}`;
-    }
-  }
-}
-
-const CHAIN = `0x${bscTestnet.id.toString(16)}`;
-async function rightNetwork(provider: Provider) {
-  for (let text = ""; ;) {
-    const now = Number(await provider.request({ method: "eth_chainId" }));
-    if (now === bscTestnet.id) return;
-    say(`${text} Your wallet is on ${({ 1: "Ethereum", 56: "BNB Chain's main network" } as Record<number, string>)[now] ?? `network number ${now}`}. This page works on BNB Chain's test network only, and sends nothing before you change to it.`);
-    await choose("Change to the test network");
-    say("Your wallet asks whether it may change the network…");
-    try {
-      try { await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN }] }); }
-      catch (e: any) {
-        if (reason(e) === "refused") throw e; // else the wallet does not know this network yet
-        await provider.request({ method: "wallet_addEthereumChain", params: [{ chainId: CHAIN, chainName: "BNB Chain Testnet", nativeCurrency: { name: "Test BNB", symbol: "tBNB", decimals: 18 }, rpcUrls: ["https://bsc-testnet-rpc.publicnode.com"], blockExplorerUrls: ["https://testnet.bscscan.com"] }] });
-      }
-      text = "That did not change the network.";
-    } catch (e) { text = reason(e) === "refused" ? "You said no in the wallet." : `The wallet did not change: ${safe(reason(e))}`; }
-  }
-}
 
 const notes = Object.fromEntries(["name", "symbol", "join", "back", "meta"].map((n) => [n, $(`${n}-note`).textContent!]));
 /** The notes below the fields: the rule, or in red what is wrong. */
@@ -118,6 +69,7 @@ function note(facts: Facts, problems: Partial<Record<keyof Form, string>> = {}) 
 
 // A public entry in local storage cannot prove that the current wallet can still use it.
 const join = async (app: App) => {
+  if (offline) { await app.join(); return; }
   await app.join(say, async () => {
     say("Your pending entry was made with another secret, perhaps in another wallet app. You can open this page there, or start the entry again here. That costs only the network fee, and the wait starts anew.");
     return (await choose("Start again", "Later")) === 0;
@@ -129,6 +81,7 @@ async function place(app: App, why: string, later = false) {
     const { entry } = await app.standing();
     if (entry && app.recognised(entry)) return true;
     if (entry) {
+      if (offline) throw Error("This address belongs to another entry. Use its original browser or a fresh test address.");
       say("You are on the list already. A free signature shows whether this page can use that place for your ticket.");
       await choose("Sign");
       try {
@@ -137,15 +90,16 @@ async function place(app: App, why: string, later = false) {
       } catch (e) { const r = reason(e); say(r === "refused" ? NO : safe(r)); await choose("Again"); continue; }
     }
     say(text);
-    if ((await choose("Get my place on the list", ...(later ? ["Later"] : []))) === 1) return false;
-    try { await join(app); } catch (e) { const r = reason(e); text = `${r === "refused" ? "You said no in the wallet. What was sent before stays, and the page goes on from there." : safe(r)} ${why}`; }
+    if ((await choose("Get my place on the list", ...(later && !offline ? ["Later"] : []))) === 1) return false;
+    try { await join(app); } catch (e) { const r = reason(e); if (offline) throw e; text = `${r === "refused" ? "You said no in the wallet. What was sent before stays, and the page goes on from there." : safe(r)} ${why}`; }
   }
 }
-const WHY = "The creator pays the first ticket, and only people on the list can pay. So you need a place on it: the same signature twice, three transactions and 15 seconds in between, together about 0.0001 test BNB.";
+const WHY = offline ? "Join first so your public creator ticket can count. Sign for a test card and registration offline. Allow 15 seconds for admission and at most 0.000079 test BNB with the deposit." : "The creator pays the first ticket, and only people on the list can pay. So you need a place on it: the same signature twice, three transactions and 15 seconds in between, together about 0.0001 test BNB.";
 
 async function design(app: App) {
   const draft = store.get<Form & { salt?: Hex }>("form");
   if (draft) for (const n of NAMES) if (typeof draft[n] === "string") field(n).value = draft[n];
+  if (offline) { field("quote").value = "usd"; field("quote").disabled = true; }
   let salt = draft?.salt, facts = await app.facts(), again = "";
   const keep = () => store.set("form", { ...written(), salt });
   const live = () => { note(facts); chairs(/^\d{1,3}$/.test(field("people").value.trim()) ? Number(field("people").value) : 1, 0, "you"); keep(); };
@@ -153,7 +107,7 @@ async function design(app: App) {
   $("form").onkeydown = (e) => { if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") ($("buttons").firstElementChild as HTMLElement | null)?.click(); };
   if (field("meta").value) ($("more") as HTMLDetailsElement).open = true;
   let problems: ReturnType<typeof check>["problems"] = {};
-  const hello = () => { const mine = store.get<{ launcher: Hex; name: string }[]>("launches") ?? []; return `Connected as ${scan(app.account)}. Fill in what your launch should be. Nothing is sent before you have seen it all.${mine.length ? ` Opened here before: ${mine.map((m) => `<a href="#${m.launcher}">${safe(m.name)}</a>`).join(", ")}.` : ""}`; };
+  const hello = () => { const mine = launches(); return `Connected as ${scan(app.account)}. Fill in what your launch should be. Nothing is sent before you have seen it all.${mine.length ? ` Opened here before: ${mine.map((m) => `<a href="#${m.launcher}">${safe(m.name)}</a>`).join(", ")}.` : ""}`; };
   $("form").oninput = () => { live(); say(hello()); };
   for (;;) {
     show("form"); live(); note(facts, problems);
@@ -165,7 +119,14 @@ async function design(app: App) {
     say("Checking it against the contract's rules…");
     try {
       facts = await app.facts();
-      const checked = check(written(), facts), config0 = checked.config, first = NAMES.find((n) => checked.problems[n]);
+      const checked = check(written(), facts), config0 = checked.config;
+      if (offline) {
+        if (facts.fee !== CREATE_FEE) throw Error("Flap's fee changed. Check the terms before joining.");
+        if (config0.ticket > 2000n * 10n ** 18n) checked.problems.ticket = "The offline signer accepts at most 2,000 test dollars per ticket.";
+        if (!checked.problems.ticket && !checked.problems.people && config0.people * config0.ticket < 1650n * 10n ** 18n)
+          checked.problems.ticket = "The offline signer requires at least 1,650 test dollars total.";
+      }
+      const first = NAMES.find((n) => checked.problems[n]);
       problems = checked.problems;
       if (first) { again = `<span class="no">Not yet.</span> ${safe(problems[first]!)}`; continue; }
       show();
@@ -176,7 +137,13 @@ async function design(app: App) {
         salt = await search(); keep();
       }
       const config: Config = { ...config0, salt }, launcher = await app.predict(salt);
-      if (await app.exists(launcher)) { store.set("form", null); return opened(launcher, config.name); }
+      if (await app.exists(launcher)) {
+        if (!await app.ours(launcher)) throw Error("The address is already in use.");
+        const existing = await app.state(launcher);
+        if (existing.creator.toLowerCase() !== app.account.toLowerCase()) throw Error("Unexpected creator.");
+        return opened(launcher, existing.name);
+      }
+      if (offline) facts = await app.facts(); // admission changed the balance and the clock
       const done = await review(app, config, launcher, facts);
       if (done) return done;
     } catch (e) {
@@ -188,7 +155,8 @@ async function design(app: App) {
 
 /** Shows what goes out and what it costs, then the wallet asks. Gives the launch when it stands. */
 async function review(app: App, config: Config, launcher: Hex, facts: Facts): Promise<Hex | undefined> {
-  const total = facts.fee + 700_000n * facts.gasPrice, unit = paidIn(config.quoteToken);
+  if (offline && facts.fee !== CREATE_FEE) throw Error("The fee changed. Check the launch again.");
+  const total = facts.fee + (offline ? 800_000n * 100_000_000n : 700_000n * facts.gasPrice), unit = paidIn(config.quoteToken);
   const poor = facts.balance < total;
   const gas = poor ? 700_000n : (await app.rehearse(config, facts.fee)).gas;
   table([
@@ -199,8 +167,8 @@ async function review(app: App, config: Config, launcher: Hex, facts: Facts): Pr
     ["Token's address", `<code>${tokenAt(config.salt)}</code>, once it starts`],
     ["Launch's address", `<code>${launcher}</code>`],
     ["Goes to", `Flap's Portal ${scan("0x000042108465206185A077Edc3F3fd2b49060000")}, function <code>newLauncher</code>`],
-    ["Costs now", `${amount(facts.fee)} test BNB for Flap, not given back, and about ${Number(amount(gas * facts.gasPrice)).toFixed(5)} for the network`],
-    ["Later", `Your own ticket of ${amount(config.ticket)} ${unit}${unit === "test dollars" ? ", which are free here," : ""} and about 0.0001 test BNB for the network`],
+    ["Costs now", `${amount(facts.fee)} test BNB for Flap, not given back, and ${offline ? "at most 0.00008" : "about " + Number(amount(gas * facts.gasPrice)).toFixed(5)} for the network`],
+    ["Later", `Your own ticket of ${amount(config.ticket)} ${unit}${unit === "test dollars" ? ", which are free here," : ""} and ${offline ? "at most 0.000121" : "about 0.0001"} test BNB for the network`],
   ]);
   $("data").textContent = app.data(config);
   show("facts", "raw");
@@ -209,14 +177,14 @@ async function review(app: App, config: Config, launcher: Hex, facts: Facts): Pr
     await choose("Look again");
     return;
   }
-  say("This is everything. The contract has been asked and would accept it. Your wallet shows the same amount before you agree.");
+  say(offline ? "Check the terms, then compare them with the offline signer. The maximum for opening is 0.00508 test BNB including gas." : "This is everything. The contract has been asked and would accept it. Your wallet shows the same amount before you agree.");
   for (;;) {
     if ((await choose("Open the launch", "Change something")) === 1) return;
     const pending: Pending = { account: app.account, launcher, name: config.name };
     store.set("pending", pending);
-    say("Your wallet asks you now. After that it takes a few seconds until the launch stands on the chain…");
+    say(offline ? "Rechecking Flap’s Portal through Nym…" : "Your wallet asks you now. After that it takes a few seconds until the launch stands on the chain…");
     try {
-      await app.create(config, facts.fee, (hash) => { pending.hash = hash; store.set("pending", pending); say("Sent. Waiting until the launch stands on the chain…"); });
+      await app.create(config, facts.fee, (hash) => { pending.hash = hash; store.set("pending", pending); say(offline ? "Signed. Checking the transaction through Nym…" : "Sent. Waiting until the launch stands on the chain…"); }, launcher);
       return opened(launcher, config.name);
     } catch (e: any) {
       if (reason(e) === "refused") { store.set("pending", null); say(`${NO} The launch is still ready as you see it.`); continue; }
@@ -227,7 +195,7 @@ async function review(app: App, config: Config, launcher: Hex, facts: Facts): Pr
   }
 }
 function opened(launcher: Hex, name: string) {
-  const all = (store.get<{ launcher: Hex; name: string }[]>("launches") ?? []).filter((x) => x.launcher !== launcher);
+  const all = launches().filter((x) => x.launcher !== launcher);
   store.set("launches", [{ launcher, name }, ...all].slice(0, 5));
   store.set("pending", null); store.set("form", null);
   return launcher;
@@ -237,15 +205,15 @@ async function waiting(app: App, p: Pending): Promise<Hex | undefined> {
   show();
   for (;;) {
     say(`Looking whether your launch "${safe(p.name)}" stands on the chain…`);
-    for (let i = 0; i < (p.hash ? 20 : 4); i++) { if (await app.exists(p.launcher)) return opened(p.launcher, p.name); await nap(1500); }
-    say(`Your launch "${safe(p.name)}" is not on the chain${p.hash ? ` yet. ${out(`https://testnet.bscscan.com/tx/${p.hash}`, "This is its transaction")}.` : ". If your wallet still asks, you can answer there."} Going back is safe: the same launch cannot be opened twice.`);
+    for (let i = 0; i < (p.hash ? 20 : 4); i++) { if (await app.exists(p.launcher) && await app.ours(p.launcher)) return opened(p.launcher, p.name); await nap(1500); }
+    say(`Your launch "${safe(p.name)}" is not on the chain${p.hash ? ` yet. ${out(`https://testnet.bscscan.com/tx/${p.hash}`, "This is its transaction")}.` : offline ? ". Check the last signed receipt before starting over." : ". If your wallet still asks, you can answer there."} Going back is safe: the same launch cannot be opened twice.`);
     if ((await choose("Look again", "Back to my entries")) === 1) { store.set("pending", null); return; }
   }
 }
 
 /** One launch: where it stands and the next step, until it is over. */
 async function launch(app: App, launcher: Hex) {
-  $("seats").after($("say"), $("buttons")); // the next step first, the details below
+  $("seats").after($("say"), $("signing"), $("wrong"), $("buttons")); // the next step first, the details below
   if (location.hash.slice(1) !== launcher) history.replaceState(null, "", `#${launcher}`);
   let trouble = "", drawn = "", picked: Promise<number>;
   for (;;) {
@@ -259,28 +227,32 @@ async function launch(app: App, launcher: Hex) {
       say(`${trouble ? `${trouble} ` : ""}${n.text}`);
       picked = choose(...labels);
     }
-    const i = await Promise.race([picked!, nap(document.hidden ? 60_000 : 8_000).then(() => -1)]);
+    let timer: ReturnType<typeof setTimeout>;
+    const i = n.over ? await picked! : await Promise.race([
+      picked!, new Promise<number>(done => { timer = setTimeout(() => done(-1), document.hidden ? 60_000 : 8_000); }),
+    ]).finally(() => clearTimeout(timer));
     if (i < 0) continue;
     drawn = "";
     if (labels[i] === "Open another launch") { history.replaceState(null, "", location.pathname); return location.reload(); }
     trouble = "";
     if (labels[i] === "Look again") { say("Asking the chain…"); continue; }
     try { await n.run!(app, launcher, s); }
-    catch (e: any) { trouble = reason(e) === "refused" ? `<span class="no">Stopped.</span> ${NO}` : e.stranger ? `<span class="no">It did not work.</span> Your entry on the list was made with another secret, or came after the freeze. This page can only use the secret your wallet signs here.` : `<span class="no">It did not work.</span> ${safe(reason(e))}`; }
+    catch (e: any) { trouble = reason(e) === "refused" ? `<span class="no">Stopped.</span> ${NO}` : e.stranger ? `<span class="no">It did not work.</span> Your entry on the list was made with another secret, or came after the freeze. Use the original browser and creator address.` : `<span class="no">It did not work.</span> ${safe(reason(e))}`; }
   }
 }
 type Next = { text: string; label?: string; over?: boolean; run?: (app: App, launcher: Hex, s: State) => Promise<unknown> };
 function next(s: State, mine: boolean, listed: boolean): Next {
   const needed = s.peopleNeeded * 2n, theirs = "You are not the creator of this launch, so you can only look on.";
-  if (s.launched) return s.mine ? { text: `It has started: ${s.peopleNeeded} different people paid, and the token exists. Your equal share waits for you.`, label: "Collect my share", run: (a, l) => { say("Your wallet asks you now…"); return a.claim(l); } }
+  if (offline && !mine) return { text: theirs, over: true };
+  if (s.launched) return s.mine ? { text: `It has started: ${s.peopleNeeded} different people paid, and the token exists. Your equal share waits for you.`, label: "Collect my share", run: (a, l) => { say(offline ? "Checking the launch through Nym…" : "Your wallet asks you now…"); return a.claim(l); } }
     : { text: `It has started: ${s.peopleNeeded} different people paid, and the token exists. ${mine ? "Your share is in your wallet. Your half of the tax comes to this wallet as people trade." : ""}`, over: true };
   if (!s.root) {
     if (mine && !listed) return { text: `Your launch stands on the chain. ${WHY}`, label: "Get my place on the list", run: join };
     if (s.now < s.joinDeadline) return { text: `The launch stands on the chain. Send the others their link now, they have to join before the list is frozen. That is possible from ${day(s.joinDeadline)} on, and the button for it will be here. ${LINK}` };
     if (s.list < needed) return { text: `The list has ${s.list} people and needs ${needed} before it can be frozen. Send the others their link. As soon as enough have joined, the button is here.` };
-    return { text: `The launch stands on the chain. First send the others their link, because only people who join before the freeze can pay. When they are in, freeze the list. It has ${s.list} people now, and the time until the deadline starts with the freeze.`, label: "Freeze the list", run: (a, l) => { say("Your wallet asks you now…"); return a.freeze(l); } };
+    return { text: `The launch stands on the chain. First send the others their link, because only people who join before the freeze can pay. When they are in, freeze the list. It has ${s.list} people now, and the time until the deadline starts with the freeze.`, label: "Freeze the list", run: (a, l) => { say(offline ? "Checking the launch through Nym…" : "Your wallet asks you now…"); return a.freeze(l); } };
   }
-  if (s.now >= s.backDeadline) return s.mine ? { text: `The time is over, and ${s.backers} of ${s.peopleNeeded} people paid. Take your ticket back.`, label: "Take my ticket back", run: (a, l) => { say("Your wallet asks you now…"); return a.refund(l); } }
+  if (s.now >= s.backDeadline) return s.mine ? { text: `The time is over, and ${s.backers} of ${s.peopleNeeded} people paid. Take your ticket back.`, label: "Take my ticket back", run: (a, l) => { say(offline ? "Checking the launch through Nym…" : "Your wallet asks you now…"); return a.refund(l); } }
     : { text: `The time is over, and ${s.backers} of ${s.peopleNeeded} people paid. ${s.backers ? "Every ticket can be taken back, nothing of yours is in it any more." : "Nobody has to get anything back."}`, over: true };
   if (!s.creatorSeated) return mine ? { text: `The list is frozen with ${s.peopleOnList} people. Now pay the first ticket. Nobody can pay before you.`, label: "Pay the first ticket", run: (a, l, x) => a.first(l, x, say) } : { text: `The list is frozen. The creator has to pay the first ticket. ${theirs}` };
   return { text: `${s.backers} of ${s.peopleNeeded} people have paid, until ${day(s.backDeadline)}. ${mine ? "You have done your part. The last ticket starts the token by itself." : theirs} ${LINK}` };
@@ -291,6 +263,7 @@ function status(launcher: Hex, s: State, mine: boolean) {
   table([
     ["Launch", `<strong><bdi>${safe(s.name)}</bdi></strong> (<bdi>${safe(s.symbol)}</bdi>), by ${mine ? "you" : scan(s.creator)}`],
     ["On Flap", `<strong>${out(flapPage(launcher), "Flap's own page of this launch")}</strong>`],
+    ...(offline && !s.launched && BigInt(s.quoteToken) ? [["Own-wallet buyers", `<a href="buyer.html#${launcher}" target="_blank" rel="noreferrer noopener">${new URL("buyer.html#" + launcher, location.href).href}</a><br>Send this link before the freeze. They sign offline, fund their two test wallets and use separate Nym exits. No played seats or shared fee payer here.`] as [string, string]] : []),
     ...(s.launched ? [] : [["For the others", `<a href="${seatPage(launcher)}" target="_blank">${seatPage(launcher)}</a><br>${BigInt(s.quoteToken) ? "They can bring two test wallets and sign offline for tickets up to 2,000 test dollars or use the wallet-free demo." : "They can join there, but not pay: that page has test dollars only."}`] as [string, string]]),
     ["Address", scan(launcher, `<code>${launcher}</code>`)],
     ["List", s.root ? `<span class="yes">Frozen</span> with ${s.peopleOnList} people` : `${s.list} people now, needs ${s.peopleNeeded * 2n}`],
@@ -303,14 +276,8 @@ function status(launcher: Hex, s: State, mine: boolean) {
 
 async function main() {
   chairs(5, 0, "you");
-  const where = await fetch("place.json").then((r) => r.json()) as Place;
-  const { provider, account } = await connect();
-  await rightNetwork(provider);
-  // A changed account or network is a new start. What was written stays.
-  provider.on?.("accountsChanged", (a: Hex[]) => { if (a[0]?.toLowerCase() !== account.toLowerCase()) location.reload(); });
-  provider.on?.("chainChanged", (c) => { if (Number(c) !== bscTestnet.id) location.reload(); });
   addEventListener("hashchange", () => location.reload());
-  const app = creator(provider, account, where, new URL("snark", location.href).href);
+  const app = await connectCreator();
   say("Asking the chain…");
   const asked = location.hash.slice(1) as Hex;
   if (asked) {
@@ -320,13 +287,22 @@ async function main() {
     history.replaceState(null, "", location.pathname);
   }
   const p = store.get<Pending>("pending");
-  const at = (p?.account?.toLowerCase() === app.account.toLowerCase() && await waiting(app, p)) || await design(app);
+  const valid = p && validAddress(p.account) && validAddress(p.launcher) && typeof p.name === "string" && (!p.hash || /^0x[0-9a-f]{64}$/i.test(p.hash));
+  const at = (valid && p.account.toLowerCase() === app.account.toLowerCase() && await waiting(app, p)) || await design(app);
   return launch(app, at as Hex);
 }
-main().catch(async (e) => {
-  console.error(e);
+async function start() {
+  if (!offline) return main();
+  if (!navigator.locks?.request) throw Error("Use a secure browser with Web Locks.");
+  return navigator.locks.request("headcount-create", { ifAvailable: true }, lock => {
+    if (!lock) throw Error("Close the other creator tab before continuing.");
+    return main();
+  });
+}
+start().catch(async (e) => {
+  if (!offline) console.error(e);
   show();
-  say(`It stopped: ${safe(reason(e))} Your entries are still here.`);
+  say(`It stopped: ${e.tunnel ? "no way through the mixnet worked this time, and nothing was sent without it." : safe(reason(e))} Keep your browser data. No direct fallback is used.`);
   await choose("Start again");
   location.reload();
 });

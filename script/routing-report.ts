@@ -174,21 +174,21 @@ export function renderReport(load = readRun) {
 
 **Node check · ${nodeOK ? "Pass" : "FAIL"} · ${at(R.date)}.** Our test visitor joined on BNB Chain testnet through \`${R.join.exit}\` and bought through \`${R.buy.exit}\`. ${differ ? "The two Nym exits were different." : "Both steps used the same exit."} We recorded ${R.join.requests + R.buy.requests} requests to the chain node over the mixnet${R.join.failed + R.buy.failed ? `, including ${R.join.failed + R.buy.failed} failed requests` : ""}. ${bypass.length ? "We also saw other connections during the test." : "The connection log showed no other outbound connection during the application steps."}
 
-${R.waitForSetup ? "The Node test waits for each setup receipt. If the test node reports a full transaction pool, the buyer transport can resubmit the same signed bytes through the same tunnel up to three times. The fee and nonce stay the same. The quick demo still batches setup payments.\n\n" : ""}**Browser check · ${browserOK ? "" : "FAIL · "}${at(B.date)}.** Chrome blocked ${stopped} of ${B.ways.length} standard attempts outside the mixnet. ${extra} The early worker reported “${worker}”. In the unprotected control frame, ${gotOut} of ${B.ways.length} standard attempts connected.
+${R.waitForSetup ? "The Node test waits for each setup receipt. If the test node reports a full transaction pool, the buyer transport can resubmit the same signed bytes through the same tunnel up to three times. The fee and nonce stay the same. The quick demo sends its setup payments together and repeats the same signed bytes for up to 40 seconds while the pool is full.\n\n" : ""}**Browser check · ${browserOK ? "" : "FAIL · "}${at(B.date)}.** Chrome blocked ${stopped} of ${B.ways.length} standard attempts outside the mixnet. ${extra} The early worker reported “${worker}”. In the unprotected control frame, ${gotOut} of ${B.ways.length} standard attempts connected.
 
 \`script/routing-report.ts\` builds this report from the [recorded runs](#where-the-numbers-come-from), using \`@nymproject/mix-fetch\` 3.1.2. Run the browser check yourself on the site's \`routing.html\`.
 
 ## Why it matters here
 A zero-knowledge proof hides which person bought. It does not hide the address the request came from. If the same address joins the list and buys a seat, the network node can connect the two, and the proof was for nothing. So there is no direct way to the node in the launch pages, not even when the mixnet fails.
 
-The launch pages in this report are the three where people take a seat: \`flap.html\`, \`live.html\` and \`seat.html\`. The page where a creator opens a launch, \`create.html\`, does not use the mixnet. A launch shows who made it, so there is nothing to hide from the node, and its buyers never pass through that page.
+The browser measurements cover the launch examples. They predate both the offline buyer and the routed creator. The earlier creator used a wallet’s own node. In this version [the creator](creator.md) uses Nym for chain requests and signs offline. No new creator measurement is included here.
 
 ## 1. Outbound flows
 
 | Where | Way | What for, and why not the mixnet |
 | --- | --- | --- |
 ${Object.values(FLOWS).map((f) => flow(f)).join("\n")}
-| the node of the creator's own wallet | clearnet | Only in \`create.html\`. The page asks the wallet, the wallet asks the node it is set to. That node learns the creator's address on the internet and which launch it is. The page itself contacts nobody but its own server, and its policy allows nothing else. A wallet that does not know the test network is offered \`${node}\` |
+| creator’s testnet node | mixnet | The creator page checks chain 97, reads Flap’s terms and sends reviewed signed transactions through the same tunnel. It stops if that route fails. The creator and first ticket are public |
 | the page's own server | clearnet | The page itself and the circuit files of the proof. Learns that somebody opened the page, that a proof is about to be made and how long the list is. Our host is Cloudflare, whose header asks the browser to report files that failed to load to \`a.nel.cloudflare.com\` |
 ${Object.values(COMPARED).map((f) => flow(f, "Only when you press the button in \`routing.html\`, from an empty frame without protection. ")).join("\n")}
 | \`${node}\` | clearnet | The practice launch copies the test network into the browser. If a name server blocks this address, as Quad9 and AdGuard do, the page asks \`bsc-testnet.bnbchain.org\`, then \`bsc-testnet.drpc.org\`. It sends no transaction and has nothing to do with the list. It works without the mixnet on purpose |
@@ -286,7 +286,7 @@ ${full.map((v) => `| ${at(v.date)} | ${title[v.page] ?? v.page} | ${v.seconds} |
 ## What the mixnet does not hide
 - **Time.** Joining and buying within minutes can be matched by the clock. The test pages do that for the sake of the test, with four people at the same moment. In earnest, leave a day between them.
 - **Money.** Coins sent from the verified wallet to the buying wallet connect the two on the chain. So does one payer for both. The demo's test wallet pays for a visitor and three played people at the same moment, so there the chain leaves a guess among four, mixnet or not. See [privacy.md](privacy.md#what-our-demo-gives-away).
-- **Wallet programs.** A browser wallet sends its transactions itself, past the page. The wallet-free launch pages sign with throwaway keys. [Bring two test wallets](buyer.md) to sign offline instead. \`create.html\` uses the creator's wallet and hides nothing.
+- **Wallet programs.** The wallet-free examples sign with throwaway keys. [Buyers with two test wallets](buyer.md) and [creators](creator.md) sign in a downloaded file. Their online pages send the signed bytes through Nym. A browser extension can make its own connections outside the page.
 - **That you use Nym.** The gateway, the list of nodes and your internet provider see your address and that you use Nym.
 
 ## Where the numbers come from

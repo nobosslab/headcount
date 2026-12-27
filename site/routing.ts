@@ -1,4 +1,5 @@
 import { again, another, ask, calls, COMPARED, cut, FLOWS, forget, installGuard, openTunnel, openWay, refused, RPC } from "./net.ts";
+import { checkElements } from "./page-policy.ts";
 import type { Compared } from "./unprotected.ts";
 import { NAMES, tryWays, type Tried } from "./ways.ts";
 const past = installGuard();
@@ -22,13 +23,14 @@ async function tryDirect() {
 /** The same seven tries in an empty frame without protection. */
 const frame = $("open") as HTMLIFrameElement;
 const ready = new Promise<void>((done) => addEventListener("message", (e) => { if (e.source === frame.contentWindow && e.data === "ready") done(); }));
-frame.src = "unprotected.html";
 async function without(): Promise<Compared> {
+  frame.src = "unprotected.html";
   const answer = new Promise<Compared>((done) => addEventListener("message", (e) => { if (e.source === frame.contentWindow && e.data?.ways) done(e.data); }));
   const late = new Promise<Compared>((done) => setTimeout(() => done({ ways: NAMES.map((way) => ({ way, state: "unclear", how: "not tried" })) }), 25_000));
   await Promise.race([ready, late]);
   frame.contentWindow!.postMessage("try", location.origin);
-  return Promise.race([answer, late]);
+  try { return await Promise.race([answer, late]); }
+  finally { frame.remove(); }
 }
 
 $("start").onclick = async () => {
@@ -48,6 +50,9 @@ $("start").onclick = async () => {
     say("Trying seven ways past the mixnet, here and in an empty frame without protection…");
     found.pageTries = now();
     const here = await tryWays(past, "page");
+    const elements = checkElements();
+    step("New empty frame", elements.frame, elements.frame ? "creation refused before WebRTC" : "no confirmed refusal");
+    step("New preconnect link", elements.preconnect, elements.preconnect ? "creation refused before a URL was set" : "no confirmed refusal");
     found.frameTries = now();
     const open = await without();
     found.done = now();
@@ -55,15 +60,18 @@ $("start").onclick = async () => {
     $("ways").innerHTML = "<tr><th>Way out</th><th>Without protection</th><th>On our pages</th></tr>" + here.map((h, i) => `<tr><td>${h.way}</td>${cell(open.ways[i]!, false)}${cell(h, h.state === "stopped")}</tr>`).join("");
     $("tried").hidden = false;
     const shut = here.filter((h) => h.state === "stopped").length;
-    step("Ways past the mixnet", shut === here.length, `${shut} of ${here.length} closed, see the table below`);
+    step("Standard checks", shut === here.length, `${shut} of ${here.length} closed, see the table below`);
     say("Reading BNB Chain's test network through the same tunnel, after everything else is closed…");
     const [chain, block] = await Promise.all([ask("eth_chainId"), ask("eth_blockNumber")]);
     step("BNB Chain test network", chain === "0x61", `chain ${Number(chain)}, block ${Number(block).toLocaleString("en")}`);
     if (open.ip) row("A server you contact directly sees", true, cut(open.ip));
-    step("A server behind the mixnet sees", exit !== open.ip, exit);
+    const compared = !!open.ip && exit !== open.ip;
+    step("A server behind the mixnet sees", compared, open.ip ? exit : "Could not compare the direct address");
+    const controls = open.ways.filter(w => w.state === "out").length;
+    step("Direct controls", controls === here.length, String(controls) + " of " + here.length + " seen. Missing controls are inconclusive.");
     for (const c of calls) row(`<code>${c.what}</code>`, c.ok, `${(c.ms / 1000).toFixed(1)} s`);
-    Object.assign(found, { good, blocked, tunnel: await tunnel, first, exit, here, without: open.ways, compared: !!open.ip, calls });
-    say(good ? "Every request to BNB Chain went through the mixnet, and the other ways out we tried are closed." : "Something is not as it should be. See the red lines.");
+    Object.assign(found, { good, blocked, elements, tunnel: await tunnel, first, exit, here, without: open.ways, compared, calls });
+    say(good ? "The testnet read used Nym. The page stopped seven standard checks and refused creation of both extra elements. The comparison frame used direct connections. See the controls below." : "A check failed or could not be confirmed. See the results below.");
   } catch (e: any) {
     good = false;
     forget();

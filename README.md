@@ -10,13 +10,13 @@ Ten wallets can be one person. "100 buyers" is easy to fake when a buyer is just
 | **Take a seat on Flap** | https://nobosslab.com/headcount/flap.html (test network, two to three minutes, no wallet) |
 | **Take a seat on OpenFour**, Four.meme's launch kit | https://nobosslab.com/headcount/live.html (the same, on our own copy of their contracts) |
 | **Bring two test wallets** | Sign offline and cover your own fees on [Flap](https://nobosslab.com/headcount/buyer.html#flap) or the [OpenFour copy](https://nobosslab.com/headcount/buyer.html#four). [Steps and limits](docs/buyer.md) |
-| **Open your own launch on Flap** | https://nobosslab.com/headcount/create.html (test network, with your own wallet and about 0.006 test BNB) |
+| **Open your own launch on Flap** | https://nobosslab.com/headcount/create.html · [Sign offline and use Nym](docs/creator.md) with one public test address and about 0.006 test BNB |
 | **On Flap's site** | [our first launch](https://testnet.flap.sh/launcher/0x5942322D32598f0fDeC50DC7b01FFEC8101eB6d1?chain=bnb-testnet) and [the form of our launcher](https://testnet.flap.sh/create/launcher?chain=bnb-testnet&factory=0x9b2Eef1071D99e05cEF361C4681CdEd11827aD6B) |
 | Film, 2:31 | https://nobosslab.com/headcount/film.mp4 |
 | Practice launch in your browser | https://nobosslab.com/headcount (one minute, no transactions, works without the mixnet) |
 | Addresses and transactions | [docs/evidence.md](docs/evidence.md) |
 
-**The free Flap setup offer closed on December 26.** You can still [open a test launch](https://nobosslab.com/headcount/create.html) with a browser wallet and about 0.006 test BNB. All wallet addresses are public on testnet.
+**The free Flap setup offer closed on December 26.** You can still [open a test launch](https://nobosslab.com/headcount/create.html) with the offline signer and about 0.006 test BNB. All wallet addresses are public on testnet.
 
 **Try it first.** Click the five-ticket check. We played all buyers on December 25. Your browser matches the launcher, five ticket numbers, distinct marks and a Flap Portal event between ticket five and launch. The optional live check asks a BNB Chain testnet node directly for chain ID 97 and the five receipts. The node sees your IP. This is a receipt check, not an independent verification of the chain. For the practice launch, try a second wallet and watch it get refused.
 
@@ -30,12 +30,12 @@ One equal ticket for each person. The last one launches the token through Flap's
 
 | Criterion (no weights published) | Where to look |
 | --- | --- |
-| Flap Pool Launch integration | https://nobosslab.com/headcount/flap.html launches a token through the Portal while you watch, with links to its transactions and to Flap's page of that launch. https://nobosslab.com/headcount/create.html opens a launch with your own wallet. Contracts: [HeadcountLauncher.sol](src/HeadcountLauncher.sol), [HeadcountFactory.sol](src/HeadcountFactory.sol) |
+| Flap Pool Launch integration | https://nobosslab.com/headcount/flap.html launches a token through the Portal while you watch, with links to its transactions and to Flap's page of that launch. https://nobosslab.com/headcount/create.html builds the Portal request for offline review and sends it through Nym. Contracts: [HeadcountLauncher.sol](src/HeadcountLauncher.sol), [HeadcountFactory.sol](src/HeadcountFactory.sol) |
 | Privacy design | [Who can see what](docs/privacy.md#who-can-see-what): the paying wallet is public, and the proof does not say who is behind it. In the demo four people join and pay at the same moment, one of them is you: try to find yourself. Or try it on [twelve finished launches](puzzle/README.md), whose answer opens by itself on January 8. [What it still gives away](docs/privacy.md#what-our-demo-gives-away) |
 | Originality and utility | [What is new](#what-was-there-before-and-what-is-new): the number of people is the condition of the launch |
 | Working prototype | The same page: join, try to pay twice, pay, launch. [Every step on chain](docs/evidence.md) |
 
-Not done here: Flap has not approved the factory yet. Flap's form shows our fields but cannot send them, because the token's address has to be searched for first. https://nobosslab.com/headcount/create.html does that step for a creator with their own wallet. A creator is public in a launch, so this page uses their wallet and its node, not the mixnet. The buyers get a link to a page of their own, which goes through the mixnet and pays in test dollars only. [One launch made this way](docs/evidence.md#a-launch-opened-with-a-wallet-december-24-2026), every part played by us.
+Not done here: Flap has not approved the factory yet. Flap's form shows our fields but cannot send them, because the token's address has to be searched for first. https://nobosslab.com/headcount/create.html searches for the address locally. [The creator and buyers](docs/creator.md) can bring separate funding and sign offline. The creator’s first ticket is public. Our [December 24 example](docs/evidence.md#a-launch-opened-with-a-wallet-december-24-2026) used the earlier direct wallet and our team played every part. It cannot verify the new route.
 
 ## For the judges of Four.meme
 
@@ -53,12 +53,12 @@ Architecture, limits, played parts and next step are below.
 
 ## For the judges of Nym
 
-The proof is worth nothing if the network node sees one internet address join the list and then buy. So on every page where people take a seat (`flap.html`, `live.html`, `seat.html`, `buyer.html`) each request to BNB Chain goes through the mixnet, and joining and buying open a tunnel each. The page asks for the address of both exits, shows them, and does not buy through the exit you joined by. Practice and the optional five-ticket receipt check connect directly. A creator opens a launch on `create.html` through their wallet’s own node. The wallet-free examples sign in the page. Buyers with their own test wallets sign in a downloaded file and bring back only the signed reply.
+The proof is worth nothing if the network node sees one internet address join the list and then buy. So on every page where people take a seat (`flap.html`, `live.html`, `seat.html`, `buyer.html`) each request to BNB Chain goes through the mixnet, and joining and buying open a tunnel each. The page asks for the address of both exits, shows them, and does not buy through the exit you joined by. Practice and the optional five-ticket receipt check connect directly. A creator uses one public address and one Nym tunnel per page load. [Read the review procedure](docs/creator.md) before trying the new route. The wallet-free examples sign in the page. Buyers with their own test wallets sign in a downloaded file and bring back only the signed reply.
 
 | Criterion | Weight | Where to look |
 | --- | --- | --- |
 | Network-flow coverage | 30% | [docs/routing.md](docs/routing.md): every connection, and why the clearnet ones exist |
-| Routing report | 25% | The same report: both exits in full, each looked up in Nym's public list, seven ways past the mixnet tried in Chrome, Firefox and WebKit, name lookups, six steps timed both ways. Run it in your own browser, in a minute: https://nobosslab.com/headcount/routing.html |
+| Routing report | 25% | The dated report includes both exits, name lookups and six timed steps. Chrome stopped the seven standard checks. A new empty frame and a preconnect link both got out on December 24. [Check the new guard](docs/tests.md#routing-evidence-and-page-protection). https://nobosslab.com/headcount/routing.html deliberately makes direct control requests when you start the comparison. |
 | End-to-end on BNB Chain | 25% | https://nobosslab.com/headcount/flap.html and https://nobosslab.com/headcount/live.html: real launches, every request to the chain through the mixnet, and one sentence with the address you joined from and the one you buy from |
 | Use of the BNB stack | 20% | BNB Smart Chain, Binance's BABT, Flap, OpenFour, PancakeSwap |
 
@@ -71,7 +71,7 @@ Not solved here: the demo's test wallet pays for a visitor and three played peop
 3. **Sit.** The creator buys first, in public. Everybody else buys from any wallet with a zero-knowledge proof ([Semaphore v4](https://semaphore.pse.dev)). The contracts allow any wallet. The quick demo makes throwaway wallets. [Sign offline](docs/buyer.md) to use your own test wallets and cover your fees. A second wallet of the same person carries the same mark and is refused.
 4. **Launch.** On Flap the last ticket starts the token. On OpenFour the curve cannot sell out before enough people sit, because one seat holds at most its share.
 
-Joining and buying each use their own connection through [Nym's mixnet](https://nym.com), so the network node does not see that both come from the same place. Only the creator's page goes without it.
+Joining and buying each use their own connection through [Nym's mixnet](https://nym.com), so the network node does not see that both come from the same place. A creator signs offline and uses one tunnel because the sale identifies that public address.
 
 ## Two doors, one list
 
