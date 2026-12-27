@@ -1,107 +1,105 @@
 {
- "date": "2026-12-25T19:40:46.109Z",
- "node": "26.13.0",
- "given": [],
- "nymNodes": 885,
- "nymExits": 626,
- "gateways": 589,
- "gatewaysOn9001": 589,
+ "date": "2026-12-27T04:50:18.872Z",
+ "waitForSetup": true,
+ "node": "24.24.0",
+ "given": [
+  "buy: silent"
+ ],
+ "nymNodes": 878,
+ "nymExits": 621,
+ "gateways": 584,
+ "gatewaysOn9001": 584,
  "join": {
-  "exit": "128.127.180.251",
-  "tunnel": 3460,
-  "first": 9750,
-  "exitAtTheEnd": "128.127.180.251",
-  "requests": 14,
+  "exit": "223.165.4.38",
+  "tunnel": 5026,
+  "first": 22182,
+  "exitAtTheEnd": "223.165.4.38",
+  "requests": 12,
   "failed": 0,
   "own": [
    "validator.nymtech.net",
-   "gw-uk-02.nym.aethergate.org"
+   "exits-nl-29.aurorasky.org"
   ],
   "bypass": [],
   "lookups": [
    {
     "name": "validator.nymtech.net",
-    "ms": 52,
+    "ms": 229,
     "phase": "setup"
    },
    {
-    "name": "gw-uk-02.nym.aethergate.org",
-    "ms": 366,
-    "phase": "setup"
-   },
-   {
-    "name": "validator.nymtech.net",
-    "ms": 849,
+    "name": "exits-nl-29.aurorasky.org",
+    "ms": 417,
     "phase": "setup"
    },
    {
     "name": "validator.nymtech.net",
-    "ms": 850,
+    "ms": 590,
     "phase": "setup"
    },
    {
-    "name": "gw-uk-02.nym.aethergate.org",
-    "ms": 1104,
+    "name": "validator.nymtech.net",
+    "ms": 594,
+    "phase": "setup"
+   },
+   {
+    "name": "exits-nl-29.aurorasky.org",
+    "ms": 728,
     "phase": "setup"
    }
   ],
   "listed": {
-   "node": 3207,
-   "name": "uzo18.turquoiselab.io",
-   "country": "BE",
+   "node": 2442,
+   "name": "nym-exit-patacon4.patacon-nym.xyz",
+   "country": "",
    "exit": true
   }
  },
  "buy": {
-  "exit": "185.100.84.187",
-  "tunnel": 4264,
-  "first": 15767,
-  "exitAtTheEnd": "185.100.84.187",
-  "requests": 19,
+  "exit": "57.131.13.70",
+  "tunnel": 16727,
+  "first": 24989,
+  "exitAtTheEnd": "57.131.13.70",
+  "requests": 29,
   "failed": 0,
   "own": [
    "validator.nymtech.net",
-   "exit-node.finland-21.nym.cat"
+   "us2.oceanus-nym-vpn-exit.ch"
   ],
   "bypass": [],
   "lookups": [
    {
-    "name": "snark-artifacts.pse.dev",
-    "ms": 1473,
-    "phase": "before"
-   },
-   {
     "name": "validator.nymtech.net",
-    "ms": 55,
+    "ms": 187,
     "phase": "setup"
    },
    {
-    "name": "exit-node.finland-21.nym.cat",
-    "ms": 355,
+    "name": "us2.oceanus-nym-vpn-exit.ch",
+    "ms": 371,
     "phase": "setup"
    },
    {
     "name": "validator.nymtech.net",
-    "ms": 881,
+    "ms": 11586,
     "phase": "setup"
    },
    {
     "name": "validator.nymtech.net",
-    "ms": 882,
+    "ms": 11589,
     "phase": "setup"
    },
    {
-    "name": "exit-node.finland-21.nym.cat",
-    "ms": 1149,
+    "name": "us2.oceanus-nym-vpn-exit.ch",
+    "ms": 11739,
     "phase": "setup"
    }
   ],
-  "directFirst": 75,
+  "directFirst": 158,
   "caught": true,
   "listed": {
-   "node": 3226,
-   "name": "nym-exit.ro-6.lunardao.net",
-   "country": "RO",
+   "node": 2782,
+   "name": "milena.onchainaustria.at",
+   "country": "IT",
    "exit": true
   }
  },

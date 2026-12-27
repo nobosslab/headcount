@@ -12,7 +12,7 @@ import { http } from "viem";
 import { Identity } from "@semaphore-protocol/identity";
 import { Group } from "@semaphore-protocol/group";
 import { live, playedPerson, seatProof, type Place } from "../site/live.ts";
-import { calls, COMPARED, exitAddress, FLOWS, MOST, mixnet, openTunnel, probe, RPC, seen } from "../site/net.ts";
+import { calls, COMPARED, exitAddress, FLOWS, MOST, buyerMixnet, openTunnel, probe, RPC, seen } from "../site/net.ts";
 import { withoutOurs } from "./own-address.mjs";
 
 const [major, minor] = process.versions.node.split(".").map(Number) as [number, number];
@@ -48,7 +48,10 @@ async function half({ half, secret, avoid }: Order): Promise<Look | Half> {
   if (!exit) return { tunnel, first, error: "the address service did not answer" };
   if (half === "look") return { exit, tunnel, first };
   if (exit === avoid) return { exit, tunnel, first, error: "the same exit as for joining" };
-  const game = live(JSON.parse(readFileSync("site/place.json", "utf8")) as Place, mixnet(), 800), me = secret ? Identity.import(secret) : new Identity();
+  // The test node accepted only the first of two tap payments in a batch on Dec 27.
+  // Wait for each setup receipt, as the buyer-owned test wallets already do.
+  const game = live(JSON.parse(readFileSync("site/place.json", "utf8")) as Place, buyerMixnet(), 800, undefined, true);
+  const me = secret ? Identity.import(secret) : new Identity();
   if (half === "join") await game.join(game.wallet(), me);
   else {
     const creator = game.wallet(), mine = game.wallet(), launch = await game.open(creator, [mine]);
@@ -119,13 +122,13 @@ if (mode !== "write") {
   const bought = await way({ half: "buy", secret: joined.secret, avoid: joined.exit });
   console.log("bought from", bought.exit);
   const [list, direct] = await Promise.all([nymList(), seen(fetch)]), { secret: _, ...first } = joined, { secret: __, ...second } = bought;
-  await save("nym/routing.json", { date, node: process.versions.node, given, nymNodes: list.nodes, nymExits: list.exits, gateways: list.ports.length, gatewaysOn9001: list.ports.filter((p) => p === 9001).length, join: { ...first, listed: list.find(first.exit!) }, buy: { ...second, listed: list.find(second.exit!) }, directDiffers: ![first.exit, second.exit].includes(direct) });
+  await save("nym/routing.json", { date, waitForSetup: true, node: process.versions.node, given, nymNodes: list.nodes, nymExits: list.exits, gateways: list.ports.length, gatewaysOn9001: list.ports.filter((p) => p === 9001).length, join: { ...first, listed: list.find(first.exit!) }, buy: { ...second, listed: list.find(second.exit!) }, directDiffers: ![first.exit, second.exit].includes(direct) });
 }
 
 // The text. Every number comes from one of the saved runs.
 const load = (file: string) => { if (!existsSync(file)) throw Error(`${file} is missing`); return JSON.parse(readFileSync(file, "utf8")); };
 type Saved = Omit<Half, "secret"> & { listed: Node };
-const R = load("nym/routing.json") as { date: string; node: string; given: string[]; nymNodes: number; nymExits: number; gateways: number; gatewaysOn9001: number; join: Saved; buy: Saved; directDiffers: boolean };
+const R = load("nym/routing.json") as { date: string; waitForSetup?: boolean; node: string; given: string[]; nymNodes: number; nymExits: number; gateways: number; gatewaysOn9001: number; join: Saved; buy: Saved; directDiffers: boolean };
 const T = load("nym/tunnels.json") as { date: string; exits: number; tunnels: (Look & { listed?: Node })[] };
 const B = load("nym/browser.json"), O = load("nym/browser-others.json"), V = load("nym/visits.json") as { date: string; page: string; kind: string; ok: boolean; seconds: number; loads: number; exits: string[] | null; requests: number }[];
 const L = load("nym/latency.json") as { date: string; rounds: number; tunnelMs: number; flows: Record<string, { direct: number[]; mixnet: number[] }> };
@@ -151,9 +154,11 @@ const flow = (f: { host: string; way: string; why: string }, when = "") => `| \`
 
 const md = `# Routing report
 
-**Result: ${good ? "pass" : "FAIL"}.** On BNB Chain's public test network one visitor joined the list from \`${R.join.exit}\` and bought from \`${R.buy.exit}\`, ${differ ? "two different exits of Nym's mixnet" : "the SAME exit"}. All ${R.join.requests + R.buy.requests} requests to the chain node${R.join.failed + R.buy.failed ? `, ${R.join.failed + R.buy.failed} of them failed,` : ""} went through the mixnet${bypass.length ? ", but other connections were opened" : ", and the check saw no other connection"}. In a real browser ${stopped} of ${B.ways.length} ways past the mixnet were closed, and ${gotOut} of ${B.ways.length} got out where we had taken the protection away.
+**${good ? "Pass" : "FAIL"} · ${at(R.date)}.** Our test visitor joined on BNB Chain testnet through \`${R.join.exit}\` and bought through \`${R.buy.exit}\`. ${differ ? "The two Nym exits were different." : "Both steps used the same exit."} We recorded ${R.join.requests + R.buy.requests} requests to the chain node over the mixnet${R.join.failed + R.buy.failed ? `, including ${R.join.failed + R.buy.failed} failed requests` : ""}. ${bypass.length ? "We also saw other connections during the test." : "The connection log showed no other outbound connection during the application steps."}
 
-Written by \`script/routing-report.ts\` from recorded runs, listed [at the end](#where-the-numbers-come-from). Library: \`@nymproject/mix-fetch\` 3.1.2. You can run the browser part yourself on the site's \`routing.html\`.
+${R.waitForSetup ? "The Node test waits for each setup receipt. If the test node reports a full transaction pool, the buyer transport can resubmit the same signed bytes through the same tunnel up to three times. The fee and nonce stay the same. The quick demo still batches setup payments.\n\n" : ""}**Browser check · ${at(B.date)}.** Chrome blocked ${stopped} of ${B.ways.length} attempts to connect outside the mixnet. In the control frame with those protections removed, ${gotOut} of ${B.ways.length} attempts connected.
+
+\`script/routing-report.ts\` builds this report from the [recorded runs](#where-the-numbers-come-from), using \`@nymproject/mix-fetch\` 3.1.2. Run the browser check yourself on the site's \`routing.html\`.
 
 ## Why it matters here
 A zero-knowledge proof hides which person bought. It does not hide the address the request came from. If the same address joins the list and buys a seat, the network node can connect the two, and the proof was for nothing. So there is no direct way to the node in the launch pages, not even when the mixnet fails.

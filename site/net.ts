@@ -156,7 +156,7 @@ export const another = () => `${tried?.why === "same" ? "The mixnet led out at t
 /** For viem. The retries are above, not here. */
 export const mixnet = (): Transport => custom({ request: ({ method, params }: { method: string; params?: unknown[] }) => ask(method, params) }, { retryCount: 0 });
 
-/** A full testnet transaction pool can clear within a few blocks. For the own-wallet page only,
+/** A full testnet transaction pool can clear within a few blocks. For the own-wallet page and the Node routing report,
  * repeat the very same signed bytes through the current tunnel up to three times. No new nonce or fee. */
 export async function buyerRequest({ method, params }: { method: string; params?: unknown[] }, delay = 2000) {
   for (let i = 0; ; i++) {
