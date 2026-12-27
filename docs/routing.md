@@ -1,10 +1,10 @@
 # Routing report
 
-**Pass · 2026-12-27 04:50 UTC.** Our test visitor joined on BNB Chain testnet through `223.165.4.38` and bought through `57.131.13.70`. The two Nym exits were different. We recorded 41 requests to the chain node over the mixnet. The connection log showed no other outbound connection during the application steps.
+**Node check · Pass · 2026-12-27 04:50 UTC.** Our test visitor joined on BNB Chain testnet through `223.165.4.38` and bought through `57.131.13.70`. The two Nym exits were different. We recorded 41 requests to the chain node over the mixnet. The connection log showed no other outbound connection during the application steps.
 
 The Node test waits for each setup receipt. If the test node reports a full transaction pool, the buyer transport can resubmit the same signed bytes through the same tunnel up to three times. The fee and nonce stay the same. The quick demo still batches setup payments.
 
-**Browser check · 2026-12-24 15:51 UTC.** Chrome blocked 7 of 7 attempts to connect outside the mixnet. In the control frame with those protections removed, 7 of 7 attempts connected.
+**Browser check · 2026-12-24 15:51 UTC.** Chrome blocked 7 of 7 standard attempts outside the mixnet. **Two additional attempts got out** through WebRTC in a new empty frame and a script-added `preconnect` link. The early worker reported “refused”. In the unprotected control frame, 7 of 7 standard attempts connected.
 
 `script/routing-report.ts` builds this report from the [recorded runs](#where-the-numbers-come-from), using `@nymproject/mix-fetch` 3.1.2. Run the browser check yourself on the site's `routing.html`.
 
@@ -31,14 +31,14 @@ The launch pages in this report are the three where people take a seat: `flap.ht
 
 The [buyer with their own test wallets](buyer.md) uses the same browser transport. The buyer downloads a self-contained signer directly from the site and opens that file offline. The measurements below predate that feature. The app loads its own proof files and no external fonts, analytics or wallet connectors. In `seat.html` a buyer has three page loads and three tunnels: look at the launch, join, look again and pay. The exit for joining is never the one of the two others. It runs the same network code as the two launches measured below and was not measured for this report. Links to the block explorer and to Flap's site open only when you click them, directly and in a new tab: BscScan or Flap then sees your address and what you look at. Use them from Tor or the Nym VPN if that matters.
 
-**Name lookups.** Before a tunnel stands, the device asks its own name server for two Nym hosts: the list of nodes and the entry gateway. Your internet provider can see that. These are all the names the system was asked for:
+**Name lookups.** Before a tunnel stands, the device asks its own name server for two Nym hosts: the list of nodes and the entry gateway. Your internet provider can see that. The Node log lists these names during setup and application use, excluding the direct control and any earlier preparation.
 
 | Half | Names |
 | --- | --- |
 | Joining | `validator.nymtech.net` 3 times, first after 0.2 s<br>`exits-nl-29.aurorasky.org` 2 times, first after 0.4 s |
 | Buying | `validator.nymtech.net` 3 times, first after 0.2 s<br>`us2.oceanus-nym-vpn-exit.ch` 2 times, first after 0.4 s |
 
-`bsc-testnet-rpc.publicnode.com` and `api.ipify.org` are not among them. The library looks them up inside the tunnel. Before the clock started, the buying process also fetched the circuit files of the proof from their publisher. On the site they come from the page's own server. Chrome's own log agrees: before the frame without protection started, the page had made it look up `validator.nymtech.net`, `nomad-2.nym.works`, `api.ipify.org`, `bsc-testnet-rpc.publicnode.com`. Chrome also asked for names of its own, which are not in our pages: `www.google.com`, `clients2.google.com`, `update.googleapis.com`, `translate.googleapis.com`.
+`bsc-testnet-rpc.publicnode.com` and `api.ipify.org` are not among them. The library looks them up inside the tunnel. On the site the circuit files come from the page’s own server. A name in Chrome’s separate log alone does not establish a direct application request. Before the unprotected control ran, Chrome recorded `validator.nymtech.net`, `nomad-2.nym.works`, `api.ipify.org`, `bsc-testnet-rpc.publicnode.com`. Chrome also asked for names of its own, which are not in our pages: `www.google.com`, `clients2.google.com`, `update.googleapis.com`, `translate.googleapis.com`.
 
 ## 2. Two halves, two exits
 Joining and buying ran in two processes, one tunnel each, as they run in two page loads on the site. `api.ipify.org` was asked through each tunnel.
@@ -90,12 +90,12 @@ The same page in two other engines, without a network log: Firefox 162.0.1 close
 | Every name lookup of both processes | pass, only the tunnel's own hosts |
 | Control: one direct request on purpose | seen by both checks, so they work |
 
-**What we cannot close.** Three more ways, tried on the same page after everything above was closed:
+**Additional Chrome checks · 2026-12-24 15:51 UTC.** These three results are separate from the seven above.
 
 | Way | Result | What it means |
 | --- | --- | --- |
-| WebRTC started in a new empty frame | got out | A frame brings its own copy of WebRTC, and Chrome has no policy for it. The launch pages make no frames |
-| A `preconnect` tag added by a script | got out | Chrome connects ahead of time and asks no policy. The launch pages have no such tag |
+| WebRTC started in a new empty frame | got out | A new frame has its own WebRTC implementation. Disabling WebRTC in the parent alone cannot protect the frame |
+| A `preconnect` tag added by a script | got out | A browser can start a connection ahead of a normal request. The launch pages need no such hint |
 | A WebSocket to the chain node from a worker started before the tunnel stood | refused | Such a worker keeps the first policy. That keeps the tunnel alive, and leaves port 9001 of any server and Nym's list of nodes open to it. The launch pages start no worker but the tunnel's by then |
 
 Links you click open directly too. So this stops accidents and careless code. It does not stop hostile code inside the page. The page loads no code from others. The Node check does not see UDP, reused sockets or other threads.

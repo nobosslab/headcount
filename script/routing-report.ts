@@ -1,6 +1,7 @@
 // Nym's routing report for the live launch: node script/routing-report.ts    writes nym/routing.json and docs/routing.md
 //   node script/routing-report.ts tunnels 12    opens tunnels only and writes nym/tunnels.json: how many exits answer
-//   node script/routing-report.ts write         writes the text again from the saved runs, without a new one
+//   node script/routing-report.ts write         saves the text from existing runs (IP redaction calls the echo service)
+//   node script/routing-report.ts check         compares saved text offline, with no live imports, queries or writes
 // Joining and buying run in two processes with a tunnel each, as two page loads do. Node reports every socket and every name
 // lookup of each process. Three other runs are printed with it: nym/browser.json (script/ways-out.mjs), nym/visits.json
 // (script/visit.mjs) and nym/latency.json (script/latency.ts).
@@ -8,11 +9,8 @@ import dc from "node:diagnostics_channel";
 import dns from "node:dns";
 import { fork } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { http } from "viem";
-import { Identity } from "@semaphore-protocol/identity";
-import { Group } from "@semaphore-protocol/group";
-import { live, playedPerson, seatProof, type Place } from "../site/live.ts";
-import { calls, COMPARED, exitAddress, FLOWS, MOST, buyerMixnet, openTunnel, probe, RPC, seen } from "../site/net.ts";
+import type { Place } from "../site/live.ts";
+import { COMPARED, FLOWS, RPC } from "../site/flow-map.ts";
 import { withoutOurs } from "./own-address.mjs";
 
 const [major, minor] = process.versions.node.split(".").map(Number) as [number, number];
@@ -26,6 +24,11 @@ type Order = { half: "join" | "buy" | "look"; secret?: string; avoid?: string };
 
 /** One process, one tunnel. */
 async function half({ half, secret, avoid }: Order): Promise<Look | Half> {
+  const { http } = await import("viem");
+  const { Identity } = await import("@semaphore-protocol/identity");
+  const { Group } = await import("@semaphore-protocol/group");
+  const { live, playedPerson, seatProof } = await import("../site/live.ts");
+  const { calls, exitAddress, buyerMixnet, openTunnel, probe } = await import("../site/net.ts");
   let phase = "before" as Phase, start = performance.now();
   const sockets: { phase: Phase; host: string }[] = [], lookups: Lookup[] = [], lookup = dns.lookup as any;
   (dns as any).lookup = function (name: string, ...rest: unknown[]) { lookups.push({ name, ms: Math.round(performance.now() - start), phase }); return lookup.call(dns, name, ...rest); };
@@ -36,7 +39,7 @@ async function half({ half, secret, avoid }: Order): Promise<Look | Half> {
     socket.on("connectionAttempt", (ip: string) => { if (!once) sockets.push({ phase: openedIn, host: host ?? ip }); once = true; });
   });
   const hosts = (p: Phase) => [...new Set(sockets.filter((s) => s.phase === p).map((s) => s.host))];
-  // The library fetches the circuit files once and keeps them. In the browser they come from the page's own server.
+  // The proof library may use cached circuits. In the browser they come from the page's own server.
   if (half === "buy") for (const size of [9, 17, 33, 65, 129, 257, 513]) await seatProof(playedPerson(0), new Group([playedPerson(0).commitment, ...Array.from({ length: size - 1 }, (_, i) => BigInt(i + 1))]), "0x01", "0x01");
   phase = "setup";
   start = performance.now();
@@ -69,7 +72,7 @@ async function half({ half, secret, avoid }: Order): Promise<Look | Half> {
   await new Promise((r) => setTimeout(r, 200));
   return { ...done, directFirst, caught: hosts("control").includes(FLOWS.rpc.host) && lookups.some((l) => l.phase === "control" && l.name === FLOWS.rpc.host) };
 }
-if (process.send) {
+if (import.meta.main && process.send) {
   process.once("message", (order: Order) => half(order).then((r) => process.send!(r, () => process.exit(0)), (e) => { console.error(e); process.exit(1); }));
   await new Promise(() => {});
 }
@@ -98,14 +101,15 @@ async function nymList() {
 }
 
 const mode = process.argv[2];
-if (mode === "tunnels") {
+if (import.meta.main && mode === "tunnels") {
   const many = Number(process.argv[3] ?? 12), date = new Date().toISOString(), looks: Look[] = [], list = await nymList();
   while (looks.length < many) looks.push(...await Promise.all(Array.from({ length: Math.min(4, many - looks.length) }, () => run({ half: "look" }))));
   await save("nym/tunnels.json", { date, nodes: list.nodes, exits: list.exits, tunnels: looks.map((l) => ({ ...l, listed: l.exit ? list.find(l.exit) : undefined })) });
   console.log(readFileSync("nym/tunnels.json", "utf8"));
   process.exit(0);
 }
-if (mode !== "write") {
+if (import.meta.main && mode === undefined) {
+  const { MOST, seen } = await import("../site/net.ts");
   const date = new Date().toISOString(), given: string[] = [];
   /** Like the page: three tries for each half, and never the exit of the first half for the second. */
   const way = async (order: Order) => {
@@ -126,37 +130,51 @@ if (mode !== "write") {
 }
 
 // The text. Every number comes from one of the saved runs.
-const load = (file: string) => { if (!existsSync(file)) throw Error(`${file} is missing`); return JSON.parse(readFileSync(file, "utf8")); };
+const readRun = (file: string) => { if (!existsSync(file)) throw Error(`${file} is missing`); return JSON.parse(readFileSync(file, "utf8")); };
 type Saved = Omit<Half, "secret"> & { listed: Node };
-const R = load("nym/routing.json") as { date: string; waitForSetup?: boolean; node: string; given: string[]; nymNodes: number; nymExits: number; gateways: number; gatewaysOn9001: number; join: Saved; buy: Saved; directDiffers: boolean };
-const T = load("nym/tunnels.json") as { date: string; exits: number; tunnels: (Look & { listed?: Node })[] };
-const B = load("nym/browser.json"), O = load("nym/browser-others.json"), V = load("nym/visits.json") as { date: string; page: string; kind: string; ok: boolean; seconds: number; loads: number; exits: string[] | null; requests: number }[];
-const L = load("nym/latency.json") as { date: string; rounds: number; tunnelMs: number; flows: Record<string, { direct: number[]; mixnet: number[] }> };
+export function renderReport(load = readRun) {
+  const R = load("nym/routing.json") as { date: string; waitForSetup?: boolean; node: string; given: string[]; nymNodes: number; nymExits: number; gateways: number; gatewaysOn9001: number; join: Saved; buy: Saved; directDiffers: boolean };
+  const T = load("nym/tunnels.json") as { date: string; exits: number; tunnels: (Look & { listed?: Node })[] };
+  const B = load("nym/browser.json"), O = load("nym/browser-others.json"), V = load("nym/visits.json") as { date: string; page: string; kind: string; ok: boolean; seconds: number; loads: number; exits: string[] | null; requests: number }[];
+  const L = load("nym/latency.json") as { date: string; rounds: number; tunnelMs: number; flows: Record<string, { direct: number[]; mixnet: number[] }> };
 
-const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return ((s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2) / 1000).toFixed(1); };
-const sec = (ms: number) => (ms / 1000).toFixed(1), range = (a: number[]) => `${sec(Math.min(...a))} to ${sec(Math.max(...a))}`;
-const day = (iso: string) => new Date(iso).toLocaleString("en", { dateStyle: "long", timeZone: "UTC" }), at = (iso: string) => `${iso.slice(0, 16).replace("T", " ")} UTC`;
-const code = (names: string[]) => names.map((n) => `\`${n}\``).join(", "), node = FLOWS.rpc.host, api = FLOWS.nymApi.host;
-const listed = (n: Node) => !n ? "not in Nym's list" : `${n.exit ? "yes" : "in the list, but not as an exit"}, node ${n.node}, \`${n.name}\`${n.country ? `, ${n.country}` : ""}`;
-/** The part of a node's name that belongs to its operator. */
-const owner = (n?: Node) => n?.name.split(".").slice(-2).join(".") ?? "", H = [R.join, R.buy];
-const bypass = [...new Set(H.flatMap((h) => h.bypass))], differ = R.join.exit !== R.buy.exit, stay = H.every((h) => h.exit === h.exitAtTheEnd);
-const outside = [...new Set(H.flatMap((h) => h.lookups).filter((l) => l.phase === "app" && l.name !== api && !H.some((h) => h.own.includes(l.name))).map((l) => l.name))];
-const stopped = B.ways.filter((w: any) => w.page.state === "stopped").length, gotOut = B.ways.filter((w: any) => w.frame.state === "out").length, quiet = Object.values(B.log.page).every((n) => n === 0);
-const good = !bypass.length && !outside.length && R.buy.caught && differ && stay && R.directDiffers && B.good && O.firefox.good && O.webkit.good && stopped === B.ways.length && quiet;
-const answered = T.tunnels.filter((t) => t.exit && !t.error), refusing = T.tunnels.filter((t) => t.error?.includes("refused")), silent = T.tunnels.filter((t) => t.error && !refusing.includes(t)), withExit = T.tunnels.filter((t) => t.exit);
-const owners = withExit.map((t) => owner(t.listed)).filter(Boolean), often = [...new Set(owners)].map((o) => [o, owners.filter((x) => x === o).length] as const).sort((a, b) => b[1] - a[1])[0];
-const full = V.filter((v) => v.ok), title: Record<string, string> = { "flap.html": "Flap", "live.html": "OpenFour" };
-/** One line for each name, with the time of the first question. */
-const names = (h: Saved) => [...new Set(h.lookups.filter((l) => l.phase !== "before" && l.phase !== "control").map((l) => l.name))].map((n) => { const all = h.lookups.filter((l) => l.name === n && l.phase !== "before"); return `\`${n}\` ${all.length} times, first after ${sec(all[0]!.ms)} s`; }).join("<br>");
-const early = (B.log.namesBeforeTheFrame as string[]).filter((n) => n === api || !/(^|\.)(google|googleapis|gvt1)\.com$/.test(n)), chromes = [...new Set([...B.log.chromeItself, ...B.log.all].filter((n: string) => /(^|\.)(google|googleapis|gvt1)\.com$/.test(n)))] as string[];
-const flow = (f: { host: string; way: string; why: string }, when = "") => `| \`${f.host}\` | ${f.way === "mixnet" ? "**mixnet**" : "clearnet"} | ${when}${f.why} |`;
+  const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return ((s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2) / 1000).toFixed(1); };
+  const sec = (ms: number) => (ms / 1000).toFixed(1), range = (a: number[]) => `${sec(Math.min(...a))} to ${sec(Math.max(...a))}`;
+  const day = (iso: string) => new Date(iso).toLocaleString("en", { dateStyle: "long", timeZone: "UTC" }), at = (iso: string) => `${iso.slice(0, 16).replace("T", " ")} UTC`;
+  const code = (names: string[]) => names.map((n) => `\`${n}\``).join(", "), node = FLOWS.rpc.host, api = FLOWS.nymApi.host;
+  const listed = (n: Node) => !n ? "not in Nym's list" : `${n.exit ? "yes" : "in the list, but not as an exit"}, node ${n.node}, \`${n.name}\`${n.country ? `, ${n.country}` : ""}`;
+  /** The part of a node's name that belongs to its operator. */
+  const owner = (n?: Node) => n?.name.split(".").slice(-2).join(".") ?? "", H = [R.join, R.buy];
+  const bypass = [...new Set(H.flatMap((h) => h.bypass))], differ = R.join.exit !== R.buy.exit, stay = H.every((h) => h.exit === h.exitAtTheEnd);
+  const outside = [...new Set(H.flatMap((h) => h.lookups.filter(l => l.phase === "app" && l.name !== api && !h.own.includes(l.name)).map(l => l.name)))];
+  const stopped = B.ways.filter((w: any) => w.page.state === "stopped").length, gotOut = B.ways.filter((w: any) => w.frame.state === "out").length, quiet = Object.values(B.log.page).every((n) => n === 0);
+  const nodeOK = H.every(h => !!h.exit && h.requests > 0) && !bypass.length && !outside.length && R.buy.caught && differ && stay && R.directDiffers;
+  const browserOK = B.good && O.firefox.good && O.webkit.good && B.ways.length === 7 && stopped === B.ways.length && quiet;
+  const good = !!(nodeOK && browserOK);
+  const publisher = "snark-artifacts.pse.dev"; // same host as script/site.sh
+  const lookedUp = R.buy.lookups.some(l => l.phase === "before" && l.name.toLowerCase().replace(/\.$/, "") === publisher);
+  const circuits = lookedUp
+    ? " Before the clock started, the buying process looked up `" + publisher + "`. A lookup alone cannot show whether it also fetched the circuit files."
+    : "";
+  const left = B.left ?? {};
+  const rtc = left.stunSent && left.rtc !== "got out" ? "STUN traffic left the browser" : left.rtc ?? "not recorded";
+  const preconnect = left.preconnect ?? "not recorded", worker = left.worker ?? "not recorded";
+  const extra = rtc === "got out" && preconnect === "got out"
+    ? "**Two additional attempts got out** through WebRTC in a new empty frame and a script-added `preconnect` link."
+    : "Additional checks found WebRTC in a new empty frame (" + rtc + ") and a script-added `preconnect` link (" + preconnect + ").";
+  const answered = T.tunnels.filter((t) => t.exit && !t.error), refusing = T.tunnels.filter((t) => t.error?.includes("refused")), silent = T.tunnels.filter((t) => t.error && !refusing.includes(t)), withExit = T.tunnels.filter((t) => t.exit);
+  const owners = withExit.map((t) => owner(t.listed)).filter(Boolean), often = [...new Set(owners)].map((o) => [o, owners.filter((x) => x === o).length] as const).sort((a, b) => b[1] - a[1])[0];
+  const full = V.filter((v) => v.ok), title: Record<string, string> = { "flap.html": "Flap", "live.html": "OpenFour" };
+  /** One line for each name, with the time of the first question. */
+  const names = (h: Saved) => [...new Set(h.lookups.filter((l) => l.phase !== "before" && l.phase !== "control").map((l) => l.name))].map((n) => { const all = h.lookups.filter((l) => l.name === n && l.phase !== "before" && l.phase !== "control"); return `\`${n}\` ${all.length} times, first after ${sec(all[0]!.ms)} s`; }).join("<br>");
+  const early = (B.log.namesBeforeTheFrame as string[]).filter((n) => n === api || !/(^|\.)(google|googleapis|gvt1)\.com$/.test(n)), chromes = [...new Set([...B.log.chromeItself, ...B.log.all].filter((n: string) => /(^|\.)(google|googleapis|gvt1)\.com$/.test(n)))] as string[];
+  const flow = (f: { host: string; way: string; why: string }, when = "") => `| \`${f.host}\` | ${f.way === "mixnet" ? "**mixnet**" : "clearnet"} | ${when}${f.why} |`;
 
-const md = `# Routing report
+  const md = `# Routing report
 
-**${good ? "Pass" : "FAIL"} · ${at(R.date)}.** Our test visitor joined on BNB Chain testnet through \`${R.join.exit}\` and bought through \`${R.buy.exit}\`. ${differ ? "The two Nym exits were different." : "Both steps used the same exit."} We recorded ${R.join.requests + R.buy.requests} requests to the chain node over the mixnet${R.join.failed + R.buy.failed ? `, including ${R.join.failed + R.buy.failed} failed requests` : ""}. ${bypass.length ? "We also saw other connections during the test." : "The connection log showed no other outbound connection during the application steps."}
+**Node check · ${nodeOK ? "Pass" : "FAIL"} · ${at(R.date)}.** Our test visitor joined on BNB Chain testnet through \`${R.join.exit}\` and bought through \`${R.buy.exit}\`. ${differ ? "The two Nym exits were different." : "Both steps used the same exit."} We recorded ${R.join.requests + R.buy.requests} requests to the chain node over the mixnet${R.join.failed + R.buy.failed ? `, including ${R.join.failed + R.buy.failed} failed requests` : ""}. ${bypass.length ? "We also saw other connections during the test." : "The connection log showed no other outbound connection during the application steps."}
 
-${R.waitForSetup ? "The Node test waits for each setup receipt. If the test node reports a full transaction pool, the buyer transport can resubmit the same signed bytes through the same tunnel up to three times. The fee and nonce stay the same. The quick demo still batches setup payments.\n\n" : ""}**Browser check · ${at(B.date)}.** Chrome blocked ${stopped} of ${B.ways.length} attempts to connect outside the mixnet. In the control frame with those protections removed, ${gotOut} of ${B.ways.length} attempts connected.
+${R.waitForSetup ? "The Node test waits for each setup receipt. If the test node reports a full transaction pool, the buyer transport can resubmit the same signed bytes through the same tunnel up to three times. The fee and nonce stay the same. The quick demo still batches setup payments.\n\n" : ""}**Browser check · ${browserOK ? "" : "FAIL · "}${at(B.date)}.** Chrome blocked ${stopped} of ${B.ways.length} standard attempts outside the mixnet. ${extra} The early worker reported “${worker}”. In the unprotected control frame, ${gotOut} of ${B.ways.length} standard attempts connected.
 
 \`script/routing-report.ts\` builds this report from the [recorded runs](#where-the-numbers-come-from), using \`@nymproject/mix-fetch\` 3.1.2. Run the browser check yourself on the site's \`routing.html\`.
 
@@ -178,14 +196,14 @@ ${Object.values(COMPARED).map((f) => flow(f, "Only when you press the button in 
 
 The [buyer with their own test wallets](buyer.md) uses the same browser transport. The buyer downloads a self-contained signer directly from the site and opens that file offline. The measurements below predate that feature. The app loads its own proof files and no external fonts, analytics or wallet connectors. In \`seat.html\` a buyer has three page loads and three tunnels: look at the launch, join, look again and pay. The exit for joining is never the one of the two others. It runs the same network code as the two launches measured below and was not measured for this report. Links to the block explorer and to Flap's site open only when you click them, directly and in a new tab: BscScan or Flap then sees your address and what you look at. Use them from Tor or the Nym VPN if that matters.
 
-**Name lookups.** Before a tunnel stands, the device asks its own name server for two Nym hosts: the list of nodes and the entry gateway. Your internet provider can see that. These are all the names the system was asked for:
+**Name lookups.** Before a tunnel stands, the device asks its own name server for two Nym hosts: the list of nodes and the entry gateway. Your internet provider can see that. The Node log lists these names during setup and application use, excluding the direct control and any earlier preparation.
 
 | Half | Names |
 | --- | --- |
 | Joining | ${names(R.join)} |
 | Buying | ${names(R.buy)} |
 
-${outside.length ? `FAIL, also: ${code(outside)}.` : `\`${node}\` and \`${FLOWS.echo.host}\` are not among them. The library looks them up inside the tunnel.`} Before the clock started, the buying process also fetched the circuit files of the proof from their publisher. On the site they come from the page's own server. Chrome's own log agrees: before the frame without protection started, the page had made it look up ${code(early)}${B.loads > 1 ? `. More than one gateway, because the page gave up ${B.loads - 1} way out in that run` : ""}. Chrome also asked for names of its own, which are not in our pages: ${code(chromes)}.
+${outside.length ? `FAIL, also: ${code(outside)}.` : `\`${node}\` and \`${FLOWS.echo.host}\` are not among them. The library looks them up inside the tunnel.`}${circuits} On the site the circuit files come from the page’s own server. A name in Chrome’s separate log alone does not establish a direct application request. Before the unprotected control ran, Chrome recorded ${code(early)}${B.loads > 1 ? `. More than one gateway, because the page gave up ${B.loads - 1} way out in that run` : ""}. Chrome also asked for names of its own, which are not in our pages: ${code(chromes)}.
 
 ## 2. Two halves, two exits
 Joining and buying ran in two processes, one tunnel each, as they run in two page loads on the site. \`${FLOWS.echo.host}\` was asked through each tunnel.
@@ -231,13 +249,13 @@ The same page in two other engines, without a network log: ${[["Firefox", O.fire
 | Every name lookup of both processes | ${outside.length ? `FAIL: ${outside.join(", ")}` : "pass, only the tunnel's own hosts"} |
 | Control: one direct request on purpose | ${R.buy.caught ? "seen by both checks, so they work" : "NOT seen, the check is broken"} |
 
-**What we cannot close.** Three more ways, tried on the same page after everything above was closed:
+**Additional Chrome checks · ${at(B.date)}.** These three results are separate from the seven above.
 
 | Way | Result | What it means |
 | --- | --- | --- |
-| WebRTC started in a new empty frame | ${B.left.rtc} | A frame brings its own copy of WebRTC, and Chrome has no policy for it. The launch pages make no frames |
-| A \`preconnect\` tag added by a script | ${B.left.preconnect} | Chrome connects ahead of time and asks no policy. The launch pages have no such tag |
-| A WebSocket to the chain node from a worker started before the tunnel stood | ${B.left.worker} | Such a worker keeps the first policy. That keeps the tunnel alive, and leaves port 9001 of any server and Nym's list of nodes open to it. The launch pages start no worker but the tunnel's by then |
+| WebRTC started in a new empty frame | ${rtc} | A new frame has its own WebRTC implementation. Disabling WebRTC in the parent alone cannot protect the frame |
+| A \`preconnect\` tag added by a script | ${preconnect} | A browser can start a connection ahead of a normal request. The launch pages need no such hint |
+| A WebSocket to the chain node from a worker started before the tunnel stood | ${worker} | Such a worker keeps the first policy. That keeps the tunnel alive, and leaves port 9001 of any server and Nym's list of nodes open to it. The launch pages start no worker but the tunnel's by then |
 
 Links you click open directly too. So this stops accidents and careless code. It does not stop hostile code inside the page. The page loads no code from others. The Node check does not see UDP, reused sockets or other threads.
 
@@ -285,6 +303,16 @@ ${full.map((v) => `| ${at(v.date)} | ${title[v.page] ?? v.page} | ${v.seconds} |
 
 In the browser runs the pages came from a server on the same machine, built from the files of this repository. Our own address is cut out of everything that is saved.
 `;
-await save(existsSync("public/docs") ? "public/docs/routing.md" : "docs/routing.md", md);
-console.log(good ? "PASS" : "FAIL", { join: R.join.exit, buy: R.buy.exit, listed: H.map((h) => h.listed?.exit), requests: H.map((h) => h.requests), bypass, outside, given: R.given });
-process.exit(good ? 0 : 1);
+  return { md, good, summary: { join: R.join.exit, buy: R.buy.exit, listed: H.map((h) => h.listed?.exit), requests: H.map((h) => h.requests), bypass, outside, given: R.given, rtc, preconnect, worker } };
+}
+
+if (import.meta.main) {
+  if (mode !== undefined && mode !== "check" && mode !== "write") throw Error("Use check, write, tunnels or no argument for a live test.");
+  const file = existsSync("public/docs") ? "public/docs/routing.md" : "docs/routing.md";
+  const { md, good, summary } = renderReport();
+  if (mode === "check") {
+    if (readFileSync(file, "utf8") !== md) throw Error(file + " differs from the saved evidence");
+  } else await save(file, md);
+  console.log(good ? "Node and standard checks passed" : "FAIL", summary);
+  process.exitCode = good ? 0 : 1;
+}
