@@ -26,7 +26,7 @@ Ten wallets can be one person. "100 buyers" is easy to fake when a buyer is just
 
 ## For the judges of Flap
 
-One equal ticket for each person. The last one launches the token through Flap's own Portal, in the same transaction. Too few people by the deadline: every ticket goes back. Our launcher is a Flap Pool Launch contract, not a page beside Flap.
+One equal ticket for each person. The last one launches the token through Flap's own Portal, in the same transaction. Too few people by the deadline: each ticket can be taken back. It does not come by itself: one call per ticket, open to anybody, and the money goes only to the wallet that paid. Our launcher is a Flap Pool Launch contract, not a page beside Flap.
 
 | Criterion (no weights published) | Where to look |
 | --- | --- |
@@ -35,7 +35,7 @@ One equal ticket for each person. The last one launches the token through Flap's
 | Originality and utility | [What is new](#what-was-there-before-and-what-is-new): the number of people is the condition of the launch |
 | Working prototype | The same page: join, try to pay twice, pay, launch. [Every step on chain](docs/evidence.md) |
 
-Not done here: Flap has not approved the factory yet. Flap's form shows our fields but cannot send them, because the token's address has to be searched for first. https://nobosslab.com/headcount/create.html searches for the address locally. [The creator and buyers](docs/creator.md) can bring separate funding and sign offline. The creator’s first ticket is public. Our [December 24 example](docs/evidence.md#a-launch-opened-with-a-wallet-december-24-2026) used the earlier direct wallet and our team played every part. It cannot verify the new route.
+Not done here: Flap has not approved the factory yet. Flap's form shows our fields but cannot send them, because the token's address has to be searched for first. https://nobosslab.com/headcount/create.html searches for the address locally. [The creator and buyers](docs/creator.md) can bring separate funding and sign offline. The creator’s first ticket is public. [A whole round this way](docs/evidence.md#three-wallets-of-their-own-signed-offline-december-27-2026) ran on the public test network on December 27: three wallets of ours, every request through Nym, and the third ticket launched the token. An attempt an hour earlier stopped at two of three, and its tickets were taken back. All people in both were us.
 
 ## For the judges of Four.meme
 
@@ -79,7 +79,7 @@ Joining and buying each use their own connection through [Nym's mixnet](https://
 | --- | --- | --- |
 | Form | A preset for the bonding curve: `PeopleDataModule`, `PeopleTradeModule`, `PeoplePresetValidator` | `HeadcountLauncher` and `HeadcountFactory` |
 | Rule | One person buys at most sale / people | One equal ticket per person |
-| Too few people | The token stays on the curve, holders can sell | Every ticket goes back after the deadline |
+| Too few people | The token stays on the curve, holders can sell | After the deadline each ticket can be taken back, to the wallet that paid |
 | Selling | Always possible without a proof, unless OpenFour pauses the token | After the launch, on PancakeSwap |
 
 ## What was there before, and what is new

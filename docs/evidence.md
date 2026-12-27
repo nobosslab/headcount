@@ -5,10 +5,10 @@ Everybody in these launches was played by us, with separate wallets and separate
 ## On Flap's own site
 - [Our first launch](https://testnet.flap.sh/launcher/0x5942322D32598f0fDeC50DC7b01FFEC8101eB6d1?chain=bnb-testnet), December 22. Flap's page shows its target, factory, creator and creation, not the tickets.
 - [A launch by a visit of our page](https://testnet.flap.sh/launcher/0xeBf277BD21d3C57850B15283d610a8AE5310632d?chain=bnb-testnet), December 25, 2026.
-- [The form of our launcher](https://testnet.flap.sh/create/launcher?chain=bnb-testnet&factory=0x9b2Eef1071D99e05cEF361C4681CdEd11827aD6B). Flap reads the fields from our factory. The form cannot send them: "This factory requires token or Launcher address generation. Use the project's launch page to create it." Our page `create.html` does that step, with the creator's own wallet.
+- [The form of our launcher](https://testnet.flap.sh/create/launcher?chain=bnb-testnet&factory=0x9b2Eef1071D99e05cEF361C4681CdEd11827aD6B). Flap reads the fields from our factory. The form cannot send them: "This factory requires token or Launcher address generation. Use the project's launch page to create it." Our page `create.html` does that step. The creator signs in an offline file with a key of their own; the page does not connect to a browser wallet.
 - [A launch opened there](https://testnet.flap.sh/launcher/0x36Df8A82da5dcB3B99d499300ab7639923323D6f?chain=bnb-testnet), December 24, 2026.
 
-Do it yourself in two to three minutes, without a wallet: https://nobosslab.com/headcount/flap.html. With your own wallet: https://nobosslab.com/headcount/create.html
+Do it yourself in two to three minutes, without a wallet: https://nobosslab.com/headcount/flap.html. With your own test address and offline signing: https://nobosslab.com/headcount/create.html
 
 ## Shared
 | What | Where |
@@ -41,6 +41,30 @@ A script pressed the buttons of `flap.html`, every request went through Nym's mi
 | People on the frozen list | 60 |
 | The creator, then the four who paid at the same moment | [0x94146348…](https://testnet.bscscan.com/tx/0x9414634821e386dce06309cdde2ea1f53b1ed9004edcd0b19487df9498f3a612) [0x70481398…](https://testnet.bscscan.com/tx/0x70481398bd6b9b1da88b3d0b51d45030a744657ef1ca85501e7b199b7f28309c) [0x96f90c68…](https://testnet.bscscan.com/tx/0x96f90c683deb1cfbd3bbde8bd01563d38c33be11d3d04df29a8bb2cad312de36) [0x9cd80a17…](https://testnet.bscscan.com/tx/0x9cd80a17c7b225c70ccdc18eb9c6a7eac356f820e9fcef6804cf29e73f40ebf8) [0x556abb1f…](https://testnet.bscscan.com/tx/0x556abb1fbf4720dd3871d9b347669111ec7f9cf7f2b7b5d2c0c7ffd64bb539f8) |
 | The fifth ticket launched the token | [`0x0b449735816cF39C766E9f50defFd2dd61327777`](https://testnet.bscscan.com/address/0x0b449735816cF39C766E9f50defFd2dd61327777) |
+
+### Three wallets of their own, signed offline, December 27, 2026
+The first finished round of the route that [creators](creator.md) and [buyers](buyer.md) use now. **All three people are us**, a script pressed the buttons in three separate browsers. Each had an address funded separately from our test account, each buyer another one for paying. Every signature was made in a browser without a network, and every request to the chain went through Nym's mixnet. The page's gas tap paid nothing.
+
+| Step | Where |
+| --- | --- |
+| The creator takes a test card and joins the list | [0x1eabd598…](https://testnet.bscscan.com/tx/0x1eabd5986f6517f55edeabc5ee167fb3966f1c696d3be1a959d730a8d294c85f) [0xa68e8d07…](https://testnet.bscscan.com/tx/0xa68e8d072e9065b17bbf7343460ddabd6b9618a9fcec3fd750385c215e05d49d) |
+| Launch created through Flap's Portal | [0xffc87bcf…](https://testnet.bscscan.com/tx/0xffc87bcf487016f8cd665b6a03bffb58f78de60f8aebc6b1546854b6b415a174) |
+| Launcher | [`0xD6136714eE770bfd204075B3a5b4eF3115A5851E`](https://testnet.bscscan.com/address/0xD6136714eE770bfd204075B3a5b4eF3115A5851E), [on Flap's site](https://testnet.flap.sh/launcher/0xD6136714eE770bfd204075B3a5b4eF3115A5851E?chain=bnb-testnet) |
+| Two buyers take a card and join, each from their first wallet | [0x63cd8ca8…](https://testnet.bscscan.com/tx/0x63cd8ca8e9e20b909a41889afe4c6d6638b8bd8c1fcb79d745269aaedbcdc6a5) [0xb2e7c198…](https://testnet.bscscan.com/tx/0xb2e7c198cc0abce8e25ad1dd3a495a9bc2956448cc3414a2834397721c3ee2b2) and [0x3cb41c8d…](https://testnet.bscscan.com/tx/0x3cb41c8d0975add2956b55f0fed070d29bc6bcb410bc0b6c7080f8c1a700f954) [0x26d8ffc4…](https://testnet.bscscan.com/tx/0x26d8ffc4bfb3ae29f73d8d9780aba8f2f79fe44d903bd71bdef419b06103853f) |
+| List frozen, creator's ticket | [0x8268da89…](https://testnet.bscscan.com/tx/0x8268da89a0a68c73861a9edb4dfd7d216061f5878e9ec59713aa3e7c0a42cbef) [0x35018257…](https://testnet.bscscan.com/tx/0x35018257591145ba9ef00091d435e422ddcef2d657d19b7f9d9f2076bf623a98) |
+| Two buyers pay, each from their second wallet. The third ticket launched the token | [0xb283f154…](https://testnet.bscscan.com/tx/0xb283f1546222e26b5ffe62baf5ccaf9ccdd139e4a61ca86d486caece881c78ee) [0xd89a8636…](https://testnet.bscscan.com/tx/0xd89a863691f5413c08d350939184c346f66435758ad393b16b3063e39a0c01c7), [`0x5eB9A4588F9a8B48613D8e5545bf63ACDA387777`](https://testnet.bscscan.com/address/0x5eB9A4588F9a8B48613D8e5545bf63ACDA387777) |
+| Three equal shares paid | [0x989426b5…](https://testnet.bscscan.com/tx/0x989426b540290957a490a49702e9d0376c1f38aabeeaea1cb29b140b7f3deeea) [0xd4134761…](https://testnet.bscscan.com/tx/0xd4134761420e062a5f8fcec399c21c68acdfc8f7fd3007c2c6e788cf513b2f04) [0x26684d02…](https://testnet.bscscan.com/tx/0x26684d025b60a66942a23e72ccad1583ae5656506bca66464064a9a7859410a9) |
+
+One account of ours funded all five wallets one after another, so on the chain anybody can see that they belong together. In earnest each person funds their own.
+
+### A launch that did not fill, and its refunds, December 27, 2026
+The first try of the same round, an hour earlier. The third Nym tunnel opened too slowly, the page stopped, and the deadline passed with two of three tickets paid. Also all ours. After the deadline another account of ours called `refund` for both. The contract lets anybody do that and pays only the wallet that bought the ticket.
+
+| Step | Where |
+| --- | --- |
+| Launcher | [`0x3FE62ba45956864d41EA0e841E886cb88CA9CAe5`](https://testnet.bscscan.com/address/0x3FE62ba45956864d41EA0e841E886cb88CA9CAe5), three people needed, payment until 18:39:12 UTC |
+| List frozen, creator's ticket, one buyer's ticket, 550 test dollars each | [0xce9f0284…](https://testnet.bscscan.com/tx/0xce9f0284f81895d6816d882ec40f6fe7a7ed72537ec0b236c0f2456654ba46dc) [0xd8327b10…](https://testnet.bscscan.com/tx/0xd8327b109467f99a254c987ee51c418d40f49d0b27fb9775a6ec6f07d68f442f) [0x6405f115…](https://testnet.bscscan.com/tx/0x6405f115447c1ed4663e7eaf16df9018ad6e0f823eafd5b4e1cfbb640f36016f) |
+| Both tickets back in full, seconds after the deadline | [0x869bf3e7…](https://testnet.bscscan.com/tx/0x869bf3e79738055bd3dd2c19acd3d8c1e379f5f92e79e56405c2d14d61cbad5f) [0x0570d74f…](https://testnet.bscscan.com/tx/0x0570d74f6e3d12890017491c0af880c9fcb851d36082e62eaaefd5072db16d51) |
 
 ### A launch opened with a wallet, December 24, 2026
 Three clean browsers, scripts pressed the buttons. The creator used `create.html` with a stand-in for a browser wallet, which signs with a key of ours. The two buyers used `seat.html` through Nym's mixnet. The creator paid 0.0052 test BNB, 0.005 of it Flap's fee.

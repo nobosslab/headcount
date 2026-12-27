@@ -1,6 +1,6 @@
 # Review a creator and a buyer on Flap
 
-This version of [the creator page](https://nobosslab.com/headcount/create.html) uses Nym for chain requests. The creator remains public. The [December 24 run](evidence.md#a-launch-opened-with-a-wallet-december-24-2026) used a wallet that connected directly. All participants were ours. It gives no evidence about this new route or about independent users.
+This version of [the creator page](https://nobosslab.com/headcount/create.html) uses Nym for chain requests. The creator remains public. The [December 24 run](evidence.md#a-launch-opened-with-a-wallet-december-24-2026) used a wallet that connected directly. The [December 27 round](evidence.md#three-wallets-of-their-own-signed-offline-december-27-2026) went the new way from start to end. All participants in both were ours. Neither says anything about independent users.
 
 ## Before opening
 
