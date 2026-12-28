@@ -58,7 +58,9 @@ The first finished round of the route that [creators](creator.md) and [buyers](b
 One account of ours funded all five wallets one after another, so on the chain anybody can see that they belong together. In earnest each person funds their own.
 
 ### A launch that did not fill, and its refunds, December 27, 2026
-The first try of the same round, an hour earlier. The third Nym tunnel opened too slowly, the page stopped, and the deadline passed with two of three tickets paid. Also all ours. After the deadline another account of ours called `refund` for both. The contract lets anybody do that and pays only the wallet that bought the ticket.
+The first try of the same round, an hour earlier. The third Nym tunnel opened too slowly, the page stopped, and the deadline passed with two of three tickets paid. Also all ours. After the deadline another account of ours called `refund` for both. We checked the two purchases and refunds against the testnet receipts below. For each ticket, the sending wallet and the wallet on the ticket were the same. Each got its 550 test dollars back.
+
+**What happens if someone else pays?** Anyone can request a refund after a round fails. All tickets for one wallet are refunded together to the wallet named in the proof. The contract reads the ticket balance for that wallet, so paying for a friend can send the refund to your friend. See [the launch contract](../src/HeadcountLauncher.sol#L281-L290) and [the test with separate wallets](../test/Headcount.t.sol#L429-L467), where one wallet pays 600 test dollars and the other receives the refund.
 
 | Step | Where |
 | --- | --- |

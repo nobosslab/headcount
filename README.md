@@ -28,7 +28,7 @@
 
 ## For the judges of Flap
 
-One equal ticket per list entry. The final ticket launches the token through Flap’s Portal in the same transaction. If the deadline passes without enough tickets, anyone can request a refund for any ticket. The funds go only to its paying wallet.
+One equal ticket per list entry. The final ticket launches the token through Flap’s Portal in the same transaction. If the deadline passes without enough tickets, anyone can request a refund. The contract returns all tickets for the named wallet together. **The wallet on the ticket receives the money, even when another wallet paid.** Check the recipient before paying. [Two testnet refunds](docs/evidence.md#a-launch-that-did-not-fill-and-its-refunds-december-27-2026).
 
 | Criterion (no weights published) | Where to look |
 | --- | --- |
@@ -81,7 +81,7 @@ Joining and buying each use their own connection through [Nym's mixnet](https://
 | --- | --- | --- |
 | Form | A preset for the bonding curve: `PeopleDataModule`, `PeopleTradeModule`, `PeoplePresetValidator` | `HeadcountLauncher` and `HeadcountFactory` |
 | Rule | Each seat can buy at most the sale allocation divided by the required number of seats | One equal ticket per list entry |
-| Too few seats taken | The token stays on the curve, holders can sell | After the deadline each ticket can be taken back, to the wallet that paid |
+| Too few seats taken | The token stays on the curve, holders can sell | After the deadline anyone can request a refund to the wallet on the ticket |
 | Selling | Always possible without a proof, unless OpenFour pauses the token | After the launch, on PancakeSwap |
 
 ## What was there before, and what is new
