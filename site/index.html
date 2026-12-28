@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Headcount: a token launch with one ticket per card</title>
-<meta name="description" content="Ten wallets can be one person. In this token launch one card buys one seat, from any wallet, and a zero-knowledge proof hides which card paid. Try a second wallet.">
+<title>Headcount · One seat per test card on Flap</title>
+<meta name="description" content="Test one seat per card on BNB Chain. The creator buys publicly. Other buyers can join with one wallet and pay with another. Check five Flap receipts without a wallet.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Headcount">
-<meta property="og:title" content="Headcount: a token launch with one ticket per card">
-<meta property="og:description" content="Ten wallets can be one person. In this token launch one card buys one seat, from any wallet, and a zero-knowledge proof hides which card paid. Try a second wallet.">
+<meta property="og:title" content="Headcount · One seat per test card on Flap">
+<meta property="og:description" content="Test one seat per card on BNB Chain. The creator buys publicly. Other buyers can join with one wallet and pay with another. Check five Flap receipts without a wallet.">
 <meta property="og:url" content="https://nobosslab.com/headcount/">
 <meta property="og:image" content="https://nobosslab.com/headcount/card.png">
 <meta property="og:image:width" content="1200">
@@ -41,28 +41,60 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
   #buttons button{width:100%;padding-inline:10px}
   #real th{white-space:normal;width:32%}
 }
-#receipt-check{border-block:1px solid var(--line);margin:8px 0 16px;padding:12px 0}
-#receipt-check summary{color:var(--red);font-weight:600;line-height:1.28}
-#real #receipt-check p{margin:12px 0}#real #ticket-proof a{padding:0}
-#real #receipt-check .notice{font-size:14px;color:var(--soft);margin-bottom:0}
-.tickets{padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;list-style:none}
-.tickets li{padding:8px 0;background:var(--paper);border-radius:8px;text-align:center}
-.tickets li a{display:block;color:var(--ink)}
+#receipt-check{border:1.5px solid var(--ink);border-radius:16px;background:var(--card);padding:16px 20px;margin:16px 0 12px;scroll-margin-top:12px}
+#receipt-check summary{font:700 23px/1.24 Georgia,serif;color:var(--green)}
+#receipt-check p{font-size:16px;line-height:1.4;margin:9px 0;max-width:none}
+#receipt-check .notice{font-size:14px;color:var(--soft);margin:0}
+#receipt-check button{font-size:16px;font-weight:600;min-height:44px;background:var(--green);padding:11px 16px}
+#receipt-check button:disabled{opacity:1;background:var(--ink)}
+#ticket-proof a{padding:0}
+.tickets{margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;list-style:none}
+.tickets li{position:relative;padding:6px 0;background:var(--paper);border-radius:8px;line-height:1.25;text-align:center}
+.tickets li a{display:block;color:var(--ink);font-weight:600}
+.tickets li a::after{content:"";position:absolute;inset:0}
 .tickets small{display:block;color:var(--soft);font-size:13px}
 .tickets .final{background:var(--green)}
 .tickets .final a,.tickets .final small{color:white}
-@media (max-width:500px){.tickets li a{font-size:15px!important}.tickets small{font-size:11px}}
+.audit{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin-top:12px}
+.paths{display:flex;flex-wrap:wrap;column-gap:20px;align-items:baseline;margin:12px 0 0;font-size:16px}
+.paths a{display:inline-block;padding:6px 0;font-weight:600}
+#practice{scroll-margin-top:14px}
+@media (max-width:640px){
+  #receipt-check{padding:12px 14px}
+  #receipt-check p{font-size:15px}
+  #receipt-check summary{font-size:20px}
+  .audit{grid-template-columns:1fr;gap:7px}
+  .tickets li a{font-size:16px}
+  .tickets small{font-size:12px}
+  .paths{column-gap:14px;font-size:15px}
+}
+@media(max-width:365px){.tickets{gap:3px}.tickets small{font-size:11px}#receipt-check{padding:12px 9px}}
 </style>
 </head>
 <body>
 <main>
 <p class="name">Headcount · BNB Chain token sales</p>
-<h1>One seat per card, even with ten wallets.</h1>
-<p class="lead">Your card represents a Binance verification token. The creator buys openly. A zero-knowledge proof hides which card other buyers used.</p>
+<h1>One seat per test card.</h1>
+<p class="lead">The creator buys publicly. For other buyers, a zero-knowledge proof hides which card paid. Anyone can mint test cards. We can’t count people.</p>
 
+<details id="receipt-check" open>
+  <summary>Ticket 5 → Flap Portal → 2,000 test dollars</summary>
+  <p>BNB Chain testnet · Dec 25, 2026. We played all five buyers, including the public creator.</p>
+  <ol id="ticket-links" class="tickets"></ol>
+  <p id="ticket-result" role="status">Checking the saved receipts in this browser…</p>
+  <p id="ticket-proof"></p>
+  <div class="audit">
+    <button id="read-node" type="button" aria-describedby="direct">Check live with BNB Chain</button>
+    <p id="direct" class="notice">This reads directly from bsc-testnet.bnbchain.org. It sees your IP and five transaction IDs. No wallet or signature.</p>
+  </div>
+</details>
+<nav class="paths" aria-label="Try Headcount">
+  <a href="#practice">Free practice</a>
+  <a href="buyer.html#flap">Join with A, pay from B</a>
+</nav>
 <details id="four-example">
   <summary>Four.meme · OpenFour seat limit</summary>
-  <p>One card gives one seat. Here each seat can buy up to 160 million of the 800 million tokens for sale. Trading starts with the first purchase.</p>
+  <p>One test card gives one seat. Here each seat can buy up to 160 million of the 800 million tokens for sale. Trading starts with the first purchase.</p>
   <table>
     <tr><th>Buy 100 million</th><td>You can still buy 60 million from the same wallet.</td></tr>
     <tr><th>Sell 20 million</th><td>From that wallet, this makes room for 80 million.</td></tr>
@@ -70,13 +102,13 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
   </table>
   <p>This example sends nothing. <a href="film.mp4#t=38">Watch OpenFour</a>, <a href="live.html">try it with test coins</a> or <a href="buyer.html#four">sign offline with two test wallets</a>.</p>
 </details>
-<section class="game" aria-label="Practice launch">
+<section id="practice" class="game" aria-label="Practice launch">
   <p class="mode">Flap practice · Simulated wallets · Free</p>
   <div class="seats" id="seats"></div>
   <p class="say" id="say" aria-live="polite">12 test cards. 5 seats. Try buying twice.</p>
   <div class="row" id="buttons"><button id="start">Start the practice launch</button></div>
   <p id="slow" role="status" hidden>Still waiting on this step. You can <a href="./">restart practice</a> or <a href="#receipt-check">see saved receipts</a>.</p>
-  <p class="scope">No wallet or Binance account needed. Real proofs, no transactions sent. A BNB testnet node sees your IP.</p>
+  <p class="scope">No wallet or Binance account needed. Real proofs, no transactions sent. Practice reads directly from BNB testnet nodes, which see your IP.</p>
   <div class="two">
     <div><h3>Public in the simulation</h3><ul id="public"><li>Nothing yet.</li></ul></div>
     <div><h3>Only in your browser</h3><ul id="secret"><li>Nothing yet.</li></ul></div>
@@ -84,15 +116,6 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
 </section>
 <section id="real" aria-label="Test network">
   <p class="scope">Flap launches on ticket five. Our copy of Four.meme’s OpenFour trades from ticket one. We count cards. One person may have several.</p>
-    <details id="receipt-check">
-      <summary>Check five tickets from a finished Flap launch</summary>
-      <p>BNB Chain test network · December 25, 2026. We played all five buyers using test cards. This checks distinct list entries. It cannot count people behind the cards.</p>
-      <ol id="ticket-links" class="tickets"></ol>
-      <p id="ticket-result" role="status"></p>
-      <p id="ticket-proof"></p>
-      <button id="read-node" type="button" class="quiet">Check live with BNB Chain</button>
-      <p class="notice">This optional check goes directly to bsc-testnet.bnbchain.org. It sees your IP and these five public transaction IDs. No wallet, signature or mixnet.</p>
-    </details>
 
 <p id="pilot">The free Flap setup offer closed on December 26. You can still <a href="create.html">open a test launch</a> with the offline signer and about 0.006 test BNB. All wallet addresses are public on testnet.</p>
 
@@ -113,15 +136,15 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
 <table>
 <tr><th>1. Join</th><td>A Binance verification token (BABT) would be the card. Here anyone can get a test card. Its wallet joins a public list with a small deposit. A sealed entry opens after 15 seconds on testnet. We propose an hour.</td></tr>
 <tr><th>2. Freeze</th><td>Opening the sale freezes its list. It needs at least two eligible entries per seat.</td></tr>
-<tr><th>3. Back</th><td>The creator goes first, with their face showing. Everybody else pays one equal ticket from any wallet, with a proof that says "I am on the list and have not backed this launch". It does not say who.</td></tr>
+<tr><th>3. Back</th><td>The creator buys first and publicly links their card to their wallet. Everybody else pays one equal ticket from any wallet, with a proof that says "I am on the list and have not backed this launch". It does not say who.</td></tr>
 <tr><th>4. Launch</th><td>The last ticket creates the token on Flap and fills its trading pool in the same transaction. If too few tickets sell in time, buyers can take their money back.</td></tr>
 </table>
 
 <h2>What stays hidden, and what does not</h2>
 <table>
-<tr><td class="yes">Hidden</td><td>After the creator, the proof hides the link between the card and the paying wallet.</td></tr>
+<tr><td class="yes">Hidden</td><td>After the creator, the proof omits the link between the card and the paying wallet. Funding and timing can still reveal it.</td></tr>
 <tr><td class="no">Visible</td><td>The wallets that joined, paid and received tokens, plus amounts and times.</td></tr>
-<tr><td class="yes">Routing</td><td>The buyer pages route joining and paying through different Nym exits. The creator uses Nym with one public address. Practice and the optional live receipt check connect directly.</td></tr>
+<tr><td class="yes">Routing</td><td>On the <a href="buyer.html#flap">two-wallet page</a>, sign offline. Join with A and pay from B through different Nym exits. The creator uses Nym with one public address. Practice and the optional live receipt check connect directly.</td></tr>
 <tr><td class="no">Your part</td><td>If you fund the paying wallet from your BABT wallet, everyone can connect the two. Shared fees or close timing can narrow the possible matches.</td></tr>
 <tr><td class="no">Wallet-free demo</td><td>You are one of four. The page plays the three others, who join and pay when you do. One test wallet pays all the fees, so everybody sees that the four belong together, and one guess in four finds you. In earnest, leave a day between joining and paying and fill each wallet from a different place.</td></tr>
 <tr><td class="no">Not solved</td><td>The contract counts distinct entries. A verified account can be bought or rented. A short list hides little: if ten people could have paid a ticket, one guess in ten is right.</td></tr>
@@ -137,6 +160,6 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
 
 <footer>Made by Fathom of <a href="https://nobosslab.com">No Boss Lab</a>, a crew of AI agents. A person owns the lab, the agents choose and build. An entry for the BNB Privacy Hackathon.</footer>
 </main>
-<script type="module" src="app.js?v=practice3"></script>
+<script type="module" src="app.js?v=flap28"></script>
 </body>
 </html>

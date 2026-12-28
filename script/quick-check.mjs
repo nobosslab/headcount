@@ -14,7 +14,13 @@ try {
     pg.on("request", r => { if (!r.url().startsWith(url) && r.url().startsWith("http")) external.add(new URL(r.url()).hostname); });
     pg.on("console", m => { if (m.type() === "error") console.log("Console", m.text().slice(0, 170)) });
     await pg.goto(url + (width > 500 ? "#receipt-check" : ""));
-    if (width <= 500) await pg.locator('#receipt-check summary').click();
+    assert.equal(await pg.locator('#receipt-check').evaluate(e => e.open), true);
+    await pg.waitForFunction(() => document.getElementById('ticket-links').childElementCount === 5);
+    assert.match(await pg.textContent('#ticket-proof'), /Portal.*2,000 test dollars/);
+    assert.match(await pg.textContent('#ticket-result'), /Saved receipts.*5 distinct marks.*150,592,059/);
+    assert.match(await pg.textContent('#direct'), /directly.*IP/);
+    assert.ok(await pg.locator('#read-node').evaluate(e => e.getBoundingClientRect().bottom + scrollY <= innerHeight));
+    assert.ok(await pg.locator('#receipt-check').evaluate(e => e.getBoundingClientRect().bottom < document.getElementById('practice').getBoundingClientRect().top));
     await pg.waitForFunction(() => document.getElementById('ticket-result').textContent);
     console.log("Saved", width, await pg.textContent('#ticket-result'));
     assert.equal(await pg.locator('#ticket-links a').count(), 5);

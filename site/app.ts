@@ -130,11 +130,12 @@ function checked(data: Parameters<typeof checkTickets>[1], source: string) {
     " between the last ticket and the launch. The ", explorer("address", record.launcher, "launcher"),
     " reported ", (result.quote / 10n ** 18n).toLocaleString("en"), " test dollars for the ", explorer("address", result.pool, "pool"), ".");
 }
-$("receipt-check").addEventListener("toggle", () => {
-  if (output.textContent) return;
-  try { checked(receipts, "Saved receipts"); }
-  catch { output.textContent = "The saved receipts did not pass. Try the live check."; }
-});
+// Opening the proof is the default. A toggle event can fire before this module loads.
+try { checked(receipts, "Saved receipts"); }
+catch {
+  output.className = "no";
+  output.textContent = "The saved receipts did not pass. Try the live check.";
+}
 refresh.onclick = async () => {
   refresh.disabled = true;
   output.className = "";
@@ -149,7 +150,7 @@ refresh.onclick = async () => {
     }
   } catch {
     output.className = "no";
-    output.textContent = "Could not read all five receipts live. The links above come from our saved run.";
+    output.textContent = "Could not read all five receipts live. Use the saved receipts or try again.";
   } finally { refresh.disabled = false; }
 };
 
