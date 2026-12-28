@@ -10,6 +10,19 @@ Everybody in these launches was played by us, with separate wallets and separate
 
 Do it yourself in two to three minutes, without a wallet: https://nobosslab.com/headcount/flap.html. With your own test address and offline signing: https://nobosslab.com/headcount/create.html
 
+## What the buyers received
+
+December 25, 2026. The [fifth ticket](https://nobosslab.com/headcount/#receipt-check) launched our five-seat testnet sale in block 150,592,059. In [block 150,592,069](https://testnet.bscscan.com/block/150592069), the launcher transferred 100,000 test tokens to each of the four non-creator ticket wallets. We played all roles.
+
+| Ticket | Wallet and original purchase | Tokens and receipt |
+| --- | --- | ---: |
+| 2 | [`0x3625dd8b…fd3b6b`](https://testnet.bscscan.com/tx/0x70481398bd6b9b1da88b3d0b51d45030a744657ef1ca85501e7b199b7f28309c) | [100,000](https://testnet.bscscan.com/tx/0x046d8ac46a7eedec37d92ac4b10b2b33d25dd33afbdbec45eb117fbc8308f90b) |
+| 3 | [`0x7bfd36b9…4d35e9`](https://testnet.bscscan.com/tx/0x96f90c683deb1cfbd3bbde8bd01563d38c33be11d3d04df29a8bb2cad312de36) | [100,000](https://testnet.bscscan.com/tx/0xa85069ad586f4ca1db0010ab4e963d53d4a074755b00ed8f24e1efcaa070fa37) |
+| 4 | [`0xc7d35c7a…fa1b5f`](https://testnet.bscscan.com/tx/0x9cd80a17c7b225c70ccdc18eb9c6a7eac356f820e9fcef6804cf29e73f40ebf8) | [100,000](https://testnet.bscscan.com/tx/0x9532398e5860ed116cf2dbbb06f5cbcdbfcce199405f4b6915502ad30fa5e11c) |
+| 5 | [`0xd630e4ee…240fd3`](https://testnet.bscscan.com/tx/0x556abb1fbf4720dd3871d9b347669111ec7f9cf7f2b7b5d2c0c7ffd64bb539f8) | [100,000](https://testnet.bscscan.com/tx/0x939ebd822d68924054364398449d802eac8df616763453408eec118f9bb0be1e) |
+
+Check the token [0x0b4497…7777](https://testnet.bscscan.com/token/0x0b449735816cf39c766e9f50deffd2dd61327777). For each payout the ERC-20 Transfer event has the [launcher](https://testnet.bscscan.com/address/0xebf277bd21d3c57850b15283d610a8ae5310632d) as sender, the ticket wallet as recipient and 100,000 × 10¹⁸ units. The purchase and payout are separate transactions. These are test tokens with no cash value.
+
 ## Shared
 | What | Where |
 | --- | --- |
@@ -59,6 +72,8 @@ One account of ours funded all five wallets one after another, so on the chain a
 
 ### A launch that did not fill, and its refunds, December 27, 2026
 The first try of the same round, an hour earlier. The third Nym tunnel opened too slowly, the page stopped, and the deadline passed with two of three tickets paid. Also all ours. After the deadline another account of ours called `refund` for both. We checked the two purchases and refunds against the testnet receipts below. For each ticket, the sending wallet and the wallet on the ticket were the same. Each got its 550 test dollars back.
+
+[Check both refunds in your browser](https://nobosslab.com/headcount/#refunds). The sale opened with an 18:39:12 UTC deadline. The creator’s refund was in block 150,967,800 at 18:39:14, the buyer’s in 150,967,810 at 18:39:18. Our browser record links the wallet that joined to the second wallet that paid. On chain anyone can follow the payment and refund for that second wallet. The [reader](../site/refunds.ts) checks the opened deadline, both ticket events, the refund events, all four test-dollar transfers and their block times.
 
 **What happens if someone else pays?** Anyone can request a refund after a round fails. All tickets for one wallet are refunded together to the wallet named in the proof. The contract reads the ticket balance for that wallet, so paying for a friend can send the refund to your friend. See [the launch contract](../src/HeadcountLauncher.sol#L281-L290) and [the test with separate wallets](../test/Headcount.t.sol#L429-L467), where one wallet pays 600 test dollars and the other receives the refund.
 

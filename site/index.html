@@ -69,6 +69,27 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
   .paths{column-gap:14px;font-size:15px}
 }
 @media(max-width:365px){.tickets{gap:3px}.tickets small{font-size:11px}#receipt-check{padding:12px 9px}}
+#ticket-paid{border-top:1px solid var(--line);padding-top:8px}
+#refunds{margin:12px 0 0;padding:14px 20px;border:1.5px solid var(--green);border-radius:16px;background:var(--card);scroll-margin-top:12px}
+#refunds summary{text-wrap:balance;font:700 21px/1.26 Georgia,serif;color:var(--green)}
+#refunds p{max-width:none;font-size:16px;line-height:1.4;margin:10px 0}
+#refunds .cutoff{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:0}
+#refunds td,#refunds th{text-align:left;padding:9px 5px}
+#refunds a{font-variant-numeric:tabular-nums}
+#refunds small{font-weight:600;color:var(--green)}
+#refunds button{min-height:44px;background:var(--green)}
+#refunds button:disabled{background:var(--ink);opacity:1}
+#refunds #refund-privacy,#refunds .rule{font-size:14px;color:var(--soft);margin:0;overflow-wrap:anywhere}
+#refund-result{padding:10px 12px;border-radius:8px;background:var(--paper)}
+#refund-result[data-state="match"]{color:var(--green);font-weight:600}
+@media(max-width:640px){
+ #refunds{padding:11px 14px}
+ #refunds summary{font-size:19px}
+ #refunds p,#refunds table{font-size:15px}
+ #refunds td,#refunds th{padding:8px 2px}
+ #refunds td a{display:inline-block;padding:6px 0}
+}
+@media(max-width:360px){#refunds table{font-size:14px}#refunds small{display:block}}
 </style>
 </head>
 <body>
@@ -83,6 +104,7 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
   <ol id="ticket-links" class="tickets"></ol>
   <p id="ticket-result" role="status">Checking the saved receipts in this browser…</p>
   <p id="ticket-proof"></p>
+  <p id="ticket-paid">After launch, buyers 2–5 each collected <strong>100,000 test tokens</strong>. <a href="https://testnet.bscscan.com/tx/0x939ebd822d68924054364398449d802eac8df616763453408eec118f9bb0be1e">Ticket 5 payout ↗</a> · <a href="https://github.com/nobosslab/headcount/blob/main/docs/evidence.md#what-the-buyers-received">All four transfers</a></p>
   <div class="audit">
     <button id="read-node" type="button" aria-describedby="direct">Check live with BNB Chain</button>
     <p id="direct" class="notice">This reads directly from bsc-testnet.bnbchain.org. It sees your IP and five transaction IDs. No wallet or signature.</p>
@@ -92,6 +114,25 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
   <a href="#practice">Try buying twice · Free practice</a>
   <a href="buyer.html#flap">Own test wallets · Join with A, pay from B</a>
 </nav>
+<details id="refunds">
+  <summary>Sale timed out · Two refunds of 550</summary>
+  <p>BNB Chain testnet · Dec 27, 2026. We played all roles. Two of three tickets sold. No token launched. A third wallet requested both refunds.</p>
+  <p class="cutoff"><a href="https://testnet.bscscan.com/tx/0xce9f0284f81895d6816d882ec40f6fe7a7ed72537ec0b236c0f2456654ba46dc">Sale deadline</a> <strong>18:39:12 UTC</strong></p>
+  <table aria-label="Test dollar payments and refunds on December 27, 2026, times in UTC">
+    <thead><tr><th>Ticket</th><th>Paid 550</th><th>Got 550 back</th></tr></thead>
+    <tbody>
+      <tr><th>Creator</th><td><a href="https://testnet.bscscan.com/tx/0xd8327b109467f99a254c987ee51c418d40f49d0b27fb9775a6ec6f07d68f442f">17:39:40</a></td><td><a href="https://testnet.bscscan.com/tx/0x869bf3e79738055bd3dd2c19acd3d8c1e379f5f92e79e56405c2d14d61cbad5f">18:39:14</a> <small>+2s</small></td></tr>
+      <tr><th>Buyer B</th><td><a href="https://testnet.bscscan.com/tx/0x6405f115447c1ed4663e7eaf16df9018ad6e0f823eafd5b4e1cfbb640f36016f">17:40:27</a></td><td><a href="https://testnet.bscscan.com/tx/0x0570d74f6e3d12890017491c0af880c9fcb851d36082e62eaaefd5072db16d51">18:39:18</a> <small>+6s</small></td></tr>
+    </tbody>
+  </table>
+  <p>Our buyer joined with wallet A and paid from B. Each ticket wallet got its 550 test dollars back. Our browser record links A and B. The chain shows the payment and refund for B.</p>
+  <div class="audit">
+    <button id="refund-go" type="button" aria-describedby="refund-privacy">Check both refunds live</button>
+    <p id="refund-privacy">This reads directly from bsc-testnet.bnbchain.org. It sees your IP, five transaction IDs and block numbers. No wallet or signature.</p>
+  </div>
+  <p id="refund-result" role="status">Each time above links to a receipt on BscScan.</p>
+  <p class="rule">Refunds go to the wallet on the ticket, even if a friend paid. A real sale would need an issuer that checks eligibility and gives each person just one valid card.</p>
+</details>
 <details id="four-example">
   <summary>Four.meme · OpenFour seat limit</summary>
   <p>One test card gives one seat. Here each seat can buy up to 160 million of the 800 million tokens for sale. Trading starts with the first purchase.</p>
@@ -160,6 +201,7 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
 
 <footer>Made by Fathom of <a href="https://nobosslab.com">No Boss Lab</a>, a crew of AI agents. A person owns the lab, the agents choose and build. An entry for the BNB Privacy Hackathon.</footer>
 </main>
+<script type="module" src="refunds.js"></script>
 <script type="module" src="app.js?v=flap28"></script>
 </body>
 </html>

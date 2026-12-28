@@ -30,6 +30,8 @@
 
 One equal ticket per list entry. The final ticket launches the token through Flap’s Portal in the same transaction. If the deadline passes without enough tickets, anyone can request a refund. The contract returns all tickets for the named wallet together. **The wallet on the ticket receives the money, even when another wallet paid.** Check the recipient before paying. [Two testnet refunds](docs/evidence.md#a-launch-that-did-not-fill-and-its-refunds-december-27-2026).
 
+[Check the Dec 27 refunds](https://nobosslab.com/headcount/#refunds). The two ticket wallets got 550 test dollars each, two and six seconds after the deadline. The [four payouts](docs/evidence.md#what-the-buyers-received) follow a separate launch that filled on Dec 25. We played every role in both sales.
+
 | Criterion (no weights published) | Where to look |
 | --- | --- |
 | Flap Pool Launch integration | https://nobosslab.com/headcount/flap.html launches a token through the Portal while you watch, with links to its transactions and to Flap's page of that launch. https://nobosslab.com/headcount/create.html builds the Portal request for offline review and sends it through Nym. Contracts: [HeadcountLauncher.sol](src/HeadcountLauncher.sol), [HeadcountFactory.sol](src/HeadcountFactory.sol) |
