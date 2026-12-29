@@ -12,6 +12,9 @@ for d in 4 5 6 7 8 9 10; do for e in wasm zkey; do
 done; done
 bun build site/app.ts site/routing.ts site/unprotected.ts site/live-page.ts site/flap-page.ts site/create-page.ts site/create-worker.ts site/seat-page.ts site/buyer-page.ts --target browser --entry-naming '[name].[ext]' --minify --splitting --outdir "$OUT"
 bun build site/refunds.ts --target browser --minify --outfile "$OUT/refunds.js"
+# This entry loads Nym only on a public launch read. The build reuses the site's mix-fetch chunk.
+bun build site/seat-code-page.ts --target browser --minify --entry-naming '[name].[ext]' --splitting --outdir "$OUT"
+cp site/seat-code.html "$OUT"/
 cp site/index.html site/routing.html site/unprotected.html site/live.html site/flap.html site/create.html site/seat.html site/buyer.html site/style.css site/card.png site/flap-last.json "$OUT"/
 bun --no-env-file script/build-signer.ts "$OUT"
 cp -R site/snark "$OUT"/

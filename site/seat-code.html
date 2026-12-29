@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' data: blob: wss://*:9001 https://validator.nymtech.net; form-action 'none'; base-uri 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Make a seat code on this device for Headcount Seats on Flap. BSC testnet only. Review the price and address before signing in Flap.">
+<title>Headcount · Make a seat code</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#122e26;background:#ebeee4;font:16px/1.53 system-ui,sans-serif;--dark:#0d4034;--ink:#122e26;--note:#425e56;--stroke:#cfdbce;--light:#fffef6;--lime:#caf28c}
+body{margin:0 auto;width:min(760px,100%);padding:clamp(12px,4vw,25px);overflow-wrap:anywhere}
+main,section,header,aside{display:block}
+header,section,aside{border-radius:18px;background:var(--light);border:1px solid var(--stroke);padding:clamp(15px,4vw,27px);margin-bottom:14px;scroll-margin-top:12px}
+header{background:var(--dark);color:var(--light);border-color:var(--dark)}
+header div,.buttons{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+a{color:inherit;text-underline-offset:.2em}
+header a{color:var(--lime);font-weight:750}
+header div{font-size:.875rem}
+header button#quick{background:var(--lime);color:var(--ink);border-color:transparent;margin-top:3px}
+header button#quick:hover{background:#e5ffc0}
+h1,h2,h3{line-height:1.13;letter-spacing:-.03em;margin:0 0 .45em}
+h1{font-size:clamp(1.95rem,6.6vw,2.7rem);margin:.7em 0 .3em}
+h2{font-size:1.48rem}
+h3{font-size:1.14rem;margin-top:1.15em}
+p{margin:.5em 0 .9em}
+header p:last-child,section p:last-child,aside p:last-child{margin-bottom:0}
+small,.hint,aside,footer{font-size:.92rem;color:var(--note)}
+small{display:block;margin:.4em 0 .75em}
+.eyebrow{font-weight:800;font-size:.81rem;letter-spacing:.065em;text-transform:uppercase;color:#256a54;margin-bottom:.6em}
+label{display:block;font-weight:720;font-size:.945rem;margin:14px 0}
+input,button,textarea{width:100%;font:inherit;line-height:1.35;min-height:47px;border:1px solid #79988a;border-radius:10px;padding:11px 12px;color:var(--ink);background:#fff}
+input,textarea{display:block;font-family:ui-monospace,monospace;font-size:1rem;margin:6px 0;font-weight:500;min-width:0}
+label.check{display:flex;align-items:flex-start;gap:10px;font-weight:510}
+input[type=checkbox]{width:21px;height:21px;min-height:21px;flex:none;margin:1px 0;accent-color:var(--dark)}
+button{cursor:pointer;background:var(--dark);border-color:var(--dark);color:var(--light);font-weight:750}
+button:hover{background:#1d6250}
+button.secondary{color:var(--dark);background:var(--light)}
+button.secondary:hover{background:#eef6e6}
+.buttons button{flex:1 1 200px}
+button:disabled,input:disabled{opacity:.7;cursor:progress}
+:focus-visible{outline:3px solid #ea8d30;outline-offset:3px}
+#result{border:2px solid #418560}
+#tag{background:var(--lime);padding:10px 14px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-radius:10px;margin-bottom:12px}
+#tag code{font-size:1.45rem;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:.07em}
+#notice:not(:empty){border-radius:11px;background:#fff0aa;padding:15px;margin-bottom:14px;color:#40300b;font-weight:650}
+#notice[data-error]{border:1px solid #9a501e}
+dl,dd{margin:0}
+dt{font-weight:730;font-size:.85rem;color:var(--note);margin-top:7px}
+dd{font-variant-numeric:tabular-nums}
+dd code{font-size:.89rem;user-select:all;word-break:break-all}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+.stats div{border-radius:10px;background:#eff2e7;padding:9px 14px 12px}
+.stats dt{margin:0}
+.stats dd{font-weight:800;font-size:1.18rem;line-height:1.45}
+footer{padding:10px 6px}
+[hidden]{display:none!important}
+</style>
+<script type="module" src="seat-code-page.js"></script>
+</head>
+<body>
+<header>
+<div><a href="./">← Headcount</a><strong>BSC Testnet · 97</strong></div>
+<h1>Make a seat code</h1>
+<p>Headcount makes the proof on this device and keeps your secret here.</p>
+<p>The Headcount Seats Mini App is awaiting a Flap preview link. You can check a past launch now, without a wallet.</p>
+<button type="button" id="quick">Check the five-seat example</button>
+<p>Reads BSC Testnet through Nym. The first connection may take a minute.</p>
+<p><a href="#launch-panel">Use a different launch ↓</a></p>
+</header>
+<noscript>Enable JavaScript in a trusted browser to use this tool.</noscript>
+<main>
+<aside>
+<p><strong>Use the same browser profile each time.</strong> Clearing site data or using a temporary profile can permanently disconnect you from your test card.</p>
+<p>Paste only the code into Headcount Seats. This page never connects a wallet or sends a transaction. Never paste passwords, recovery phrases or private keys.</p>
+</aside>
+<section>
+<div class="eyebrow">01 · New test card</div>
+<h2>Join the list</h2>
+<p>Get a free test card in Headcount Seats on Flap. Copy the wallet address and number from <strong>Check my test card</strong>. One person can have several test cards.</p>
+<label>Test card wallet
+<input id="owner" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="48" placeholder="0x…"></label>
+<label>Test card number
+<input id="card-id" inputmode="numeric" autocomplete="off" maxlength="78" placeholder="From Headcount Seats"></label>
+<label class="check"><input id="understand" type="checkbox" autocomplete="off"><span>I checked the wallet and test card number. I can keep this browser profile until I have paid.</span></label>
+<button id="register" type="button">Make a registration code</button>
+<small>Check the code on Flap. The 0.00001 tBNB deposit stays in the registry until you leave the list. Leaving is outside the Mini App.</small>
+<h3>After the deposit</h3>
+<label class="check"><input id="deposited" type="checkbox" autocomplete="off"><span>My deposit was confirmed on Flap at least 15 seconds ago.</span></label>
+<button id="finish" type="button" class="secondary">Make the second registration code</button>
+<p class="hint">Use the same wallet on Flap to finish. Register before the list freezes. For later seat codes, enter the same wallet and test card number above.</p>
+</section>
+<section id="launch-panel">
+<div class="eyebrow">02 · Any visitor</div>
+<h2>Check a launch</h2>
+<p>Use a launch code to inspect the sale, freeze an eligible list as the creator, collect tokens or request a refund. No test card details needed for this step.</p>
+<label>Headcount launcher address
+<input id="launch" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="48" placeholder="0x…"></label>
+<div class="buttons"><button id="inspect" type="button">Read the launch</button><button type="button" class="secondary" id="example">Use the five-seat example</button></div>
+<p class="hint">Public launch details and the frozen list come through the Nym mixnet. Starting the tunnel may take a minute. The example is a completed launch on Dec 25, 2026. No Boss Lab played all roles.</p>
+</section>
+<section hidden id="summary">
+<div class="eyebrow">BSC Testnet · Block <span id="block"></span></div>
+<h2>Launch details</h2>
+<dl class="stats"><div><dt>Seats paid</dt><dd id="seats"></dd></div><div><dt>Per seat</dt><dd id="ticket"></dd></div></dl>
+<dl><dt>Launcher</dt><dd><code id="address"></code></dd><dt>Creator</dt><dd><code id="creator"></code></dd><dt>Pay by</dt><dd id="deadline"></dd></dl>
+</section>
+<p role="status" id="notice"></p>
+<section id="result" hidden aria-live="polite">
+<div class="eyebrow">For Headcount Seats on Flap</div>
+<h2 id="type" tabindex="-1"></h2>
+<p id="instruction"></p>
+<div id="tag"><strong>Check in the Mini App</strong><code id="check"></code></div>
+<label>Seat code
+<textarea rows="4" id="code" spellcheck="false" readonly></textarea></label>
+<button type="button" id="copy">Copy code only</button>
+<p id="copied" role="status"></p>
+<p id="tag-hint" class="hint">The eight characters help you spot a copying mistake. Anyone with a code can compute them. Use only a code you made on this device and compare the wallet, launcher and amount on Flap.</p>
+</section>
+<section id="pay-panel" hidden>
+<div class="eyebrow">03 · Registered test card</div>
+<h2>Pay for one seat</h2>
+<p>The creator pays first, publicly. Other test cards can pay from a separate wallet. The paying wallet receives any tokens or refund.</p>
+<label>Paying and receiving wallet
+<input id="pay-to" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="48" placeholder="0x…"></label>
+<button type="button" id="pay">Make a seat code</button>
+<p class="hint">The paying wallet needs enough test USD and an allowance for the launcher equal to one seat. The Mini App checks both. Set any allowance separately in your test wallet after checking the launcher and payment token.</p>
+</section>
+<button type="button" class="secondary" id="clear">Clear visible fields</button>
+</main>
+<footer><p>Wallet addresses, payment amounts and timing are public. Flap can link visits from the same device. Anyone who controls this site or browser can access local records. Use test funds only.</p>
+<p><a href="./">Headcount</a> · <a href="https://github.com/nobosslab/headcount" rel="noreferrer">Source on GitHub</a></p></footer>
+</body></html>

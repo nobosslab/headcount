@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "mode": "mini-app",
+  "appModel": "standalone",
+  "slug": "headcount-seats",
+  "artifactId": "vaultui_headcount-seats_01MAZKMR7Y73VMND58MZ97C89P",
+  "name": "headcount-seats",
+  "displayTitle": {
+    "en": "Headcount Seats",
+    "zh": "Headcount 席位"
+  },
+  "match": {
+    "bindings": []
+  },
+  "i18n": [
+    "en",
+    "zh",
+    "ko"
+  ],
+  "walletChains": [
+    97
+  ],
+  "walletContracts": [
+    {
+      "id": "test-card",
+      "chainId": 97,
+      "address": "0x19ef14f57998c93a89400a98858b2a7c9ace4ab6",
+      "read": [
+        "function tokenIdOf(address) view returns (uint256)"
+      ],
+      "allow": [
+        "function mint(address) returns (uint256)"
+      ]
+    },
+    {
+      "id": "card-list",
+      "chainId": 97,
+      "address": "0x207b3ae2ec3f278bdec42fb8927b14671f412d48",
+      "read": [
+        "function admitDelay() view returns (uint256)",
+        "function babt() view returns (address)",
+        "function commitmentOf(uint256) view returns (uint256)",
+        "function deposit() view returns (uint256)",
+        "function people() view returns (uint256)",
+        "function requestOf(uint256) view returns (bytes32,uint256)",
+        "function sealOf(uint256,uint256) pure returns (bytes32)"
+      ],
+      "allow": [
+        "function admit(uint256,uint256)",
+        "function join(bytes32) payable"
+      ],
+      "maxValueWei": "10000000000000"
+    },
+    {
+      "id": "seat-factory",
+      "chainId": 97,
+      "address": "0x9b2eef1071d99e05cef361c4681cded11827ad6b",
+      "read": [
+        "function predictLauncher(address,bytes32) view returns (address)"
+      ],
+      "resolvedContracts": [
+        {
+          "id": "seat-by-salt",
+          "resolver": "function predictLauncher(address,bytes32) view returns (address)",
+          "read": [
+            "function backDeadline() view returns (uint256)",
+            "function backSeconds() view returns (uint256)",
+            "function backers() view returns (uint256)",
+            "function creator() view returns (address)",
+            "function creatorSeated() view returns (bool)",
+            "function hub() view returns (address)",
+            "function joinDeadline() view returns (uint256)",
+            "function launchSalt() view returns (bytes32)",
+            "function launched() view returns (bool)",
+            "function peopleNeeded() view returns (uint256)",
+            "function peopleOnList() view returns (uint256)",
+            "function quoteToken() view returns (address)",
+            "function registry() view returns (address)",
+            "function root() view returns (uint256)",
+            "function ticket() view returns (uint256)",
+            "function tickets(address) view returns (uint256)",
+            "function token() view returns (address)"
+          ],
+          "allow": [
+            "function back(address,uint256,uint256[8]) payable",
+            "function backAsCreator(uint256,uint256[8]) payable",
+            "function claim(address)",
+            "function open()",
+            "function refund(address)"
+          ],
+          "maxValueWei": "1"
+        }
+      ]
+    },
+    {
+      "id": "flap-portal",
+      "chainId": 97,
+      "address": "0x000042108465206185a077edc3f3fd2b49060000",
+      "read": [
+        "function launchQuoteConfig(uint8,address) view returns (bool,uint256)"
+      ],
+      "allow": []
+    },
+    {
+      "id": "test-usd",
+      "chainId": 97,
+      "address": "0x190c989d5665a0e404b444b53cae9abcfb600157",
+      "read": [
+        "function balanceOf(address) view returns (uint256)",
+        "function allowance(address,address) view returns (uint256)",
+        "function decimals() view returns (uint8)"
+      ]
+    }
+  ]
+}

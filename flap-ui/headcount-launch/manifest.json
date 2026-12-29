@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 2,
+  "kind": "launcher-ui",
+  "artifactId": "headcount-launch",
+  "name": "Headcount",
+  "chainId": 97,
+  "factoryAddress": "0x9b2eef1071d99e05cef361c4681cded11827ad6b",
+  "configContract": "launcher-config-preview/v1",
+  "surfaces": [
+    "launcher-config",
+    "launcher-ui"
+  ],
+  "entry": "Component.tsx",
+  "reads": {
+    "peopleNeeded": {
+      "functionName": "peopleNeeded",
+      "returns": "uint256"
+    },
+    "backers": {
+      "functionName": "backers",
+      "returns": "uint256"
+    },
+    "ticket": {
+      "functionName": "ticket",
+      "returns": "uint256"
+    },
+    "quoteToken": {
+      "functionName": "quoteToken",
+      "returns": "address"
+    },
+    "peopleOnList": {
+      "functionName": "peopleOnList",
+      "returns": "uint256"
+    },
+    "backDeadline": {
+      "functionName": "backDeadline",
+      "returns": "uint256"
+    },
+    "launched": {
+      "functionName": "launched",
+      "returns": "bool"
+    },
+    "token": {
+      "functionName": "token",
+      "returns": "address"
+    },
+    "pool": {
+      "returns": "address",
+      "functionName": "pool"
+    },
+    "registry": {
+      "returns": "address",
+      "functionName": "registry"
+    },
+    "creator": {
+      "returns": "address",
+      "functionName": "creator"
+    },
+    "creatorSeated": {
+      "returns": "bool",
+      "functionName": "creatorSeated"
+    },
+    "joinDeadline": {
+      "returns": "uint256",
+      "functionName": "joinDeadline"
+    },
+    "backSeconds": {
+      "returns": "uint256",
+      "functionName": "backSeconds"
+    },
+    "hub": {
+      "returns": "address",
+      "functionName": "hub"
+    },
+    "tickets": {
+      "returns": "uint256",
+      "functionName": "tickets",
+      "account": true
+    }
+  },
+  "transactions": {
+    "create": true
+  }
+}
