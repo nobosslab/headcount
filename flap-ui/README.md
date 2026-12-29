@@ -6,6 +6,8 @@
 
 Two components use the [Flap UI template](https://github.com/flap-sh/flap-vault-component-template/tree/1665d136efe89c63c761bf6f531c8da693db17f6) on BSC Testnet, chain 97. They still need a Flap preview and host approval. The testnet activity below predates these interfaces. We played all roles.
 
+The Mini App ZIP includes Flap’s manifest schema and capability profiles. The packaged component contains the [Flap MIT notice](headcount-seats/Component.tsx#L1-L26).
+
 ## See the results without a wallet
 
 1. Open [Make a seat code](https://nobosslab.com/headcount/seat-code.html). Choose **Check the five-seat example**. Headcount asks for the public launch state over Nym, checks the factory and shows the block, launcher, price, seat count and deadline. This read can take a minute.
