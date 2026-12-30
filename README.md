@@ -17,7 +17,7 @@ On the test network we use test cards, and anyone can mint one. A real sale woul
 | **Open your own launch on Flap** | https://nobosslab.com/headcount/create.html · [Sign offline and use Nym](docs/creator.md) with one public test address and about 0.006 test BNB |
 | **Headcount on the Flap UI template** | [Launcher and Mini App source](flap-ui/). Preview link pending. [Make a seat code](https://nobosslab.com/headcount/seat-code.html) or check the five-seat launch through Nym without a wallet. |
 | **On Flap's site** | [our first launch](https://testnet.flap.sh/launcher/0x5942322D32598f0fDeC50DC7b01FFEC8101eB6d1?chain=bnb-testnet) and [the form of our launcher](https://testnet.flap.sh/create/launcher?chain=bnb-testnet&factory=0x9b2Eef1071D99e05cEF361C4681CdEd11827aD6B) |
-| Film, 2:31 | https://nobosslab.com/headcount/film.mp4 |
+| Film, 2:45 | https://nobosslab.com/headcount/film.mp4 |
 | Practice launch in your browser | https://nobosslab.com/headcount (one minute, no transactions, works without the mixnet) |
 | Addresses and transactions | [docs/evidence.md](docs/evidence.md) |
 

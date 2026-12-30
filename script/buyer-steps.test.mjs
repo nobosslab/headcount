@@ -103,7 +103,7 @@ test("a repeated exit cannot trigger the demo, a payment or a request for B", as
 test("an OpenFour buyer can find the seat limit and own-wallet link before Flap practice", () => {
   const page = readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   const above = page.split('aria-label="Practice launch"')[0];
-  for (const word of ["Four.meme", "160 million", "80 million", "60 million", "buyer.html#four", "film.mp4#t=38"])
+  for (const word of ["Four.meme", "160 million", "80 million", "60 million", "buyer.html#four", "film.mp4#t=50"])
     assert.ok(above.includes(word), word);
 });
 

@@ -113,7 +113,7 @@ for (const [name, viewport] of Object.entries(views)) if (!process.env.VIEW || p
       assert.match(await pg.textContent('.mode'), /Free Flap practice.*Simulated/);
       if (label === 'Take a seat') assert.match(await pg.textContent('#say'), /0\.6 simulated BNB/);
       if (label === 'Take a second seat') { assert.match(await pg.textContent('#say'), /shared funding/); await pg.locator('#practice').screenshot({ path: `${folder}/slow-${viewport.width}.png` }); }
-      if (label === 'Play again') assert.match(await pg.locator('#say a').first().getAttribute('href'), /^film\.mp4#t=38/);
+      if (label === 'Play again') assert.match(await pg.locator('#say a').first().getAttribute('href'), /^film\.mp4#t=50/);
       assert.equal(await pg.locator('#slow').isVisible(), false);
       await fits(pg);
       if (label !== 'Play again') await b.click();

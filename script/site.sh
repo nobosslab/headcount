@@ -20,4 +20,4 @@ bun --no-env-file script/build-signer.ts "$OUT"
 cp -R site/snark "$OUT"/
 [ -e site/place.json ] && cp site/place.json "$OUT"/ || true
 # The pages link to the film for visitors whose network does not let the mixnet through.
-[ -e film/cut/headcount-4.mp4 ] && cp film/cut/headcount-4.mp4 "$OUT"/film.mp4 && cp film/cut/headcount-4.vtt "$OUT"/film.vtt || echo "no film, the links to film.mp4 lead nowhere"
+[ -e film/cut/headcount-5.mp4 ] && cp film/cut/headcount-5.mp4 "$OUT"/film.mp4 && cp film/cut/headcount-5.vtt "$OUT"/film.vtt || echo "no film, the links to film.mp4 lead nowhere"

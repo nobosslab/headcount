@@ -139,7 +139,7 @@ async function finish(question: boolean) {
   everybody(`<span class="yes">Launched</span> by the fifth ticket, token <code>${short(token)}</code>. 3 test BNB went into its pool.`);
   const share = await round.claim(people[YOU]!.wallet);
   everybody(`Seat two claimed ${(share / 10n ** 18n).toLocaleString("en")} tokens, one equal share.`);
-  say('<span class="yes">Flap practice complete.</span> Five tickets, five equal shares. One is yours. <a href="film.mp4#t=38.6">Watch our OpenFour example</a> (0:38).<span class="part small">Our OpenFour copy trades from ticket one. With 100,000 tokens for five seats, each gets 20,000. Buy 12,000 and that wallet can buy 8,000 more. A new wallet with that card gets no second seat.</span><span class="part small">Take a seat with real transactions on the test network: <a href="live.html">OpenFour</a> or <a href="flap.html">Flap</a>.</span>');
+  say('<span class="yes">Flap practice complete.</span> Five tickets, five equal shares. One is yours. <a href="film.mp4#t=50">Watch our OpenFour example</a> (0:50).<span class="part small">Our OpenFour copy trades from ticket one. With 100,000 tokens for five seats, each gets 20,000. Buy 12,000 and that wallet can buy 8,000 more. A new wallet with that card gets no second seat.</span><span class="part small">Take a seat with real transactions on the test network: <a href="live.html">OpenFour</a> or <a href="flap.html">Flap</a>.</span>');
   await ask("Play again");
   location.reload();
 }

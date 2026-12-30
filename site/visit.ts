@@ -16,7 +16,7 @@ export type Four = { people: { secret: string; verified: Hex; tx: Hex }[]; me: n
 export const getPlace = () => fetch("place.json").then((r) => (r.ok ? r.json() : null), () => null) as Promise<Place | null>;
 export const files = new URL("snark", location.href).href;
 /** For a visitor who cannot or need not go through the whole visit here. */
-export const WAYS = `You can still watch <a href="film.mp4">the film of a whole visit</a> (two minutes) or play <a href="./">the practice launch</a> (one minute, needs no mixnet).`;
+export const WAYS = `You can still watch <a href="film.mp4">the film of a whole visit</a> (under three minutes) or play <a href="./">the practice launch</a> (one minute, needs no mixnet).`;
 
 /** Opens a way through the mixnet and returns the address of its exit, never the one to AVOID. When an exit was given up the
  *  page has loaded again, so it says so and offers something else. */
