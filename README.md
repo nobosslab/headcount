@@ -1,6 +1,6 @@
 # Headcount
 
-**"Bought by 100 people" can be one person with 100 wallets.** OpenFour, the launch kit of Four.meme, asked on December 19: ["Can you prove you’re on the allowlist without revealing your address?"](https://x.com/OpenFour_dev/status/2134277912346186153) Our answer: one verified account gets one seat, and a zero-knowledge proof hides which account paid.
+**"Bought by 100 people" can be one person with 100 wallets.** An allowlist of verified buyers would stop that. It would also show everyone who bought. OpenFour, the launch kit of Four.meme, asked on December 19: ["Can you prove you’re on the allowlist without revealing your address?"](https://x.com/OpenFour_dev/status/2134277912346186153) Our answer: one verified account gets one seat, and a zero-knowledge proof hides which account paid.
 
 **[Try buying twice](https://nobosslab.com/headcount/).** One press, no wallet, less than a minute. The practice launch takes your first purchase and refuses your second, from a new wallet. The proofs are real and no transaction is sent.
 
