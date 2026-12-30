@@ -18,7 +18,7 @@ const files = ["script/card.mjs", ...docs.flatMap((d) => (d.endsWith(".md") ? [d
 for (const f of files) { const hit = readFileSync(join(root, f), "utf8").split("\n").findIndex((l) => FALSE.test(l)); must(hit < 0, `${f} claims nothing the demo breaks`, `line ${hit + 1}`); }
 
 const NEEDS = {
-  "index.html": ["Ticket 5 → Flap Portal → 2,000 test dollars", "One seat per test card", "Join with A, pay from B", "Practice and the optional live receipt check connect directly", "zero-knowledge proof", "You are one of four. The page plays the three others", "so everybody sees that the four belong together, and one guess in four finds you", "our own copy of OpenFour's contracts, so that owner is us", "The token trades from the first purchase", "Sign offline and cover your own fees"],
+  "index.html": ["Ticket 5 → Flap Portal → 2,000 test dollars", "one person with 100 wallets", "Can you prove you’re on the allowlist without revealing your address?", "one verified account gets one seat", "anyone can mint one", "Accounts can still be sold or rented. The creator buys in public", "HackQuest calls them provisional", "OpenFour has not reviewed them", "Join with A, pay from B", "Practice and the optional live receipt check connect directly", "zero-knowledge proof", "You are one of four. The page plays the three others", "so everybody sees that the four belong together, and one guess in four finds you", "our own copy of OpenFour's contracts, so that owner is us", "The token trades from the first purchase", "Sign offline and cover your own fees"],
   "flap.html": ["Three people played by this page do the same at the same moment", "one test wallet of ours pays all the fees. So everybody sees that the four belong together, and one guess in four finds you", "leave a day between", "Flap has not approved the launcher yet, and nobody outside has audited it"],
   "live.html": ["How it sits on OpenFour", "our own copy of OpenFour", "Their owner is the account that deployed them, which is ours", "OpenFour has not approved the preset, and nobody outside has audited it", "Three people played by this page do the same at the same moment", "one test wallet of ours pays all the fees. So everybody sees that the four belong together, and one guess in four finds you", "leave a day between"],
   "buyer.html": ["Never put a key into this page", "Your self-funded transaction will stand out", "Your browser knows both wallets"],
@@ -57,20 +57,22 @@ try {
       if (name !== "index.html") continue;
       const first = await page.evaluate(() => {
         const inside = (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.width > 0; }, lead = document.querySelector(".lead");
-        const mode = document.querySelector(".mode");
-        return { lead: inside(lead) && /hides which card/.test(lead.innerText) && /zero-knowledge/.test(lead.innerText),
-          proof: document.getElementById("receipt-check").open && inside(document.querySelector("#receipt-check summary")) && inside(document.getElementById("read-node")),
-          start: document.querySelector('a[href="#practice"]').checkVisibility() && document.getElementById("start").getBoundingClientRect().height >= 44,
-          practice: mode.checkVisibility() && /Flap practice.*Simulated.*Free/.test(mode.innerText),
+        const mode = document.querySelector(".mode"), wide = innerWidth > 900, box = (id) => document.getElementById(id).getBoundingClientRect();
+        return { lead: inside(document.querySelector("h1")) && inside(document.querySelector(".asked a")) && inside(lead) && /hides which account/.test(lead.innerText) && /zero-knowledge/.test(lead.innerText),
+          proof: document.getElementById("receipt-check").open && box("receipt-check").top > box("practice").bottom && box("read-node").height >= 44,
+          start: document.querySelector('a[href="#practice"]').checkVisibility() && box("start").height >= 44 && (wide ? inside(document.getElementById("start")) : box("practice").top < innerHeight - 90),
+          limits: !wide || inside(document.querySelector(".honest")),
+          practice: inside(mode) && /Free Flap practice.*Simulated/.test(mode.innerText),
           actions: [...document.querySelectorAll("button,a.button")].filter(inside).map(b => b.id),
           real: [...document.querySelectorAll("#real th a")].filter(a => a.checkVisibility()).map(a => a.getAttribute("href")),
           stools: [...document.querySelectorAll(".seat span")].map((s) => s.innerText) };
       });
-      must(first.lead, `${at}: privacy and zero-knowledge stand on the first screen`);
-      must(first.proof && first.actions[0] === "read-node", `${at}: expanded proof and its live check on the first screen`, JSON.stringify(first));
-      must(first.start && first.practice, `${at}: a link to free practice, a full-size start button and a simulation label`, JSON.stringify(first));
+      must(first.lead, `${at}: the problem, the question and zero-knowledge stand on the first screen`);
+      must(first.start && first.practice && (view === "phone" || first.actions[0] === "start"), `${at}: free practice on the first screen, its button first, with a simulation label`, JSON.stringify(first));
+      must(first.limits, `${at}: test cards and sold accounts named on the first screen`, JSON.stringify(first));
+      must(first.proof, `${at}: expanded receipts below the practice launch`, JSON.stringify(first));
       must(["flap.html", "live.html"].every(p => first.real.includes(p)), `${at}: both public testnet links remain available`, JSON.stringify(first.real));
-      must(first.stools.length === 5 && first.stools.every((s) => s === "empty"), `${at}: no stool looks like a price`, first.stools.join());
+      must(first.stools.join() === "wallet 1,wallet 2,wallet 3,wallet 4,wallet 5", `${at}: one person with five wallets before the start`, first.stools.join());
     }
     must(!bad.length, `${view}, ${colorScheme}: no errors in the console`, bad.join(" | ").slice(0, 400));
     await context.close();

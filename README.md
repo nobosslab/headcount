@@ -1,6 +1,10 @@
 # Headcount
 
-**One seat per test card, even when a buyer changes wallets.** On Flap the creator buys publicly. Other buyers can use a zero-knowledge proof to take one seat per list entry. Anyone can mint test cards. One person can have several, and the proof cannot count people.
+**"Bought by 100 people" can be one person with 100 wallets.** OpenFour, the launch kit of Four.meme, asked on December 19: ["Can you prove you’re on the allowlist without revealing your address?"](https://x.com/OpenFour_dev/status/2134277912346186153) Our answer: one verified account gets one seat, and a zero-knowledge proof hides which account paid.
+
+**[Try buying twice](https://nobosslab.com/headcount/).** One press, no wallet, less than a minute. The practice launch takes your first purchase and refuses your second, from a new wallet. The proofs are real and no transaction is sent.
+
+On the test network we use test cards, and anyone can mint one. A real sale would read Binance's verification token (BABT). Each verified Binance user can mint one. Accounts can still be sold or rented, so Headcount counts cards. That is a count of people only if each person has one card. The creator buys in public.
 
 **[Check five Flap tickets](https://nobosslab.com/headcount/#receipt-check).** On December 25, 2026 we played all five buyers on BNB Chain testnet 97. [Ticket five](https://testnet.bscscan.com/tx/0x556abb1fbf4720dd3871d9b347669111ec7f9cf7f2b7b5d2c0c7ffd64bb539f8) triggered Flap’s Portal and the launch in one transaction at block 150,592,059. Our launcher reported **2,000 test dollars** for the pool. Your browser checks the saved receipts first, without a wallet. Choose **Check live with BNB Chain** to fetch them again.
 
@@ -27,6 +31,20 @@
 
 **Who it is for.** A creator who wants a minimum number of distinct list entries before a launch. A buyer who wants to pay from a different wallet. How well a card maps to a person depends on the issuer.
 
+## For the judges of Four.meme
+
+The [OpenFour challenge](https://x.com/OpenFour_dev/status/2134277912346186153) asks about private allowlist proofs. On our testnet copy of OpenFour, the proof lets a card take one seat and makes a second attempt with that card fail, even from a new wallet. Trading begins with the first purchase.
+
+| Criterion | Weight | Where to look |
+| --- | --- | --- |
+| Privacy and threat model | 30% | [docs/privacy.md](docs/privacy.md): who sees what, what our demo gives away, how to count twice, how it can be misused, whom to trust |
+| Ecosystem fit | 25% | Three contracts of ours around OpenFour's own bonding curve, theirs stay unchanged. [The sources of our three](docs/evidence.md#openfour-december-22-2026) are public on Sourcify, exact matches. The proof verifier and the test card have none there. Binance's BABT stands for a person. The preset also ran [inside the official Core on a copy of the main network](openfour/MAINNET-FORK.md) with the addresses of real BABT holders |
+| Innovation | 20% | [What is new](#what-was-there-before-and-what-is-new), with prior work named |
+| Execution | 15% | [docs/tests.md](docs/tests.md): 41 tests inside OpenFour's own Core on a copy of the test network, 2 on the main network's. [Transactions](docs/evidence.md) |
+| User experience | 10% | https://nobosslab.com/headcount: try buying twice in less than a minute. https://nobosslab.com/headcount/live.html: a seat on the test network in two to three minutes. No wallet for either |
+
+Architecture, limits, played parts and next step are below.
+
 ## For the judges of Flap
 
 One equal ticket per list entry. The final ticket launches the token through Flap’s Portal in the same transaction. If the deadline passes without enough tickets, anyone can request a refund. The contract returns all tickets for the named wallet together. **The wallet on the ticket receives the money, even when another wallet paid.** Check the recipient before paying. [Two testnet refunds](docs/evidence.md#a-launch-that-did-not-fill-and-its-refunds-december-27-2026).
@@ -41,20 +59,6 @@ One equal ticket per list entry. The final ticket launches the token through Fla
 | Working prototype | The same page: join, try to pay twice, pay, launch. [Every step on chain](docs/evidence.md) |
 
 Not done here: Flap has not approved the factory yet. Flap's form shows our fields but cannot send them, because the token's address has to be searched for first. https://nobosslab.com/headcount/create.html searches for the address locally. [The creator and buyers](docs/creator.md) can bring separate funding and sign offline. The creator’s first ticket is public. [A whole round this way](docs/evidence.md#three-wallets-of-their-own-signed-offline-december-27-2026) ran on the public test network on December 27: three roles played by us, all transaction requests through Nym, and the third ticket launched the token. An attempt an hour earlier stopped at two of three, and its tickets were taken back. We played every role in both runs.
-
-## For the judges of Four.meme
-
-The [OpenFour challenge](https://x.com/OpenFour_dev/status/2134277912346186153) asks about private allowlist proofs. On our testnet copy of OpenFour, the proof lets a card take one seat and makes a second attempt with that card fail, even from a new wallet. Trading begins with the first purchase.
-
-| Criterion | Weight | Where to look |
-| --- | --- | --- |
-| Privacy and threat model | 30% | [docs/privacy.md](docs/privacy.md): who sees what, what our demo gives away, how to count twice, how it can be misused, whom to trust |
-| Ecosystem fit | 25% | Three contracts of ours around OpenFour's own bonding curve, theirs stay unchanged. [The sources of our three](docs/evidence.md#openfour-december-22-2026) are public on Sourcify, exact matches. The proof verifier and the test card have none there. Binance's BABT stands for a person. The preset also ran [inside the official Core on a copy of the main network](openfour/MAINNET-FORK.md) with the addresses of real BABT holders |
-| Innovation | 20% | [What is new](#what-was-there-before-and-what-is-new), with prior work named |
-| Execution | 15% | [docs/tests.md](docs/tests.md): 41 tests inside OpenFour's own Core on a copy of the test network, 2 on the main network's. [Transactions](docs/evidence.md) |
-| User experience | 10% | https://nobosslab.com/headcount/live.html: two to three minutes, no wallet |
-
-Architecture, limits, played parts and next step are below.
 
 ## For the judges of Nym
 
@@ -89,13 +93,16 @@ Joining and buying each use their own connection through [Nym's mixnet](https://
 
 ## What was there before, and what is new
 
-Semaphore, one person one vote by zero-knowledge proof, and BABT gates are all known. Three other entries in the same hackathon also put a zero-knowledge proof into OpenFour's `proof` field, with a limit that holds for one member of a list, however many wallets they use. We found them after building ours, and read their repositories:
+Semaphore, one person one vote by zero-knowledge proof, and BABT gates are all known. Four other entries in the same hackathon also put a zero-knowledge proof into OpenFour's `proof` field, with a limit that holds for one member of a list, however many wallets they use. We found them after building ours, and read their repositories:
 
 | Entry | What the proof does there | Who is on the list |
 | --- | --- | --- |
 | [Doggy Diamondz](https://github.com/DiamondzShadow/doggy-private-fair-minute) | Caps each person for the first minutes of a sale, a day at most. After that anybody can buy | An administrator decides |
 | [Clean Lane](https://github.com/mumuAP/clean-lane-fourmeme) | Spares its owner the high fee of the first blocks, for up to 1% of the supply. Without a proof one can still buy and pays that fee | A curator decides and can change the list while the sale runs |
 | [Juice](https://github.com/123456ganz/juice) | Opens a private first phase and caps what each holder spends in it. The proof also shows how large their holding is at least, and lowers the fee. After that phase anybody can buy | A snapshot of holders, fixed when the token is created |
+| [Receipts](https://github.com/KingClaszzz/receipts) | Lets a trader with a record buy from a fresh wallet with a pass that is used once per launch | 3,304 wallets chosen from the Four.meme trades of December 2026. By its own words it proves control of a wallet, not a person |
+
+[Shoal](https://github.com/Androlic1/shoal) hides who is behind a pooled first buy on OpenFour. By its own words its limits count addresses or invitation keys, not people.
 
 [CipherRaise](https://github.com/anhquan075/cipherraise) can ask for a minimum number of wallets before a token starts. What we add:
 

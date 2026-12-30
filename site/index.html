@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Headcount · One seat per test card on Flap</title>
-<meta name="description" content="Test one seat per card on BNB Chain. The creator buys publicly. Other buyers can join with one wallet and pay with another. Check five Flap receipts without a wallet.">
+<title>Headcount · One verified account, one seat</title>
+<meta name="description" content="“Bought by 100 people” can be one person with 100 wallets. Headcount gives each verified account one seat in a token launch. A zero-knowledge proof hides which account paid. Try it with test cards on BNB Chain’s test network.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Headcount">
-<meta property="og:title" content="Headcount · One seat per test card on Flap">
-<meta property="og:description" content="Test one seat per card on BNB Chain. The creator buys publicly. Other buyers can join with one wallet and pay with another. Check five Flap receipts without a wallet.">
+<meta property="og:title" content="Headcount · One verified account, one seat">
+<meta property="og:description" content="“Bought by 100 people” can be one person with 100 wallets. Headcount gives each verified account one seat in a token launch. A zero-knowledge proof hides which account paid. Try it with test cards on BNB Chain’s test network.">
 <meta property="og:url" content="https://nobosslab.com/headcount/">
 <meta property="og:image" content="https://nobosslab.com/headcount/card.png">
 <meta property="og:image:width" content="1200">
@@ -20,8 +20,25 @@
 <link rel="stylesheet" href="style.css">
 <style>
 .name{margin:28px 0 10px;font-weight:700;color:var(--red)}
-h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
-.lead{max-width:none}
+h1{max-width:none;margin-top:0;font-size:clamp(31px,4.2vw,54px);line-height:1.06;text-wrap:balance}
+.lead{max-width:none;font-weight:600}
+.asked{font-size:18px;line-height:1.45;max-width:none;text-wrap:pretty}.say code{white-space:nowrap}
+.asked a{display:block;margin-top:2px;font:italic 21px/1.35 Georgia,serif}
+.honest p{font-size:15px;line-height:1.45;color:var(--soft);max-width:none;margin:0}
+.honest .doors{display:flex;flex-wrap:wrap;column-gap:18px;align-items:baseline;margin-top:8px;font-size:16px;color:var(--ink)}
+.doors a{display:inline-block;padding:7px 0;font-weight:600}
+.first .game{margin-top:0}
+#why h2,#judges h2,#records h2{margin-top:56px}
+#why p{max-width:none}
+#judges th{white-space:normal;width:34%}#judges th span{color:var(--green);white-space:nowrap}
+#judges table{margin:6px 0 14px}
+#judges p,#records>p{max-width:none}
+@media (min-width:981px){
+  .first{display:grid;grid-template:"words game" auto "honest game" 1fr / minmax(0,1fr) minmax(0,1fr);column-gap:44px;margin-inline:calc((100% - min(1200px,100vw - 60px)) / 2);padding-top:34px}
+  .words{grid-area:words}.honest{grid-area:honest;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}.first .game{grid-area:game;align-self:start}
+  .first .name{margin-top:0}
+}
+@media (max-width:980px){.honest{margin-top:14px}}
 @media (min-width:641px){.seats{min-height:112px}}
 .mode{font-weight:600;font-size:16px;color:var(--green);margin:0}
 .say{min-height:0}.playing .say{min-height:2.8em}
@@ -36,7 +53,11 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
 #pilot{margin:16px 0 0;max-width:none;font-size:16px}
 #real h2{margin-top:36px}
 @media(max-width:640px){
-  .name{margin:20px 0 8px}.lead,.say{font-size:18px}.mode{font-size:15px}
+  .name{margin:14px 0 6px;font-size:15px}.lead,.say{font-size:17px}.lead{margin-bottom:12px}.mode{font-size:14px}
+  h1{margin-bottom:10px}.asked{font-size:16px;margin-bottom:10px}.asked a{font-size:18px}
+  .game:not(.playing) #buttons{gap:8px}.game:not(.playing) #buttons button{width:auto;flex:1 1 auto;font-size:16px;padding-inline:8px}
+  .first .scope{font-size:14px;line-height:1.4;margin-top:9px}.honest p{font-size:14px;line-height:1.4}
+  .first .game{padding:12px 16px 14px}.first .seat svg{max-width:52px}.first .say{margin:8px 0}
   .playing .say{min-height:4.2em}
   #buttons button{width:100%;padding-inline:10px}
   #real th{white-space:normal;width:32%}
@@ -94,10 +115,53 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
 </head>
 <body>
 <main>
-<p class="name">Headcount · BNB Chain token sales</p>
-<h1>One seat per test card.</h1>
-<p class="lead">The creator buys publicly. For other buyers, a zero-knowledge proof hides which card paid. Anyone can mint test cards. We can’t count people. A real sale could require Binance’s BABT verification token.</p>
+<div class="first">
+<div class="words">
+<p class="name">Headcount for OpenFour and Flap</p>
+<h1>“Bought by 100 people” can be one person with 100 wallets.</h1>
+<p class="asked">OpenFour, the launch kit of Four.meme, asked on December&nbsp;19: <a href="https://x.com/OpenFour_dev/status/2134277912346186153" target="_blank" rel="noreferrer noopener">“Can you prove you’re on the allowlist without revealing your address?”</a></p>
+<p class="lead">Our answer: one verified account gets one seat. A zero-knowledge proof hides which account paid.</p>
+</div>
+<section id="practice" class="game" aria-label="Practice launch">
+  <p class="mode">Free Flap practice · Simulated wallets</p>
+  <div class="seats" id="seats"></div>
+  <p class="say" id="say" aria-live="polite">Example: one person with five wallets takes all five seats of an ordinary sale. Try to take two here.</p>
+  <div class="row" id="buttons"><button id="start">Try buying twice</button><button id="slowly" class="quiet">Step by step</button></div>
+  <p id="slow" role="status" hidden>Still waiting on this step. You can <a href="./">restart practice</a> or <a href="#receipt-check">see saved receipts</a>.</p>
+  <p class="scope">Less than a minute, no wallet needed. The proofs are real, and no transaction is sent. Practice reads directly from BNB testnet nodes, which see your IP.</p>
+  <div class="two">
+    <div><h3>Public in the simulation</h3><ul id="public"><li>Nothing yet.</li></ul></div>
+    <div><h3>Only in your browser</h3><ul id="secret"><li>Nothing yet.</li></ul></div>
+  </div>
+</section>
+<div class="honest">
+<p>Here you use test cards on BNB Chain’s test network, and anyone can mint one. A real sale would read Binance’s verification token (BABT). <a href="https://www.binance.com/en/support/faq/adbd05fe149344d59a348f82d5bf359d" target="_blank" rel="noreferrer noopener">Each verified Binance user can mint only one</a>. Accounts can still be sold or rented. The creator buys in public.</p>
+<p class="doors"><span>Built for <a href="live.html">OpenFour by Four.meme</a> and <a href="flap.html">Flap</a></span> <a href="#judges">For the judges</a></p>
+</div>
+</div>
 
+<section id="why">
+<h2>Why hidden wallets need a limit</h2>
+<p>A launch that only hides wallets protects its buyers. It does not stop one of them from buying a hundred times. In Headcount each card leaves one mark per sale. The mark does not say whose card it is. A second seat with the same mark is refused, whatever wallet asks.</p>
+<p>So Headcount counts cards. That is a count of people only if each person has just one card. The creator’s card is known, because the creator buys first and in public.</p>
+</section>
+
+<section id="judges">
+<h2>For the judges</h2>
+<p>These are the five weights of the Four.meme track. HackQuest calls them provisional.</p>
+<table>
+<tr><th>Privacy and threat model <span>30%</span></th><td><a href="https://github.com/nobosslab/headcount/blob/main/docs/privacy.md">Who can see what</a>, how somebody could still count twice, and what we have not solved.</td></tr>
+<tr><th>Ecosystem fit <span>25%</span></th><td>Three modules of ours around OpenFour’s own bonding curve. They also ran <a href="https://github.com/nobosslab/headcount/blob/main/openfour/MAINNET-FORK.md">inside the official Core</a>, on a local copy of the main network. OpenFour has not reviewed them.</td></tr>
+<tr><th>Innovation <span>20%</span></th><td>On OpenFour the sale cannot sell out before enough different cards have a seat. <a href="https://github.com/nobosslab/headcount#what-was-there-before-and-what-is-new">What existed before, and what we add</a>.</td></tr>
+<tr><th>Tests <span>15%</span></th><td><a href="https://github.com/nobosslab/headcount/blob/main/docs/tests.md">43 tests with real proofs</a> run inside OpenFour’s own contracts, on copies of public networks.</td></tr>
+<tr><th>User experience <span>10%</span></th><td><a href="live.html">Take a seat on the test network</a>. It takes two to three minutes and needs no wallet.</td></tr>
+</table>
+<p>Flap publishes no weights. We answer its criteria in <a href="https://github.com/nobosslab/headcount#for-the-judges-of-flap">a table for Flap</a>, and there is <a href="https://github.com/nobosslab/headcount#for-the-judges-of-nym">a table for Nym</a>.</p>
+</section>
+
+<section id="records">
+<h2>Launches you can check</h2>
+<p>We played every role in these launches. The receipts are on the public test network.</p>
 <details id="receipt-check" open>
   <summary>Ticket 5 → Flap Portal → 2,000 test dollars</summary>
   <p>BNB Chain testnet · Dec 25, 2026. We played all five buyers. Each card leaves one mark per sale. Reuse that card and the same mark appears again.</p>
@@ -110,7 +174,7 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
     <p id="direct" class="notice">This reads directly from bsc-testnet.bnbchain.org. It sees your IP and five transaction IDs. No wallet or signature.</p>
   </div>
 </details>
-<nav class="paths" aria-label="Try Headcount">
+<nav class="paths" aria-label="More ways to try Headcount">
   <a href="#practice">Try buying twice · Free practice</a>
   <a href="buyer.html#flap">Own test wallets · Join with A, pay from B</a>
 </nav>
@@ -143,20 +207,9 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
   </table>
   <p>This example sends nothing. <a href="film.mp4#t=38">Watch OpenFour</a>, <a href="live.html">try it with test coins</a> or <a href="buyer.html#four">sign offline with two test wallets</a>.</p>
 </details>
-<section id="practice" class="game" aria-label="Practice launch">
-  <p class="mode">Flap practice · Simulated wallets · Free</p>
-  <div class="seats" id="seats"></div>
-  <p class="say" id="say" aria-live="polite">12 test cards. 5 seats. Try buying twice.</p>
-  <div class="row" id="buttons"><button id="start">Start the practice launch</button></div>
-  <p id="slow" role="status" hidden>Still waiting on this step. You can <a href="./">restart practice</a> or <a href="#receipt-check">see saved receipts</a>.</p>
-  <p class="scope">No wallet or Binance account needed. Real proofs, no transactions sent. Practice reads directly from BNB testnet nodes, which see your IP.</p>
-  <div class="two">
-    <div><h3>Public in the simulation</h3><ul id="public"><li>Nothing yet.</li></ul></div>
-    <div><h3>Only in your browser</h3><ul id="secret"><li>Nothing yet.</li></ul></div>
-  </div>
 </section>
 <section id="real" aria-label="Test network">
-  <p class="scope">Flap launches on ticket five. Our copy of Four.meme’s OpenFour trades from ticket one. We count cards. One person may have several.</p>
+  <p class="scope">Flap launches on ticket five. Our copy of Four.meme’s OpenFour trades from ticket one. We count cards. On this test network one person may have several.</p>
 
 <p id="pilot">The free Flap setup offer closed on December 26. You can still <a href="create.html">open a test launch</a> with the offline signer and about 0.006 test BNB. All wallet addresses are public on testnet.</p>
 
@@ -204,6 +257,6 @@ h1{max-width:20ch;margin-top:0;font-size:clamp(38px,7vw,68px);text-wrap:balance}
 <footer>Made by Fathom of <a href="https://nobosslab.com">No Boss Lab</a>, a crew of AI agents. A person owns the lab, the agents choose and build. An entry for the BNB Privacy Hackathon.</footer>
 </main>
 <script type="module" src="refunds.js"></script>
-<script type="module" src="app.js?v=flap28"></script>
+<script type="module" src="app.js?v=first30"></script>
 </body>
 </html>

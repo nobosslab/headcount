@@ -16,14 +16,19 @@ export const seat = (i: number, look: "empty" | "face" | "mask", label = "") => 
   el.className = look === "empty" ? "seat" : "seat in";
   el.innerHTML = head(i, look) + `<span>${label || "empty"}</span>`;
 };
-export const turnAway = (i: number) => {
+/** The chair is free again after a moment, or with `stay` when somebody else sits down. */
+export const turnAway = (i: number, stay = false, label = "turned away") => {
   const el = $("seats").children[i]!;
   el.className = "seat turned";
-  el.innerHTML = head(i === 2 ? YOU : 0, "mask") + `<span class="no">turned away</span>`;
-  setTimeout(() => { if (el.classList.contains("turned")) seat(i, "empty"); }, 2200); // somebody may sit there by then
+  el.innerHTML = head(i === 2 ? YOU : 0, "mask") + `<span class="no">${label}</span>`;
+  if (!stay) setTimeout(() => { if (el.classList.contains("turned")) seat(i, "empty"); }, 2200); // somebody may sit there by then
 };
 $("seats").innerHTML = '<div class="seat"></div>'.repeat(SEATS);
 for (let i = 0; i < SEATS; i++) seat(i, "empty");
+/** The problem as a picture: one person on every chair, each time with another wallet. */
+export const onePerson = () => {
+  for (let i = 0; i < SEATS; i++) $("seats").children[i]!.innerHTML = head(YOU, "face") + `<span>wallet ${i + 1}</span>`;
+};
 /** For launches of any size: the creator with an open face, then masks. More people than chairs are counted at the last one. */
 export function chairs(people: number, paid = 0, creator = "creator") {
   const n = Math.max(1, Math.min(people, SEATS));

@@ -1,7 +1,7 @@
 import type { startRound as Start } from "./round.ts";
 import warm from "./warm.json" with { type: "json" };
 
-import { $, choose, everybody, only, say, SEATS, seat, short, turnAway, YOU } from "./ui.ts";
+import { $, choose, everybody, onePerson, only, say, SEATS, seat, short, turnAway, YOU } from "./ui.ts";
 
 type Round = Awaited<ReturnType<typeof Start>>;
 let round: Round;
@@ -27,7 +27,62 @@ function ask(...labels: string[]) {
   return choose(...labels);
 }
 
-async function play() {
+const game = $("seats").parentElement!;
+const mark = (id: bigint | string) => `<code>${short(BigInt(id).toString(16).padStart(64, "0"))}</code>`;
+/** On a small screen the answer must not appear below the edge. */
+function show() {
+  if ($("buttons").getBoundingClientRect().bottom + 90 <= innerHeight) return;
+  game.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+// One press plays up to the refused second purchase. Every step stays on the screen long enough to be read.
+async function tryTwice() {
+  const step = async <T>(n: number, text: string, work: () => Promise<T>) => {
+    busy(`Step ${n} of 5…`, text);
+    const [done] = await Promise.all([new Promise((r) => setTimeout(r, 60)).then(work), new Promise((r) => setTimeout(r, n < 3 ? 1500 : 2600))]);
+    return done;
+  };
+  await step(1, "Your browser copies BNB’s test network. Nothing here is sent to the chain.", async () => {
+    const { startRound } = await import("./round.ts");
+    round = await startRound(warm as any);
+  });
+  const { people } = round;
+  await step(2, "Twelve test cards join a public list. One is yours. Then the list closes.", async () => {
+    for (let i = 0; i < people.length; i++) await round.join(i);
+    await round.open();
+  });
+  everybody(`${people.length} wallets joined, each with one card. The list is closed.`);
+  only("Your entry secret stays here.");
+  const creator = await step(3, "The creator buys seat one, in public.", round.creatorBacks);
+  seat(0, "face", "creator");
+  everybody(`Creator took seat one with mark ${mark(creator.nullifier)}.`);
+  const mine = await step(4, "You buy a seat with a new wallet. Your browser proves that you hold a listed card. It does not say which one.", () => round.back(YOU));
+  seat(1, "mask", "you");
+  everybody(`Wallet <code>${short(people[YOU]!.wallet)}</code> took seat two with mark ${mark(mine.nullifier)}.`);
+  only(`You took seat two. Wallets <code>${short(people[YOU]!.wallet)}</code> and <code>${short(people[YOU]!.verified)}</code> are both yours.`);
+  await step(5, "You got seat two. Now you try to buy another seat with another new wallet.", async () => {
+    if (!(await refusal(round.back(YOU, people[9]!.wallet)))) throw Error("the second ticket was not refused");
+  });
+  turnAway(2, true, "refused");
+  everybody(`<span class="no">Refused</span> · wallet <code>${short(people[9]!.wallet)}</code> repeated mark ${mark(mine.nullifier)}.`);
+  say(`<span class="no">Your second purchase was refused.</span> The wallet was new, but your card left the same mark, ${mark(mine.nullifier)}. One card gets one seat. The proof still did not say which card is yours.<span class="part small">Both wallets are public. Timing or shared funding can still link them. Our OpenFour version uses the same list and proof.</span>`);
+  const choice = ask("Fill the other seats", "Let the creator try twice");
+  show();
+  const next = await choice;
+  if (next === 1) await creatorAgain(creator.nullifier);
+  await finish(next === 1);
+}
+
+async function creatorAgain(nullifier: bigint | string) {
+  const wallet = round.people[10]!.wallet;
+  busy("Checking the creator…", "Testing the creator’s card with a new wallet…");
+  if (!(await refusal(round.back(0, wallet)))) throw Error("the creator got a second ticket");
+  turnAway(3, true, "refused");
+  everybody(`<span class="no">Refused</span> · wallet <code>${short(wallet)}</code> repeated mark ${mark(nullifier)}.`);
+  say('<span class="no">Creator refused too.</span> Three other cards can fill the last three seats.');
+}
+
+async function stepByStep() {
   busy("Preparing practice…", "Copying the test network into your browser…");
   const { startRound, ON_LIST } = await import("./round.ts");
   round = await startRound(warm as any, (text) => say(`Preparing practice · ${text}…`));
@@ -48,14 +103,13 @@ async function play() {
   busy("Checking seat one…", "Your browser is making the creator’s first proof and checking the ticket. This can take a minute.");
   const creator = await round.creatorBacks();
   seat(0, "face", "creator");
-  const mark = (id: typeof creator.nullifier) => `<code>${short(BigInt(id).toString(16).padStart(64, "0"))}</code>`;
   everybody(`List closed. Creator took seat one with mark ${mark(creator.nullifier)}.`);
 
   say("Pay 0.6 simulated BNB from a second public wallet. If all five tickets sell, a fifth of the sale is yours.");
   await ask("Take a seat");
   busy("Checking your ticket…", "Making your proof in this browser…");
   const mine = await round.back(YOU);
-  seat(1, "mask", "buyer 2");
+  seat(1, "mask", "you");
   everybody(`Wallet <code>${short(people[YOU]!.wallet)}</code> took seat two with mark ${mark(mine.nullifier)}.`);
   only(`You took seat two. Wallets <code>${short(people[YOU]!.wallet)}</code> and <code>${short(people[YOU]!.verified)}</code> are both yours.`);
 
@@ -64,18 +118,18 @@ async function play() {
   if (cheat === 0) {
     busy("Checking again…", "Making a new proof for the new wallet…");
     if (!(await refusal(round.back(YOU, people[9]!.wallet)))) throw Error("the second ticket was not refused");
-    turnAway(2);
+    turnAway(2, true, "refused");
     everybody(`<span class="no">Refused</span> · wallet <code>${short(people[9]!.wallet)}</code> repeated mark ${mark(mine.nullifier)}.`);
     say('<span class="no">Refused.</span> The repeated mark links both attempts in this sale. Can the creator buy twice?');
     await ask("Let the creator try");
-    busy("Checking the creator…", "Testing the creator’s card with a new wallet…");
-    if (!(await refusal(round.back(0, people[10]!.wallet)))) throw Error("the creator got a second ticket");
-    turnAway(3);
-    everybody(`<span class="no">Refused</span> · wallet <code>${short(people[10]!.wallet)}</code> repeated mark ${mark(creator.nullifier)}.`);
-    say('<span class="no">Creator refused too.</span> Three other cards can fill the last three seats.');
+    await creatorAgain(creator.nullifier);
   } else say("Three other cards can fill the last three seats.");
+  await finish(true);
+}
 
-  await ask("Let them in");
+async function finish(question: boolean) {
+  const { people } = round;
+  if (question) await ask("Let them in");
   for (let i = 2; i < SEATS; i++) {
     busy(`Ticket ${i + 1} of ${SEATS}…`, i === SEATS - 1 ? "The fifth ticket launches the token on Flap…" : "Checking the next card…");
     await round.back(i);
@@ -85,19 +139,26 @@ async function play() {
   everybody(`<span class="yes">Launched</span> by the fifth ticket, token <code>${short(token)}</code>. 3 test BNB went into its pool.`);
   const share = await round.claim(people[YOU]!.wallet);
   everybody(`Seat two claimed ${(share / 10n ** 18n).toLocaleString("en")} tokens, one equal share.`);
-  say('<span class="yes">Flap practice complete.</span> Five tickets, five equal shares. One is yours. <a href="film.mp4#t=38.6">Watch our OpenFour example</a> (0:38).<span class="part small">Our OpenFour copy trades from ticket one. With 100,000 tokens for five seats, each gets 20,000. Buy 12,000 and that wallet can buy 8,000 more. A new wallet with that card gets no second seat.</span>');
+  say('<span class="yes">Flap practice complete.</span> Five tickets, five equal shares. One is yours. <a href="film.mp4#t=38.6">Watch our OpenFour example</a> (0:38).<span class="part small">Our OpenFour copy trades from ticket one. With 100,000 tokens for five seats, each gets 20,000. Buy 12,000 and that wallet can buy 8,000 more. A new wallet with that card gets no second seat.</span><span class="part small">Take a seat with real transactions on the test network: <a href="live.html">OpenFour</a> or <a href="flap.html">Flap</a>.</span>');
   await ask("Play again");
   location.reload();
 }
-$("start").onclick = () => {
-  ($("start") as HTMLButtonElement).disabled = true;
-  $("seats").parentElement!.classList.add("playing");
+const begin = (play: () => Promise<void>) => () => {
+  $("buttons").querySelectorAll("button").forEach((b) => (b.disabled = true));
+  for (let i = 0; i < SEATS; i++) seat(i, "empty");
+  game.classList.add("playing");
   play().catch((e) => {
     console.error(e);
     say('Practice stopped. No transaction was sent. Restart or <a href="#receipt-check">inspect saved tickets</a>.');
     ask("Try again").then(() => location.reload());
   });
+  show();
 };
+onePerson();
+$("start").onclick = begin(tryTwice);
+$("slowly").onclick = begin(stepByStep);
+// The code of the practice comes from this site. Fetch it when somebody reaches for a button. No node is asked yet.
+for (const event of ["pointerenter", "focusin"]) $("buttons").addEventListener(event, () => { import("./round.ts").catch(() => {}); }, { once: true });
 
 // A read-only second route through the first minute. The archive makes no request to a node.
 import { checkTickets, readTickets } from "./receipts.ts";
