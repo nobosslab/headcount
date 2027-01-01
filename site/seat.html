@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' data: blob: wss://*:9001 https://validator.nymtech.net; form-action 'none'; base-uri 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Headcount: take a seat in somebody's launch</title>
+<title>Headcount · Flap buyer invitation</title>
 <meta name="description" content="Somebody opened a token launch with one ticket per card. Join the list and pay one ticket on BNB's test network, without a wallet. The proof does not say who you are.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Headcount">
@@ -25,7 +25,7 @@
 <main>
 <h1>Take a seat in this launch.</h1>
 <p class="lead">One ticket per card. You join with one wallet and pay with another. The proof does not say that both are yours. This is BNB Chain's public test network. The page plays the card issuer and does no identity check.</p>
-<p id="personal" hidden><a id="buyer" href="buyer.html">Bring my own test wallets</a> to sign offline and cover my own fees. Choose before joining. The two paths save separate entries.</p>
+<p id="personal" hidden><a id="buyer" href="buyer.html">Bring my own test wallets</a> to sign offline and cover my own fees. Choose before joining. You cannot switch wallets and keep your entry.</p>
 <section class="game">
   <div class="seats" id="seats"></div>
   <p class="say" id="say" aria-live="polite">No wallet or money needed. Keep this browser and its saved data to collect your share or refund.</p>
@@ -37,9 +37,9 @@
 </section>
 <h2>What keeps your two wallets apart, and what does not</h2>
 <table>
-<tr><th>Look, join, pay</th><td>Each step loads the page again and takes a new way through Nym's mixnet. The way for joining is never the one for looking or paying, so no internet address tells the network node that they belong together. The time still can: whoever joins right after somebody looked at a launch may be the same person.</td></tr>
-<tr><th>Time</th><td>You can join only before the list is frozen and pay only after. If just a few people join between the opening of a launch and its freeze, everybody can guess that they are its buyers. Somebody who stood on the list long before is hidden better.</td></tr>
-<tr><th>Fees</th><td>One test wallet of ours pays the fees of both your wallets, and everybody can see its payments on the chain. It pays for all visitors, so with many of them it is a guess. With few, or when you pay soon after joining, it gives you away. In earnest, fill each wallet from a different place. Choose the offline signer above to use your own funded test addresses.</td></tr>
+<tr><th>Look, join, pay</th><td>Each step opens a new connection through Nym. The chain node sees a different IP address when you join than when you look or pay. Timing can still link the steps.</td></tr>
+<tr><th>Time</th><td>Join before the list freezes and pay after. A short gap between joining and buying can reveal who paid, especially if few people join.</td></tr>
+<tr><th>Fees</th><td>One test wallet of ours pays the fees of both your wallets. Its payments to all visitors are public. If you’re the only visitor, an observer can easily link your wallets. To pay your own fees, choose the offline signer and fund your test wallets from different sources.</td></tr>
 <tr><th>Links</th><td>The links to BscScan and Flap open directly, past the mixnet. Those sites then see your internet address and which wallets you look at.</td></tr>
 <tr><th>Your ticket</th><td>Use the same browser profile and keep its site data. A private window may erase it when you close it. Your secret and paying key stay here. Losing them can cost you the ticket. Anyone with access to the data can use the key.</td></tr>
 <tr><th>Another tab</th><td>Use one tab at a time. Let the first tab finish. Then look again.</td></tr>
@@ -47,7 +47,7 @@
 <h2>What is real here, and what is played</h2>
 <table>
 <tr><td class="yes">Real</td><td>The launch on Flap's Portal, the proof, the transactions, the token, and the way through the mixnet.</td></tr>
-<tr><td class="no">Played</td><td>Binance, which hands you a test card here without checking who you are. So on the test network one person can take several seats, one in each browser. The dollars are test dollars.</td></tr>
+<tr><td class="no">Test cards</td><td>The demo skips Binance’s identity check. One person can take several seats by using different browsers. All payments use test dollars.</td></tr>
 <tr><td class="no">Look first</td><td>Anybody can open a launch and give it any name. We do not check them.</td></tr>
 </table>
 <footer><a href="./">How Headcount works</a> · <a href="flap.html">A launch played with you</a> · <a href="create.html">Open your own launch</a> · <a href="routing.html">Routing report</a> · <span id="traffic">0 requests so far</span></footer>

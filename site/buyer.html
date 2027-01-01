@@ -33,13 +33,13 @@ h1{max-width:16ch}
 <body>
 <main>
 <h1>Bring two test wallets.</h1>
-<p class="lead">Sign offline. Join with A and pay from B. Each wallet covers its own fees. This page sends your transactions through Nym and refuses to buy through the exit you used to join.</p>
+<p class="lead">Sign offline. Join with A and pay from B. Each wallet covers its own fees. Nym routes the two transactions through different IP addresses. If it can’t find a second route, the purchase stops.</p>
 <p id="mode"></p>
 <p id="destination"></p>
 <ol id="instructions">
 <li><a download="test-signer.html" href="test-signer.html">Save the offline signer</a> and open the downloaded file separately. Use two disposable test keys there. You can make new ones or use your own. Never use keys that hold real money. <strong>Never put a key into this page.</strong></li>
 <li>Fund A with 0.000085 test BNB and B with 0.0007 test BNB on BNB testnet 97. Use separate sources and leave time between joining and buying. The funding, timing and wallet history can still connect them.</li>
-<li>Check the full address shown as you type. Confirm A, then open a separate tunnel and confirm B after joining. For each request, copy it to the offline signer, check the amounts and addresses, then bring back the signed reply. Keep this browser profile and its data for your membership secret and ticket history. Expect two signer approvals to join, one to pay and, on Flap, one to claim or refund. Each request can cover several transactions.</li>
+<li>Check the full address shown as you type. Confirm A and finish joining. Start a new connection through Nym before confirming B. For each request, copy it to the offline signer, check the amounts and addresses, then bring back the signed reply. Keep this browser profile and its data for your membership secret and ticket history. Expect two signer approvals to join, one to pay and, on Flap, one to claim or refund. Each request can cover several transactions.</li>
 </ol>
 <section class="game">
   <div id="seats" class="seats"></div>
@@ -62,7 +62,7 @@ h1{max-width:16ch}
   <div class="row" id="buttons"></div>
   <details><summary>My visit in this tab</summary>
     <p id="trial">Waiting to start.</p>
-    <p>These counts stay in this tab. The page sends no tally. One invitation per fresh tab. A trip can carry several requests. A rejected transaction can still get a network reply. If you leave early, count your visit as unfinished.</p>
+    <p>Open each invitation in a new tab. Counts stay here. One trip through Nym can carry several requests. A network reply can mean a transaction failed.</p>
   </details>
   <div class="two">
     <div><h3>Signed transactions</h3><ul id="public"><li>Nothing yet.</li></ul></div>
@@ -70,7 +70,7 @@ h1{max-width:16ch}
   </div>
 </section>
 <h2>What this hides</h2>
-<p>The membership proof leaves out A. The chain sees B pay. The signer needs no network and the page has no wallet extension to call. The Nym gateway sees your internet address. The chain node sees a mixnet exit. Your browser knows both wallets and holds the secret that connects your proof to A. Anyone who can read its saved data can learn that link.</p>
+<p>The membership proof leaves out A. The chain sees B pay. The signer needs no network and the page has no wallet extension to call. The Nym gateway sees your internet address. The chain node sees the IP address where your request leaves Nym. Your browser knows both wallets and holds the secret that connects your proof to A. Anyone who can read its saved data can learn that link.</p>
 <p>On the five-seat examples we still play the other four roles. They share a fee payer and you stand out. For a launch run by someone else, open their own-wallet link directly. From a seat link, choose “Bring my own test wallets” before joining. The test card issuer checks no identity. Every dollar and token here is for testing only.</p>
 <p>A link appears when a transaction is signed. Check for a successful receipt before counting it. Looking up an address or transaction on an explorer is a direct visit and can give you away. <a href="routing.html">See the routing comparison</a> or <a href="https://github.com/nobosslab/headcount/blob/main/docs/buyer.md" rel="noreferrer">review the steps and code</a>.</p>
 <footer><a href="./">Headcount</a> · <a href="buyer.html#flap">Flap</a> · <a href="buyer.html#four">OpenFour copy</a> · <a href="create.html">Open a Flap launch</a> · <span id="traffic">0 requests so far</span></footer>

@@ -64,9 +64,9 @@ footer{padding:10px 6px}
 <div><a href="./">← Headcount</a><strong>BSC Testnet · 97</strong></div>
 <h1>Make a seat code</h1>
 <p>Headcount makes the proof on this device and keeps your secret here.</p>
-<p>The Headcount Seats Mini App is awaiting a Flap preview link. You can check a past launch now, without a wallet.</p>
+<p>Flap has yet to share a preview link for Headcount Seats. You can already check a past launch here without a wallet.</p>
 <button type="button" id="quick">Check the five-seat example</button>
-<p>Reads BSC Testnet through Nym. The first connection may take a minute.</p>
+<p>This page reads BNB Chain testnet data through Nym. The first connection may take a minute.</p>
 <p><a href="#launch-panel">Use a different launch ↓</a></p>
 </header>
 <noscript>Enable JavaScript in a trusted browser to use this tool.</noscript>
@@ -85,7 +85,7 @@ footer{padding:10px 6px}
 <input id="card-id" inputmode="numeric" autocomplete="off" maxlength="78" placeholder="From Headcount Seats"></label>
 <label class="check"><input id="understand" type="checkbox" autocomplete="off"><span>I checked the wallet and test card number. I can keep this browser profile until I have paid.</span></label>
 <button id="register" type="button">Make a registration code</button>
-<small>Check the code on Flap. The 0.00001 tBNB deposit stays in the registry until you leave the list. Leaving is outside the Mini App.</small>
+<small>Check the code on Flap. Your 0.00001 tBNB deposit stays in the registry until you leave the list. To withdraw it, use the registry’s <a href="https://github.com/nobosslab/headcount/blob/main/src/PeopleRegistry.sol#L136-L144" target="_blank" rel="noreferrer noopener">leave function</a> outside the Mini App with the same valid card. Frozen lists keep your entry.</small>
 <h3>After the deposit</h3>
 <label class="check"><input id="deposited" type="checkbox" autocomplete="off"><span>My deposit was confirmed on Flap at least 15 seconds ago.</span></label>
 <button id="finish" type="button" class="secondary">Make the second registration code</button>
@@ -94,11 +94,11 @@ footer{padding:10px 6px}
 <section id="launch-panel">
 <div class="eyebrow">02 · Any visitor</div>
 <h2>Check a launch</h2>
-<p>Use a launch code to inspect the sale, freeze an eligible list as the creator, collect tokens or request a refund. No test card details needed for this step.</p>
+<p>Inspect a sale without a test card. Then use the launch code in Headcount Seats. Creators can freeze an eligible list. Buyers can collect tokens or request a refund.</p>
 <label>Headcount launcher address
 <input id="launch" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="48" placeholder="0x…"></label>
 <div class="buttons"><button id="inspect" type="button">Read the launch</button><button type="button" class="secondary" id="example">Use the five-seat example</button></div>
-<p class="hint">Public launch details and the frozen list come through the Nym mixnet. Starting the tunnel may take a minute. The example is a completed launch on Dec 25, 2026. No Boss Lab played all roles.</p>
+<p class="hint">The launch details and frozen list are public. No Boss Lab played every role in the completed example on Dec 25, 2026.</p>
 </section>
 <section hidden id="summary">
 <div class="eyebrow">BSC Testnet · Block <span id="block"></span></div>

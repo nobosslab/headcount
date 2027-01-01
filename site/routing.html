@@ -23,31 +23,31 @@
 <body>
 <main>
 <h1>Who sees your address?</h1>
-<p class="lead">A proof hides which person backed a launch. It does not hide the internet address the request came from. If you join the list and back a launch from the same address, the server in between can put the two together. So Headcount sends both through Nym's mixnet.</p>
+<p class="lead">A server that sees the same IP address when you join and when you buy can link both wallets. Headcount checks that the two connections leave Nym’s mixnet at different IP addresses before you buy.</p>
 <section class="game">
-  <p class="say" id="say" aria-live="polite">This test sends real requests from your browser to BNB Chain's test network, through the mixnet. No wallet needed. It tests whether this page refuses new frames and connection hints. It also tries seven standard connections here and in a separate frame without protection. That frame contacts BNB Chain and two address services directly, so that you can compare. It takes about a minute.</p>
+  <p class="say" id="say" aria-live="polite">Compare seven ways to connect to BNB Chain testnet with and without Nym. The unprotected test connects directly to BNB Chain and two address services. They see your IP. We also check whether the page blocks new embedded pages and early connections. Allow a minute. No wallet needed.</p>
   <div class="row"><button id="start">Run the test</button></div>
   <table id="results" hidden></table>
   <div id="tried" hidden>
-    <p style="margin:26px 0 4px">Seven ways a page could reach a server without the mixnet, tried after the tunnel stood:</p>
+    <p style="margin:26px 0 4px">Seven direct connections tested once the Nym tunnel connected</p>
     <table id="ways"></table>
   </div>
   <iframe id="open" title="The half without protection" hidden></iframe>
 </section>
-<h2>What closes the ways out</h2>
+<h2>Which connections can this page make?</h2>
 <table>
-<tr><th>Before the tunnel</th><td>The page may reach its own server, Nym's list of nodes, and port 9001 of any server, where Nym's gateways listen. Our code refuses direct requests to the chain node, and WebRTC is switched off.</td></tr>
-<tr><th>After it stands</th><td>The page adds a stricter policy: nothing but its own server. Ordinary page requests and images cannot reach another host. The control frame has its own policy. The tunnel lives in a worker that started before, so it goes on.</td></tr>
-<tr><th>Joining and buying</th><td>Every page where you take a seat asks an address service through each tunnel. If the way out is the same as the one you joined by, the page takes another one before it buys, three tries in all. Then it stops.</td></tr>
+<tr><th>Before the tunnel</th><td>The page may reach its own server, Nym's list of nodes, and port 9001 of any server, where Nym's gateways listen. Headcount blocks direct requests to BNB Chain and disables browser calls through WebRTC.</td></tr>
+<tr><th>Once connected</th><td>The page restricts new requests and images to its own server. Nym keeps running in a background process. The unprotected comparison runs in a separate frame with its own rules.</td></tr>
+<tr><th>Joining and buying</th><td>Before buying, the page checks the IP that a server sees through Nym. If it matches the IP used to join, the page tries a new route. It stops after three tries.</td></tr>
 </table>
 <h2>Every connection this page makes</h2>
 <table id="flows"></table>
 <h2>What the mixnet does not hide</h2>
 <table>
-<tr><td class="no">The time</td><td>If you join and back within the same minute, the timing can give you away. Let a day pass.</td></tr>
-<tr><td class="no">The money</td><td>Coins sent from your verified wallet to the paying wallet connect the two on the chain itself. So does one payer for both. In our two played launches one test wallet pays the fees for you and three played people at the same moment, so there one guess in four finds you, mixnet or not. One buyer alone can be obvious. <a href="buyer.html">Sign offline</a> with separately funded test addresses to avoid sharing that payer. Timing can still link them.</td></tr>
+<tr><td class="no">Timing</td><td>Joining and paying within a minute can link your wallets. Wait a day if you can.</td></tr>
+<tr><td class="no">The money</td><td>Sending coins from your verified wallet to the paying wallet links the two. A shared fee payer can also give you away. In both demos, one test wallet pays fees for you and three simulated buyers at once. Even with Nym, an observer can narrow your payment to one of four. <a href="buyer.html">Sign offline</a> with separately funded test addresses to avoid sharing fees. Timing can still link them.</td></tr>
 <tr><td class="no">That you use Nym</td><td>Your device looks up the names of two Nym hosts, the list of nodes and your gateway. Your internet provider can see that, but not where the requests go.</td></tr>
-<tr><td class="no">What we cannot close</td><td>Links you click open directly. In Chrome on December 24 a new frame used WebRTC and a preconnect link got out. This client now refuses both elements before creation. The two local checks use no URL. Only a separate network log can check what left. The guard covers our page code and cannot contain hostile scripts or extensions.</td></tr>
+<tr><td class="no">Limits</td><td>Links you open connect directly. Headcount blocks new frames and early connections on this page. These two checks run locally. Only a separate network log can confirm what left your device. A malicious script or browser extension could still send data.</td></tr>
 <tr><td class="no">Where you sign</td><td>Wallet-free examples sign in the page. With your own test wallets, sign in the downloaded file and bring back only the signed reply. The <a href="buyer.html">buyer page</a> sends requests to join and pay through Nym. Practice and the live receipt check connect directly. A browser extension can contact its own node. Read the <a href="create.html">creator instructions</a> before starting.</td></tr>
 </table>
 <footer><a href="./">Back to Headcount</a> · <a href="flap.html">A launch on Flap</a> · <a href="live.html">A launch on OpenFour</a></footer>

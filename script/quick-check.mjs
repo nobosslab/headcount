@@ -35,7 +35,8 @@ for (const [name, viewport] of Object.entries(views)) if (!process.env.VIEW || p
 
   // The first screen, before anything is pressed. Nothing is asked of a node yet.
   let pg = await open();
-  assert.match(await pg.textContent('h1'), /Bought by 100 people.*one person with 100 wallets/);
+  assert.match(await pg.textContent('h1'), /One card gets one seat, even with two wallets/);
+  assert.match(await pg.textContent('#say'), /One person can use all five wallets/);
   assert.ok((await pg.textContent('.asked a')).includes(quote));
   assert.equal(await pg.getAttribute('.asked a', 'href'), 'https://x.com/OpenFour_dev/status/2134277912346186153');
   for (const s of ['h1', '.asked a', '.lead', '.mode', '#start']) assert.ok(await visible(pg, s), s + ' is not on the first screen');
@@ -48,6 +49,7 @@ for (const [name, viewport] of Object.entries(views)) if (!process.env.VIEW || p
   assert.deepEqual(await pg.locator('#judges th span').allTextContents(), ['30%', '25%', '20%', '15%', '10%']);
   for (const row of await pg.locator('#judges tr').all()) assert.equal(await row.locator('a').count(), 1);
   assert.ok(await pg.evaluate(() => document.getElementById('practice').getBoundingClientRect().bottom < document.getElementById('receipt-check').getBoundingClientRect().top));
+  assert.ok(await pg.evaluate(() => document.getElementById('refunds').getBoundingClientRect().top < document.getElementById('judges').getBoundingClientRect().top));
   await fits(pg);
   assert.deepEqual([...external], []);
   for (const width of wide ? [1920, 1024, 981, 980] : [320, 360, 640, 768]) {

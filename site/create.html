@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' data: blob: wss://*:9001 https://validator.nymtech.net; form-action 'none'; base-uri 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Headcount: open your own launch on Flap</title>
+<title>Headcount · Flap creator checklist</title>
 <meta name="description" content="Open a Flap Pool Launch through Nym on BNB testnet. Sign offline. You set how many tickets start the token, and each card can buy only one.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Headcount">
@@ -47,7 +47,7 @@ form details{grid-column:1/-1;border:0;padding:0}
 <body>
 <main>
 <h1>Open your own launch.</h1>
-<p class="lead">You say how many tickets it takes to start your token. Each card can buy one, all at the same price, and the last one starts the token. If too few come in time, every ticket can be taken back. It runs on Flap, on BNB Chain's public test network, so nothing here costs real money.</p>
+<p class="lead">Choose how many tickets launch your token on Flap. One ticket per card, all at the same price. The last ticket launches the token. If too few sell in time, buyers can claim refunds. BNB Chain testnet only. All wallet addresses are public.</p>
 <p><a download="test-signer.html" href="test-signer.html">Save the offline signer</a> and open the file separately while disconnected. Use one fresh test address with 0.006 test BNB on chain 97. Keep the key file private and keep this browser’s data for your membership. <strong>Never put a key into this page.</strong></p>
 <section class="game">
   <p id="route" role="status">No RPC yet. This page uses Nym for every chain request.</p>
@@ -57,8 +57,8 @@ form details{grid-column:1/-1;border:0;padding:0}
     <label>Symbol <input id="symbol" name="symbol" placeholder="GARDEN" autocapitalize="characters"><small id="symbol-note">Up to 16 plain letters.</small></label>
     <label>How many tickets <input id="people" name="people" inputmode="numeric" value="5"><small id="people-note"></small></label>
     <label>Price of one ticket <span class="pair"><input id="ticket" name="ticket" inputmode="decimal" value="400"><select id="quote" name="quote" aria-label="Paid in"><option value="usd">test dollars</option><option value="bnb">test BNB</option></select></span><small id="ticket-note"></small></label>
-    <label>The list stays open <select id="join" name="join"><option value="0">until somebody freezes it</option><option value="3600">for at least 1 hour</option><option value="86400">for at least 1 day</option><option value="259200">for at least 3 days</option><option value="604800">for at least 7 days</option><option value="2592000">for at least 30 days</option></select><small id="join-note">Your buyers must join before it is frozen. After the time you give here, you or anybody else can freeze it.</small></label>
-    <label>Then people can pay for <select id="back" name="back"><option value="3600">1 hour</option><option value="86400">1 day</option><option value="259200" selected>3 days</option><option value="604800">7 days</option><option value="2592000">30 days</option></select><small id="back-note">The deadline. It starts when the list is frozen.</small></label>
+    <label>The list stays open <select id="join" name="join"><option value="0">until somebody freezes it</option><option value="3600">for at least 1 hour</option><option value="86400">for at least 1 day</option><option value="259200">for at least 3 days</option><option value="604800">for at least 7 days</option><option value="2592000">for at least 30 days</option></select><small id="join-note">Buyers must join before the list freezes.</small></label>
+    <label>Then people can pay for <select id="back" name="back"><option value="3600">1 hour</option><option value="86400">1 day</option><option value="259200" selected>3 days</option><option value="604800">7 days</option><option value="2592000">30 days</option></select><small id="back-note">The payment window opens when the list freezes.</small></label>
     <details id="more"><summary>Picture and description</summary><label>IPFS address of the token's details <input id="meta" name="meta" placeholder="bafkrei…"><small id="meta-note">May stay empty. This page cannot upload anything. If you have put a details file on IPFS, write its address here, up to 256 letters.</small></label></details>
   </form>
   <table id="facts" hidden></table>
@@ -86,11 +86,11 @@ form details{grid-column:1/-1;border:0;padding:0}
 
 <h2>What happens</h2>
 <table>
-<tr><th>1. Open</th><td>Flap wants a token address that ends in 7777. The page searches one, works out the address of your launch and shows both. Sign offline. This page sends the signed request through Nym to Flap’s Portal. Flap takes 0.005 test BNB for it and does not give that back.</td></tr>
-<tr><th>2. Freeze</th><td>The list of people is fixed for your launch. Who is not on it by then cannot pay. It must hold twice as many people as you need. Your button, but anybody may press it.</td></tr>
-<tr><th>3. First ticket</th><td>Yours, in public. Only you can pay it, nobody can pay before it, and you have only this one. You need a place on the list for it, which the page gets you.</td></tr>
-<tr><th>4. The others</th><td id="others">You get a link for them. They join there before the freeze and pay after it, one ticket per card, until your number is reached or the time is over. Give them the own-wallet link for a round with no shared payer. The separate wallet-free link uses a common test tap.</td></tr>
-<tr><th>5. The end</th><td>The last ticket makes the token and its trading pool by itself. Or the deadline passes, and every ticket can be taken back. The contract holds the money, you never do.</td></tr>
+<tr><th>1. Open</th><td>Register your card before opening the launch. For a new address, approve two requests in the offline signer. The first creates a test card. The second deposits 0.00001 test BNB and registers the card. This page searches for a token address ending in 7777, as Flap requires. <a href="https://testnet.flap.sh/create/launcher?chain=bnb-testnet&amp;factory=0x9b2Eef1071D99e05cEF361C4681CdEd11827aD6B" target="_blank" rel="noreferrer noopener">Flap’s own form</a> skips that search and cannot submit the launch. Check both the token and launch addresses here. Sign offline. We send the signed request through Nym to Flap’s Portal. Its 0.005 test BNB fee is nonrefundable.</td></tr>
+<tr><th>2. Freeze</th><td>Invite buyers before the freeze. Once the wait ends, anyone can freeze a list with at least two eligible entries per ticket.</td></tr>
+<tr><th>3. First ticket</th><td>You must buy the first ticket publicly. That uses your card’s only seat.</td></tr>
+<tr><th>4. Other buyers</th><td id="others">Invitees join through your link and pay after the freeze, one ticket per card. With the own-wallet link they pay their own fees. With the wallet-free link one test wallet pays everyone’s fees.</td></tr>
+<tr><th>5. Outcome</th><td>The contract holds the funds. Either the last ticket creates the token and trading pool, or the sale times out and buyers can claim refunds.</td></tr>
 </table>
 
 <h2>What you cannot change</h2>
@@ -101,17 +101,16 @@ form details{grid-column:1/-1;border:0;padding:0}
 </table>
 
 <h2>Who sees you</h2>
-<p>The creator address, first ticket and timing are public. Nym carries the chain reads, submissions and receipt checks. The site and Nym gateway still see your IP. Following a link to Flap, an explorer or a faucet connects directly. This page does not connect to a wallet extension or switch to direct RPC when a tunnel fails.</p>
-<p>The creator uses one public address throughout. The offline signer fixes the testnet, fee, factory and transaction limits. Check its preview before each signature, then bring only the reply back here. New creators need a fresh card address. Old wallet-derived entries use a different secret. Clearing this browser’s storage can strand your first ticket.</p>
+<p>The creator address, first ticket and timing are public. Nym routes every request to the chain. The site and Nym gateway still see your IP. Following a link to Flap, an explorer or a faucet connects directly. This page does not connect to a wallet extension or switch to direct RPC when a tunnel fails.</p>
+<p>Use a fresh creator address. An older entry may use a different secret. Clearing this browser’s storage can strand your first ticket. The offline signer checks the network, fee, factory and transaction limits. Check its preview before each signature, then bring only the reply back here.</p>
 
-<h2>What is real here, and what is missing</h2>
+<h2>Testnet limits</h2>
 <table>
-<tr><td class="yes">Real</td><td>Your test address, your signatures, Flap's Portal, our contracts and the transactions, all on the public test network.</td></tr>
-<tr><td class="no">Played</td><td>Binance. Here anybody can take a test card, even many, so the number of people proves nothing on the test network. In earnest it takes Binance's own token for verified users.</td></tr>
-<tr><td class="no">Missing</td><td>This flow accepts test dollars only, at most 2,000 per ticket. Neither page can pay a ticket priced in test BNB.</td></tr>
-<tr><td class="no">Not done</td><td>Flap has not approved our launcher yet, and nobody outside has audited it. The main network is not offered here.</td></tr>
+<tr><td class="no">Test cards</td><td>Anyone can get several. A real sale would require Binance’s token for verified users.</td></tr>
+<tr><td class="no">Currency</td><td>Both buyer links accept test dollars only, at most 2,000 per ticket. Tickets priced in test BNB cannot be paid here.</td></tr>
+<tr><td class="no">Not done</td><td>Flap has not approved our launcher yet, and nobody outside has audited it.</td></tr>
 </table>
-<footer><a href="./">How Headcount works</a> · <a href="flap.html">Take a seat in a launch played with you</a> · <a href="live.html">The launch on OpenFour</a></footer>
+<footer><a href="./">How Headcount works</a> · <a href="flap.html">Try Flap</a> · <a href="live.html">Try OpenFour</a></footer>
 </main>
 <script type="module" src="create-page.js"></script>
 </body>
