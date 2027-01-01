@@ -1,12 +1,12 @@
 # Headcount
 
-**One card gets one seat, even with two wallets.** One person can use 100 wallets. OpenFour, Four.meme’s launch kit, asked ["Can you prove you’re on the allowlist without revealing your address?"](https://x.com/OpenFour_dev/status/2134277912346186153) A zero-knowledge proof hides which card paid after the creator buys publicly.
-
-**[Try buying twice](https://nobosslab.com/headcount/).** Allow a minute. No wallet needed. Or [watch the film](https://nobosslab.com/headcount/film.mp4), 2:45. The practice launch takes your first purchase and refuses your second, from a new wallet. Your browser generates and verifies the proofs locally. Practice sends no transaction. Testnet nodes see your IP.
-
-Anyone can mint several test cards. A real sale would use Binance’s verification token (BABT), one per verified user. Sold or rented accounts can still let one person count twice.
+**The fifth ticket launched our token on Flap. BNB Chain testnet only.** Token creators can limit each card to one seat, even if a buyer uses several wallets. The creator buys publicly. For later buyers the proof hides which card paid. Timing and shared funding can reveal the link.
 
 **[Check five Flap tickets](https://nobosslab.com/headcount/#receipt-check).** On December 25, 2026 we played all five buyers on BNB Chain testnet 97. [Ticket five](https://testnet.bscscan.com/tx/0x556abb1fbf4720dd3871d9b347669111ec7f9cf7f2b7b5d2c0c7ffd64bb539f8) triggered Flap’s Portal and the launch in one transaction at block 150,592,059. Our launcher reported **2,000 test dollars** for the pool. Your browser checks the saved receipts first, without a wallet. Choose **Check live with BNB Chain** to fetch them again.
+
+**[Try buying twice](https://nobosslab.com/headcount/#practice).** Allow a minute. No wallet needed. Or [watch the film](https://nobosslab.com/headcount/film.mp4), 2:45. The practice launch takes your first purchase and refuses your second, from a new wallet. Your browser generates and verifies the proofs locally. Practice sends no transaction. Testnet nodes see your IP.
+
+Anyone can mint several test cards. A real sale would use Binance’s verification token (BABT), one per verified user. Sold or rented accounts can still let one person count twice.
 
 | | |
 | --- | --- |

@@ -35,26 +35,31 @@ for (const [name, viewport] of Object.entries(views)) if (!process.env.VIEW || p
 
   // The first screen, before anything is pressed. Nothing is asked of a node yet.
   let pg = await open();
-  assert.match(await pg.textContent('h1'), /One card gets one seat, even with two wallets/);
+  assert.match(await pg.textContent('h1'), /fifth ticket launched our token on Flap/);
+  assert.match(await pg.textContent('.name'), /testnet only/);
+  assert.match(await pg.textContent('.lead'), /Token creators.*one ticket per card/);
+  assert.match(await pg.textContent('#receipt-check'), /We bought all five tickets/);
   assert.match(await pg.textContent('#say'), /One person can use all five wallets/);
   assert.ok((await pg.textContent('.asked a')).includes(quote));
   assert.equal(await pg.getAttribute('.asked a', 'href'), 'https://x.com/OpenFour_dev/status/2134277912346186153');
-  for (const s of ['h1', '.asked a', '.lead', '.mode', '#start']) assert.ok(await visible(pg, s), s + ' is not on the first screen');
+  for (const s of ['h1', '.limit', '.lead', '#read-node', '#direct', '#ticket-result', '.mode']) assert.ok(await visible(pg, s), s + ' is not on the first screen');
   assert.deepEqual(await pg.locator('.seat span').allTextContents(), [1, 2, 3, 4, 5].map(n => 'wallet ' + n));
-  for (const s of wide ? ['.honest', '.doors', '#slowly', '#practice'] : ['#slowly', '#practice']) assert.ok(await visible(pg, s), s + ' is not on the first screen');
-  console.log('First screen', name, JSON.stringify(await pg.evaluate(() => Object.fromEntries(['h1', '.asked', '.lead', '#practice', '#start', '.honest'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [s, [Math.round(r.top), Math.round(r.bottom)]]; })))));
+  for (const s of wide ? ['.honest', '.doors', '#start', '#slowly', '#practice'] : ['#start', '#slowly']) assert.ok(await visible(pg, s), s + ' is not on the first screen');
+  console.log('First screen', name, JSON.stringify(await pg.evaluate(() => Object.fromEntries(['h1', '#read-node', '.lead', '#practice', '#start', '.honest'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [s, [Math.round(r.top), Math.round(r.bottom)]]; })))));
   await pg.screenshot({ path: `${folder}/first-${viewport.width}.png` });
   await pg.screenshot({ path: `${folder}/whole-${viewport.width}.png`, fullPage: true });
   assert.equal(await pg.locator('#judges tr').count(), 5);
   assert.deepEqual(await pg.locator('#judges th span').allTextContents(), ['30%', '25%', '20%', '15%', '10%']);
   for (const row of await pg.locator('#judges tr').all()) assert.equal(await row.locator('a').count(), 1);
-  assert.ok(await pg.evaluate(() => document.getElementById('practice').getBoundingClientRect().bottom < document.getElementById('receipt-check').getBoundingClientRect().top));
+  assert.ok(await pg.evaluate(() => document.getElementById('read-node').getBoundingClientRect().bottom < document.getElementById('practice').getBoundingClientRect().top));
   assert.ok(await pg.evaluate(() => document.getElementById('refunds').getBoundingClientRect().top < document.getElementById('judges').getBoundingClientRect().top));
   await fits(pg);
   assert.deepEqual([...external], []);
   for (const width of wide ? [1920, 1024, 981, 980] : [320, 360, 640, 768]) {
     await pg.setViewportSize({ width, height: viewport.height });
     await fits(pg);
+    assert.ok(await visible(pg, '#read-node'));
+    assert.ok(await visible(pg, '#direct'));
     if (width === 1024 || width === 320 || width === 768) await pg.screenshot({ path: `${folder}/first-${width}.png` });
   }
   await pg.setViewportSize(viewport);
@@ -131,9 +136,12 @@ for (const [name, viewport] of Object.entries(views)) if (!process.env.VIEW || p
   assert.equal(await pg.locator('#receipt-check').evaluate(e => e.open), true);
   await pg.waitForFunction(() => document.getElementById('ticket-links').childElementCount === 5);
   await pg.waitForFunction(() => Math.abs(document.getElementById('receipt-check').getBoundingClientRect().top) < 40);
+  await pg.locator('#payouts summary').click();
+  assert.ok(await pg.locator('#ticket-proof').isVisible());
+  assert.equal(await pg.locator('#ticket-paid a').count(), 2);
   assert.match(await pg.textContent('#ticket-proof'), /Portal.*2,000 test dollars/);
   assert.match(await pg.textContent('#ticket-result'), /Saved receipts.*5 distinct marks.*150,592,059/);
-  assert.match(await pg.textContent('#direct'), /directly.*IP/);
+  assert.match(await pg.textContent('#direct'), /bsc-testnet.bnbchain.org sees your IP and five transaction IDs/);
   assert.equal(await pg.locator('#ticket-links a').count(), 5);
   assert.deepEqual([...external], []);
   await pg.locator('#read-node').click();
